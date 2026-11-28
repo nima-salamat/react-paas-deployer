@@ -316,6 +316,14 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
     return ownerId != null && String(ownerId) === String(meId);
   }, [shareAccess.is_owner, service, meId]);
 
+  // Selection permission is separate from permission to execute or manage runtime.
+  // A share recipient may choose a candidate without being allowed to start it.
+  const canStartService = effectiveIsOwner || Boolean(shareAccess.permissions?.can_start);
+  const canRebuildService = effectiveIsOwner || Boolean(shareAccess.permissions?.can_rebuild);
+  const canStopService = effectiveIsOwner || Boolean(shareAccess.permissions?.can_stop);
+  const canViewMetricsService = effectiveIsOwner || Boolean(shareAccess.permissions?.can_view_metrics);
+  const canForceCancelService = effectiveIsOwner;
+
   const catalogManaged = Boolean(
     service?.source_kind === "catalog" || service?.application_instance_id
   );
@@ -1949,6 +1957,11 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
 
         <Box sx={{ flex: 1, minWidth: 0, width: "100%" }}>
           <GlobalServiceControls
+            canStartService={canStartService}
+            canRebuildService={canRebuildService}
+            canStopService={canStopService}
+            canViewMetricsService={canViewMetricsService}
+            canForceCancelService={canForceCancelService}
             service={service}
             serviceRunning={serviceRunning}
             serviceCpu={serviceCpu}
@@ -2004,7 +2017,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
               formActions={{ setName, setVersion, setConfig, setZipFile, setCreatePlatform, setCreateDbFields, handleCreate }}
               editState={{ editingDeployId, editData, editDbFields, editOriginalName, editZipFile, editZipInputRef }}
               editActions={{ setEditData, setEditDbFields, setEditZipFile, handleUpdateDeploy, handleCancelEdit }}
-              deployState={{ deploys, deploysLoading, pageInfo, selectedDeployId, actionState }}
+              deployState={{ deploys, deploysLoading, pageInfo, candidateDeployId, activeDeployId, actionState }}
               deployActions={{ handleSelectDeploy, handleUnselectDeploy, handleEditClick, openConfirm, handlePrev, handleNext, handleDownloadZip }}
               deployPermissions={effectiveIsOwner ? null : (shareAccess.permissions || {})}
               isServiceOwner={Boolean(effectiveIsOwner)}

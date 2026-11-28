@@ -21,7 +21,7 @@ export default memo(
   function DeployCard({
     deploy,
     isSelected,
-    cannotSelect,
+    isActive = false,
     actionState,
     onEdit,
     onSelect,
@@ -61,12 +61,16 @@ export default memo(
           height: "100%",
           maxWidth: "100%",
           border: "1px solid",
-          borderColor: isSelected ? "success.main" : "divider",
+          borderColor: isSelected ? "success.main" : isActive ? "info.main" : "divider",
           bgcolor: (t) =>
             isSelected
               ? t.palette.mode === "dark"
                 ? "rgba(34,197,94,0.08)"
                 : "rgba(34,197,94,0.04)"
+              : isActive
+              ? t.palette.mode === "dark"
+                ? "rgba(14,165,233,0.08)"
+                : "rgba(14,165,233,0.04)"
               : t.palette.mode === "dark"
               ? "rgba(255,255,255,0.02)"
               : "#fff",
@@ -120,6 +124,15 @@ export default memo(
                       label="Selected"
                       size="small"
                       color="success"
+                      sx={{ height: 20, fontSize: 11, fontWeight: 700 }}
+                    />
+                  ) : null}
+                  {isActive ? (
+                    <Chip
+                      label="Active"
+                      size="small"
+                      color="info"
+                      variant="outlined"
                       sx={{ height: 20, fontSize: 11, fontWeight: 700 }}
                     />
                   ) : null}
@@ -199,7 +212,7 @@ export default memo(
                 size="small"
                 variant={isSelected ? "outlined" : "contained"}
                 color={isSelected ? "success" : "primary"}
-                disabled={busy || cannotSelect}
+                disabled={busy}
                 onClick={() => (isSelected ? onUnselect(deploy) : onSelect(deploy))}
                 sx={{
                   flex: "1 1 auto",
@@ -274,7 +287,7 @@ export default memo(
   (prev, next) => {
     if (prev.deploy !== next.deploy) return false;
     if (prev.isSelected !== next.isSelected) return false;
-    if (prev.cannotSelect !== next.cannotSelect) return false;
+    if (prev.isActive !== next.isActive) return false;
     return shallowEqualObj(prev.actionState || {}, next.actionState || {});
   }
 );

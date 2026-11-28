@@ -315,6 +315,7 @@ test("service detail prefers an explicit candidate over the active revision", ()
   assert.match(source, /const activeDeployId = useMemo/);
   assert.match(source, /service\?\.selected_deploy/);
   assert.match(source, /const selectedDeployId = candidateDeployId \|\| activeDeployId/);
+  assert.match(source, /deployState=\{\{ deploys, deploysLoading, pageInfo, candidateDeployId, activeDeployId, actionState \}\}/);
 
   const candidateIndex = source.indexOf("const selectedDeployId = candidateDeployId");
   const activeIndex = source.indexOf("const activeDeployId = useMemo");
@@ -340,22 +341,39 @@ test("Start uses the selected candidate endpoint when it differs from the active
   );
 });
 
-test("shared-service Start and Rebuild controls honor their separate share permissions", () => {
+test("shared-service lifecycle controls honor their independent permissions", () => {
   const detail = read("src/components/service_detail/ServiceDetail.jsx");
   const controls = read("src/components/service_detail/components/GlobalServiceControls.jsx");
 
   assert.match(detail, /canStartService = effectiveIsOwner \|\| Boolean\(shareAccess\.permissions\?\.can_start\)/);
   assert.match(detail, /canRebuildService = effectiveIsOwner \|\| Boolean\(shareAccess\.permissions\?\.can_rebuild\)/);
-  assert.match(detail, /canStartService=\{canStartService\}/);
-  assert.match(detail, /canRebuildService=\{canRebuildService\}/);
-  assert.match(controls, /!canStartService/);
-  assert.match(controls, /!canRebuildService/);
+  assert.match(detail, /canStopService = effectiveIsOwner \|\| Boolean\(shareAccess\.permissions\?\.can_stop\)/);
+  assert.match(detail, /canViewMetricsService = effectiveIsOwner \|\| Boolean\(shareAccess\.permissions\?\.can_view_metrics\)/);
+  assert.match(detail, /canForceCancelService = effectiveIsOwner/);
+  for (const permission of ["canStartService", "canRebuildService", "canStopService", "canViewMetricsService", "canForceCancelService"]) {
+    assert.match(detail, new RegExp(permission + "=\\{" + permission + "\\}"));
+    assert.match(controls, new RegExp("!" + permission));
+  }
 });
 
 test("deployment candidates remain selectable while a Service lifecycle action is running", () => {
   const panel = read("src/components/service_detail/components/CreateDeployPanel.jsx");
   assert.doesNotMatch(panel, /const cannotSelect =/);
   assert.doesNotMatch(panel, /cannotSelect=\{cannotSelect\}/);
+});
+
+test("active release and selected candidate are displayed and unselected independently", () => {
+  const detail = read("src/components/service_detail/ServiceDetail.jsx");
+  const panel = read("src/components/service_detail/components/CreateDeployPanel.jsx");
+  const card = read("src/components/service_detail/components/DeployCard.jsx");
+
+  assert.match(detail, /candidateDeployId, activeDeployId/);
+  assert.match(panel, /candidateDeployId !== ""/);
+  assert.match(panel, /activeDeployId !== ""/);
+  assert.match(card, /isActive = false/);
+  assert.match(card, /label="Active"/);
+  assert.match(card, /onClick=\{\(\) => \(isSelected \? onUnselect\(deploy\) : onSelect\(deploy\)\)\}/);
+  assert.match(card, /if \(prev\.isActive !== next\.isActive\) return false/);
 });
 
 test("service status polling uses the canonical API route", () => {

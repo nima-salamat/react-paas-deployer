@@ -83,7 +83,7 @@ export default function CreateDeployPanel({
     handleCancelEdit,
   } = editActions;
 
-  const { deploys, deploysLoading, pageInfo, selectedDeployId, actionState } =
+  const { deploys, deploysLoading, pageInfo, candidateDeployId, activeDeployId, actionState } =
     deployState;
   const {
     handleSelectDeploy,
@@ -193,21 +193,16 @@ export default function CreateDeployPanel({
       }}
     >
       {deploys.map((deploy) => {
-        const isSelected =
-          selectedDeployId !== "" &&
-          String(selectedDeployId) === String(deploy.id);
-        const cannotSelect =
-          service &&
-          ["queued", "deploying", "stopping"].includes(
-            String(service.status)
-          );
+        const deployId = String(deploy.id ?? deploy.pk ?? "");
+        const isSelected = candidateDeployId !== "" && String(candidateDeployId) === deployId;
+        const isActive = activeDeployId !== "" && String(activeDeployId) === deployId;
 
         return (
           <DeployCard
             key={deploy.id ?? deploy.pk}
             deploy={deploy}
             isSelected={isSelected}
-            cannotSelect={cannotSelect}
+            isActive={isActive}
             actionState={actionState[deploy.id] ?? {}}
             canSelect={isServiceOwner || !!deployPermissions.can_deploy_select}
             canEdit={
