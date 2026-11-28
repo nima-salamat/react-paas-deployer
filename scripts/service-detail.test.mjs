@@ -311,7 +311,7 @@ test("service detail prefers an explicit candidate over the active revision", ()
   assert.match(source, /const activeRevisionId = service\?\.active_revision/);
   assert.match(source, /service\?\.candidate_deploy/);
   assert.match(source, /deploy\?\.is_candidate/);
-  assert.match(source, /d\.revision\?\.id \?\? d\.revision/);
+  assert.match(source, /deploy\.revision\?\.id \?\? deploy\.revision/);
   assert.match(source, /const activeDeployId = useMemo/);
   assert.match(source, /service\?\.selected_deploy/);
   assert.match(source, /const selectedDeployId = candidateDeployId \|\| activeDeployId/);
