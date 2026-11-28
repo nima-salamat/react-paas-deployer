@@ -788,12 +788,6 @@ export default function SettingsPanel({
       setCreateVolumeOpen(false);
       setNewVolumeName(""); setNewVolumeSize("1024"); setNewVolumeBind("/data"); setNewVolumeMode("rw");
     } catch (err) {
-      const msg =
-        err?.response?.data?.errors?.size_mb ||
-        err?.response?.data?.error ||
-        err?.response?.data?.detail ||
-        err?.message ||
-        "Unable to create volume.";
       setCreateVolumeError(getApiErrorMessage(err, "Unable to create volume."));
     } finally {
       setCreatingVolume(false);
