@@ -505,6 +505,7 @@ export default function SettingsPanel({
   const [newNetworkName, setNewNetworkName] = useState("");
   const [newNetworkDesc, setNewNetworkDesc] = useState("");
   const [creatingNetwork, setCreatingNetwork] = useState(false);
+  const [createNetworkError, setCreateNetworkError] = useState(null);
 
   // Volume create dialog
   const [createVolumeOpen, setCreateVolumeOpen] = useState(false);
@@ -695,12 +696,16 @@ export default function SettingsPanel({
   // ── Network handlers ───────────────────────────────────────────────────
   const handleCreateNetwork = async () => {
     if (!newNetworkName.trim()) return;
+    setCreateNetworkError(null);
     setCreatingNetwork(true);
     try {
       await onCreateNetwork?.({ name: newNetworkName.trim(), description: newNetworkDesc.trim() });
       setCreateNetworkOpen(false);
       setNewNetworkName("");
       setNewNetworkDesc("");
+    } catch (err) {
+      // A failed API action belongs in this dialog, not the global error boundary.
+      setCreateNetworkError(getApiErrorMessage(err, "Unable to create network."));
     } finally {
       setCreatingNetwork(false);
     }
@@ -790,7 +795,6 @@ export default function SettingsPanel({
         err?.message ||
         "Unable to create volume.";
       setCreateVolumeError(getApiErrorMessage(err, "Unable to create volume."));
-      throw err;
     } finally {
       setCreatingVolume(false);
     }
@@ -819,19 +823,26 @@ export default function SettingsPanel({
   const confirmDeleteVolume = useCallback(async () => {
     const volume = deleteVolumeDialog.volume;
     if (!volume) return;
+    setVolumeActionError(null);
     setDeleteVolumeDialog((d) => ({ ...d, loading: true }));
     try {
       await onDeleteVolume?.(volume);
-    } finally {
       setDeleteVolumeDialog({ open: false, volume: null, loading: false });
+    } catch (err) {
+      setVolumeActionError(getApiErrorMessage(err, "Could not delete the volume."));
+      setDeleteVolumeDialog((d) => ({ ...d, loading: false }));
     }
   }, [deleteVolumeDialog.volume, onDeleteVolume]);
 
   const handleConfirmPurgeRuntime = useCallback(async () => {
+    setVolumeActionError(null);
     try {
       await onPurgeRuntime?.();
-    } finally {
       setPurgeConfirmOpen(false);
+    } catch (err) {
+      // Keep the dialog open so the user can read the server-side failure.
+      // In particular, a 5xx response must not escape into unhandledrejection.
+      setVolumeActionError(getApiErrorMessage(err, "Failed to remove the runtime."));
     }
   }, [onPurgeRuntime]);
 
@@ -898,7 +909,6 @@ export default function SettingsPanel({
       } catch (err) {
         console.error(err);
         setVolumeActionError(getApiErrorMessage(err, "Could not attach the volume."));
-        throw err;
       }
     },
     [onAttachVolume]
@@ -1104,7 +1114,14 @@ export default function SettingsPanel({
                     variant="outlined"
                     disabled={databaseActionLoading || statusBusy}
                     startIcon={<LinkOffIcon />}
-                    onClick={() => onUnbindDatabase?.(binding.alias)}
+                    onClick={async () => {
+                      setDatabaseFormError(null);
+                      try {
+                        await onUnbindDatabase?.(binding.alias);
+                      } catch (err) {
+                        setDatabaseFormError(getApiErrorMessage(err, "Could not disconnect the database."));
+                      }
+                    }}
                     sx={{ borderRadius: 1.5, textTransform: "none", fontWeight: 700, flexShrink: 0 }}
                   >
                     Disconnect
@@ -1504,6 +1521,7 @@ export default function SettingsPanel({
         <DialogTitle sx={{ fontWeight: 800 }}>{t("Create network")}</DialogTitle>
         <DialogContent>
           <Stack spacing={1.5} sx={{ mt: 0.5 }}>
+            {createNetworkError ? <Alert severity="error" sx={{ borderRadius: 1.5 }}>{createNetworkError}</Alert> : null}
             <TextField autoFocus fullWidth size="small" label={t("Name")} value={newNetworkName} onChange={(e) => setNewNetworkName(e.target.value)} />
             <TextField fullWidth size="small" label={t("Description (optional)")} value={newNetworkDesc} onChange={(e) => setNewNetworkDesc(e.target.value)} multiline rows={2} />
           </Stack>
@@ -1667,6 +1685,7 @@ export default function SettingsPanel({
       <Dialog open={deleteVolumeDialog.open} onClose={() => !deleteVolumeDialog.loading && setDeleteVolumeDialog({ open: false, volume: null, loading: false })} maxWidth="xs" fullWidth PaperProps={{ sx: { borderRadius: 2.5 } }}>
         <DialogTitle sx={{ fontWeight: 800 }}>{t("Delete volume")}</DialogTitle>
         <DialogContent>
+          {volumeActionError ? <Alert severity="error" sx={{ mb: 2, borderRadius: 1.5 }}>{t(volumeActionError)}</Alert> : null}
           <Typography>
             Are you sure you want to delete <strong>"{deleteVolumeDialog.volume?.name}"</strong>? This action cannot be undone.
           </Typography>
@@ -1691,6 +1710,7 @@ export default function SettingsPanel({
       >
         <DialogTitle sx={{ fontWeight: 800 }}>{t("Remove container & image?")}</DialogTitle>
         <DialogContent>
+          {volumeActionError ? <Alert severity="error" sx={{ mb: 2, borderRadius: 1.5 }}>{t(volumeActionError)}</Alert> : null}
           <Typography variant="body2" sx={{ mb: 1 }}>
             This will force-stop and delete the Docker container and related images for this service.
             {t("Volumes on disk are")} <strong>{t("not")}</strong> {t("deleted.")}
