@@ -336,10 +336,11 @@ test("service detail prefers an explicit candidate over the active revision", ()
   assert.match(source, /const selectedDeployId = catalogManaged \? activeDeployId : \(candidateDeployId \|\| activeDeployId\)/);
   assert.match(source, /deployState=\{\{ deploys, deploysLoading, pageInfo, candidateDeployId, activeDeployId, actionState \}\}/);
 
-  const candidateIndex = source.indexOf("const selectedDeployId = candidateDeployId");
-  const activeIndex = source.indexOf("const activeDeployId = useMemo");
-  assert.ok(candidateIndex > activeIndex,
-    "the candidate must be preferred over the active deployment");
+  assert.ok(
+    source.includes("candidateDeployId || activeDeployId"),
+    "for regular services, an explicit candidate must take precedence over the active deployment"
+  );
+  assert.match(source, /const selectedDeployId = catalogManaged \? activeDeployId : \(candidateDeployId \|\| activeDeployId\)/);
 });
 
 test("Start uses the selected candidate endpoint when it differs from the active release", () => {
