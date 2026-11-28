@@ -312,12 +312,32 @@ test("service detail prefers an explicit candidate over the active revision", ()
   assert.match(source, /service\?\.candidate_deploy/);
   assert.match(source, /deploy\?\.is_candidate/);
   assert.match(source, /d\.revision\?\.id \?\? d\.revision/);
+  assert.match(source, /const activeDeployId = useMemo/);
   assert.match(source, /service\?\.selected_deploy/);
+  assert.match(source, /const selectedDeployId = candidateDeployId \|\| activeDeployId/);
 
-  const candidateIndex = source.indexOf("if (candidateDeployId)");
-  const activeIndex = source.indexOf("if (activeRevisionId)");
-  assert.ok(candidateIndex >= 0 && activeIndex > candidateIndex,
-    "candidate selection must take precedence over the active revision");
+  const candidateIndex = source.indexOf("const selectedDeployId = candidateDeployId");
+  const activeIndex = source.indexOf("const activeDeployId = useMemo");
+  assert.ok(candidateIndex > activeIndex,
+    "the candidate must be preferred over the active deployment");
+});
+
+test("Start uses the selected candidate endpoint when it differs from the active release", () => {
+  const service = read("src/components/service_detail/ServiceDetail.jsx");
+  const controls = read("src/components/service_detail/components/GlobalServiceControls.jsx");
+  const start = service.indexOf("const startService = async");
+  const end = service.indexOf("const rebuildService =", start);
+  assert.ok(start >= 0 && end > start, "Start handler should exist");
+  const handler = service.slice(start, end);
+
+  assert.match(handler, /candidateDeployId !== activeDeployId/);
+  assert.match(handler, /\$\{DEPLOY_BASE\}\$\{candidateDeployId\}\/start\//);
+  assert.match(handler, /\$\{SERVICE_ACTION_ROOT\}start_service\//);
+  assert.match(handler, /resp\.status === 202 \|\| resp\.status === 200/);
+  assert.match(
+    controls,
+    /disabled=\{managedByApplication \|\| !service \|\| serviceLoading \|\| serviceBusy \|\| !selectedDeployId\}/,
+  );
 });
 
 test("service status polling uses the canonical API route", () => {

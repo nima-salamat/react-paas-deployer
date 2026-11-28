@@ -819,22 +819,23 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
     ? String(service.candidate_deploy.id ?? service.candidate_deploy)
     : String(candidateDeploy?.id ?? candidateDeploy?.pk ?? "");
 
-  const selectedDeployId = useMemo(() => {
-    if (candidateDeployId) return candidateDeployId;
-
-    if (activeRevisionId) {
-      const activeDeploy = deploys.find((d) =>
-        String(d.revision?.id ?? d.revision ?? "") === activeRevisionId
-      );
-      if (activeDeploy) {
-        return String(activeDeploy.id ?? activeDeploy.pk ?? "");
-      }
+  const activeDeployId = useMemo(() => {
+    if (service?.selected_deploy != null) {
+      const selectedId = String(service.selected_deploy.id ?? service.selected_deploy);
+      if (selectedId) return selectedId;
     }
 
-    return service?.selected_deploy
-      ? String(service.selected_deploy.id ?? service.selected_deploy)
-      : "";
-  }, [candidateDeployId, activeRevisionId, deploys, service?.selected_deploy]);
+    if (activeRevisionId) {
+      const activeDeploy = deploys.find((deploy) =>
+        String(deploy.revision?.id ?? deploy.revision ?? "") === activeRevisionId
+      );
+      if (activeDeploy) return String(activeDeploy.id ?? activeDeploy.pk ?? "");
+    }
+
+    return "";
+  }, [activeRevisionId, deploys, service?.selected_deploy]);
+
+  const selectedDeployId = candidateDeployId || activeDeployId;
 
   const selectedDeploy = useMemo(() => {
     if (!selectedDeployId) return null;
@@ -1320,14 +1321,34 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
     setError(null); setSnackbar(null);
     if (forceRebuild) setRebuildLoading(true);
 
+    const startSelectedCandidate = Boolean(
+      !forceRebuild &&
+      candidateDeployId &&
+      candidateDeployId !== activeDeployId
+    );
+
     try {
-      const resp = await apiRequest({ method: "POST", url: `${SERVICE_ACTION_ROOT}start_service/`, data: { service_id: id, ...(forceRebuild ? { force_rebuild: true } : {}) } });
-      if (resp.status === 202) {
-        safeSetSnackbar("success", resp.data?.detail || (forceRebuild ? "Rebuild queued." : "Service start requested."));
+      const resp = await apiRequest({
+        method: "POST",
+        url: startSelectedCandidate
+          ? `${DEPLOY_BASE}${candidateDeployId}/start/`
+          : `${SERVICE_ACTION_ROOT}start_service/`,
+        data: startSelectedCandidate
+          ? {}
+          : { service_id: id, ...(forceRebuild ? { force_rebuild: true } : {}) },
+      });
+      if (resp.status === 202 || resp.status === 200) {
+        safeSetSnackbar(
+          "success",
+          resp.data?.detail || (forceRebuild ? "Rebuild queued." : "Service start requested.")
+        );
         await fetchService();
+        await fetchDeploys(pageInfo.page);
         setTimeout(() => { if (mountedRef.current) checkServiceRunning(true); }, 1500);
         setTimeout(() => { if (mountedRef.current) { fetchService(true); checkServiceRunning(true); } }, 4000);
-      } else { setError(forceRebuild ? "Failed to rebuild service." : "Failed to start service."); }
+      } else {
+        setError(forceRebuild ? "Failed to rebuild service." : "Failed to start service.");
+      }
     } catch (err) {
       setError(err, "Could not start the service.");
     } finally {
