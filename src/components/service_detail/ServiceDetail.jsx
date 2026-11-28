@@ -848,7 +848,9 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
     return "";
   }, [activeRevisionId, deploys, service?.selected_deploy]);
 
-  const selectedDeployId = candidateDeployId || activeDeployId;
+  // Ready App children are started by the parent coordinator using the Deploy
+  // persisted on ApplicationInstanceService, never a child UI candidate.
+  const selectedDeployId = catalogManaged ? activeDeployId : (candidateDeployId || activeDeployId);
 
   const selectedDeploy = useMemo(() => {
     if (!selectedDeployId) return null;

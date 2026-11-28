@@ -300,6 +300,11 @@ test("service detail keeps the backend route contract", () => {
   assert.match(deployLogs, /\/logs\//);
 });
 
+test("Ready App children use their parent-bound Deploy, not a stale candidate, for display controls", () => {
+  const source = read("src/components/service_detail/ServiceDetail.jsx");
+  assert.match(source, /const selectedDeployId = catalogManaged \? activeDeployId : \(candidateDeployId \|\| activeDeployId\)/);
+});
+
 test("service detail does not poll runtime metrics without share permission", () => {
   const source = read("src/components/service_detail/ServiceDetail.jsx");
   assert.match(source, /if \(!id \|\| !canViewMetricsService\) return/);
@@ -328,7 +333,7 @@ test("service detail prefers an explicit candidate over the active revision", ()
   assert.match(source, /deploy\.revision\?\.id \?\? deploy\.revision/);
   assert.match(source, /const activeDeployId = useMemo/);
   assert.match(source, /service\?\.selected_deploy/);
-  assert.match(source, /const selectedDeployId = candidateDeployId \|\| activeDeployId/);
+  assert.match(source, /const selectedDeployId = catalogManaged \? activeDeployId : \(candidateDeployId \|\| activeDeployId\)/);
   assert.match(source, /deployState=\{\{ deploys, deploysLoading, pageInfo, candidateDeployId, activeDeployId, actionState \}\}/);
 
   const candidateIndex = source.indexOf("const selectedDeployId = candidateDeployId");
