@@ -811,7 +811,17 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
     ? String(service.active_revision.id ?? service.active_revision)
     : "";
 
+  // A user-selected candidate is distinct from the currently active revision.
+  // Prefer the persisted Service field, with the deployment-list flag as a
+  // fallback, before resolving the active revision for older API responses.
+  const candidateDeploy = deploys.find((deploy) => Boolean(deploy?.is_candidate));
+  const candidateDeployId = service?.candidate_deploy != null
+    ? String(service.candidate_deploy.id ?? service.candidate_deploy)
+    : String(candidateDeploy?.id ?? candidateDeploy?.pk ?? "");
+
   const selectedDeployId = useMemo(() => {
+    if (candidateDeployId) return candidateDeployId;
+
     if (activeRevisionId) {
       const activeDeploy = deploys.find((d) =>
         String(d.revision?.id ?? d.revision ?? "") === activeRevisionId
@@ -824,7 +834,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
     return service?.selected_deploy
       ? String(service.selected_deploy.id ?? service.selected_deploy)
       : "";
-  }, [activeRevisionId, deploys, service?.selected_deploy]);
+  }, [candidateDeployId, activeRevisionId, deploys, service?.selected_deploy]);
 
   const selectedDeploy = useMemo(() => {
     if (!selectedDeployId) return null;

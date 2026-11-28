@@ -306,11 +306,18 @@ test("service detail uses backend service host directly", () => {
   assert.doesNotMatch(source, /VITE_DEPLOY_BASE\}/);
 });
 
-test("service detail prefers backend active revision over legacy selected deploy", () => {
+test("service detail prefers an explicit candidate over the active revision", () => {
   const source = read("src/components/service_detail/ServiceDetail.jsx");
   assert.match(source, /const activeRevisionId = service\?\.active_revision/);
+  assert.match(source, /service\?\.candidate_deploy/);
+  assert.match(source, /deploy\?\.is_candidate/);
   assert.match(source, /d\.revision\?\.id \?\? d\.revision/);
   assert.match(source, /service\?\.selected_deploy/);
+
+  const candidateIndex = source.indexOf("if (candidateDeployId)");
+  const activeIndex = source.indexOf("if (activeRevisionId)");
+  assert.ok(candidateIndex >= 0 && activeIndex > candidateIndex,
+    "candidate selection must take precedence over the active revision");
 });
 
 test("service status polling uses the canonical API route", () => {
