@@ -22,12 +22,33 @@ function ErrorPanel({ error, boot = false, source = "runtime" }) {
   const [copyStatus, setCopyStatus] = React.useState("");
 
   const copyErrorDetails = async () => {
+    const requestConfig = errorObject?.config || {};
+    const rawRequestUrl = requestConfig.url;
+    let requestPath = "";
+    if (rawRequestUrl) {
+      try {
+        requestPath = new URL(
+          String(rawRequestUrl),
+          requestConfig.baseURL || window.location.origin,
+        ).pathname;
+      } catch {
+        // Keep only the path-like portion; query strings can contain secrets.
+        requestPath = String(rawRequestUrl).split(/[?#]/, 1)[0];
+      }
+    }
     const report = [
       "Paas Deploy error report",
       `Source: ${boot ? "startup" : source || "runtime"}`,
       `Route: ${typeof window !== "undefined" ? window.location.pathname : "unknown"}`,
       `Time: ${new Date().toISOString()}`,
       `Message: ${message}`,
+      requestPath
+        ? `Request: ${String(requestConfig.method || "GET").toUpperCase()} ${requestPath}`
+        : "",
+      errorObject?.response?.status
+        ? `HTTP status: ${errorObject.response.status}`
+        : "",
+      errorObject?.code ? `Error code: ${errorObject.code}` : "",
       errorObject.stack ? `Stack trace:\n${errorObject.stack}` : "",
     ].filter(Boolean).join("\n\n");
 
