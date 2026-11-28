@@ -336,8 +336,26 @@ test("Start uses the selected candidate endpoint when it differs from the active
   assert.match(handler, /resp\.status === 202 \|\| resp\.status === 200/);
   assert.match(
     controls,
-    /disabled=\{managedByApplication \|\| !service \|\| serviceLoading \|\| serviceBusy \|\| !selectedDeployId\}/,
+    /disabled=\{managedByApplication \|\| !service \|\| serviceLoading \|\| serviceBusy \|\| !selectedDeployId \|\| !canStartService\}/,
   );
+});
+
+test("shared-service Start and Rebuild controls honor their separate share permissions", () => {
+  const detail = read("src/components/service_detail/ServiceDetail.jsx");
+  const controls = read("src/components/service_detail/components/GlobalServiceControls.jsx");
+
+  assert.match(detail, /canStartService = effectiveIsOwner \|\| Boolean\(shareAccess\.permissions\?\.can_start\)/);
+  assert.match(detail, /canRebuildService = effectiveIsOwner \|\| Boolean\(shareAccess\.permissions\?\.can_rebuild\)/);
+  assert.match(detail, /canStartService=\{canStartService\}/);
+  assert.match(detail, /canRebuildService=\{canRebuildService\}/);
+  assert.match(controls, /!canStartService/);
+  assert.match(controls, /!canRebuildService/);
+});
+
+test("deployment candidates remain selectable while a Service lifecycle action is running", () => {
+  const panel = read("src/components/service_detail/components/CreateDeployPanel.jsx");
+  assert.doesNotMatch(panel, /const cannotSelect =/);
+  assert.doesNotMatch(panel, /cannotSelect=\{cannotSelect\}/);
 });
 
 test("service status polling uses the canonical API route", () => {

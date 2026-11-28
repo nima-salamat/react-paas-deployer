@@ -115,6 +115,8 @@ export default function GlobalServiceControls({
   serviceLoading,
   serviceBusy,
   serviceStatusLoadingManual,
+  canStartService = true,
+  canRebuildService = true,
   selectedDeploy,
   selectedDeployId,
   selectedIsDb,
@@ -323,7 +325,7 @@ export default function GlobalServiceControls({
           variant="contained"
           startIcon={<PlayArrowIcon />}
           onClick={() => startService()}
-          disabled={managedByApplication || !service || serviceLoading || serviceBusy || !selectedDeployId}
+          disabled={managedByApplication || !service || serviceLoading || serviceBusy || !selectedDeployId || !canStartService}
           fullWidth={!compact}
           size={compact ? "small" : "medium"}
           sx={{ borderRadius: 1.5, fontWeight: 700, textTransform: "none", py: compact ? 0.75 : 1, flex: compact ? "1 1 40%" : undefined, minWidth: compact ? 0 : undefined }}
@@ -336,7 +338,7 @@ export default function GlobalServiceControls({
           startIcon={<RefreshIcon />}
           onClick={handleRebuildClick}
           disabled={
-            managedByApplication || !service || serviceLoading || serviceBusy || rebuildLoading || !selectedDeployId
+            managedByApplication || !service || serviceLoading || serviceBusy || rebuildLoading || !selectedDeployId || !canRebuildService
           }
           fullWidth={!compact}
           size={compact ? "small" : "medium"}

@@ -316,6 +316,11 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
     return ownerId != null && String(ownerId) === String(meId);
   }, [shareAccess.is_owner, service, meId]);
 
+  // Selection permission is intentionally separate from execution permission.
+  // The backend requires can_start even when the recipient may select a candidate.
+  const canStartService = effectiveIsOwner || Boolean(shareAccess.permissions?.can_start);
+  const canRebuildService = effectiveIsOwner || Boolean(shareAccess.permissions?.can_rebuild);
+
   const catalogManaged = Boolean(
     service?.source_kind === "catalog" || service?.application_instance_id
   );
@@ -1949,6 +1954,8 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
 
         <Box sx={{ flex: 1, minWidth: 0, width: "100%" }}>
           <GlobalServiceControls
+            canStartService={canStartService}
+            canRebuildService={canRebuildService}
             service={service}
             serviceRunning={serviceRunning}
             serviceCpu={serviceCpu}

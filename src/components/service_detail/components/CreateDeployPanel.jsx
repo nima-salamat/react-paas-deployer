@@ -196,18 +196,11 @@ export default function CreateDeployPanel({
         const isSelected =
           selectedDeployId !== "" &&
           String(selectedDeployId) === String(deploy.id);
-        const cannotSelect =
-          service &&
-          ["queued", "deploying", "stopping"].includes(
-            String(service.status)
-          );
-
         return (
           <DeployCard
             key={deploy.id ?? deploy.pk}
             deploy={deploy}
             isSelected={isSelected}
-            cannotSelect={cannotSelect}
             actionState={actionState[deploy.id] ?? {}}
             canSelect={isServiceOwner || !!deployPermissions.can_deploy_select}
             canEdit={
