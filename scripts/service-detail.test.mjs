@@ -625,3 +625,47 @@ test("database Deploy edits use immutable revisions and match backend rotation c
   assert.match(constants, /backend update_db_config endpoint/);
   assert.doesNotMatch(constants, /update_db_config \+ update endpoints/);
 });
+
+
+test("service settings consume failed action promises and keep errors local", () => {
+  const source = read("src/components/service_detail/components/SettingsPanel.jsx");
+
+  const createNetworkStart = source.indexOf("const handleCreateNetwork =");
+  const createNetworkEnd = source.indexOf("// ── Volume handlers", createNetworkStart);
+  const createNetwork = source.slice(createNetworkStart, createNetworkEnd);
+  assert.match(createNetwork, /catch \(err\)/);
+  assert.doesNotMatch(createNetwork, /throw err;/);
+
+  const createVolumeStart = source.indexOf("const handleCreateVolume =");
+  const createVolumeEnd = source.indexOf("const handleViewFiles", createVolumeStart);
+  const createVolume = source.slice(createVolumeStart, createVolumeEnd);
+  assert.match(createVolume, /catch \(err\)/);
+  assert.doesNotMatch(createVolume, /throw err;/);
+
+  const attachStart = source.indexOf("const handleAttachVolume =");
+  const attachEnd = source.indexOf("// ─────────────────────────────────────────────", attachStart);
+  const attach = source.slice(attachStart, attachEnd);
+  assert.match(attach, /catch \(err\)/);
+  assert.doesNotMatch(attach, /throw err;/);
+
+  const deleteStart = source.indexOf("const confirmDeleteVolume =");
+  const deleteEnd = source.indexOf("const handleConfirmPurgeRuntime", deleteStart);
+  const deleteHandler = source.slice(deleteStart, deleteEnd);
+  assert.match(deleteHandler, /catch \(err\)/);
+  assert.doesNotMatch(deleteHandler, /throw err;/);
+
+  const purgeStart = source.indexOf("const handleConfirmPurgeRuntime");
+  const purgeEnd = source.indexOf("const handleConfirmDeleteService", purgeStart);
+  const purge = source.slice(purgeStart, purgeEnd);
+  assert.match(purge, /catch \(err\)/);
+  assert.doesNotMatch(purge, /throw err;/);
+
+  assert.match(source, /await onUnbindDatabase\?\.\(binding\.alias\)[\s\S]*catch \(err\)/);
+});
+
+test("copied Axios error reports include failed request path and HTTP status", () => {
+  const source = read("src/components/error/AppErrorBoundary.jsx");
+  assert.match(source, /requestConfig\.url/);
+  assert.match(source, /\.pathname/);
+  assert.match(source, /HTTP status: \$\{errorObject\.response\.status\}/);
+});
