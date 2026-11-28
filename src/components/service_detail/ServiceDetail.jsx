@@ -769,7 +769,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
 
   const checkServiceRunning = useCallback(
     async (silent = false) => {
-      if (!id) return;
+      if (!id || !canViewMetricsService) return;
       if (!silent && serviceStatusLoadingManual) return;
       if (!silent) {
         setServiceStatusLoadingManual(true);
@@ -812,8 +812,13 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
         }
       }
     },
-    [id, serviceStatusLoadingManual, normalizePercent]
+    [id, serviceStatusLoadingManual, normalizePercent, canViewMetricsService]
   );
+
+  useEffect(() => {
+    if (shareAccess.loading || !canViewMetricsService || !id) return;
+    checkServiceRunning(true);
+  }, [id, shareAccess.loading, canViewMetricsService, checkServiceRunning]);
 
   const activeRevisionId = service?.active_revision
     ? String(service.active_revision.id ?? service.active_revision)

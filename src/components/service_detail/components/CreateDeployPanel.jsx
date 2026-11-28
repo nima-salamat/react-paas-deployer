@@ -97,6 +97,9 @@ export default function CreateDeployPanel({
   const deployPermissions = deployPermissionsProp || {};
   const isServiceOwner = Boolean(isServiceOwnerProp);
   const meId = meIdProp;
+  const managedByApplication = Boolean(
+    service?.source_kind === "catalog" || service?.application_instance_id
+  );
 
   const effectivePlatform = planPlatform || createPlatform || "docker";
   const isDb = editingDeployId
@@ -194,7 +197,7 @@ export default function CreateDeployPanel({
     >
       {deploys.map((deploy) => {
         const deployId = String(deploy.id ?? deploy.pk ?? "");
-        const isSelected = candidateDeployId !== "" && String(candidateDeployId) === deployId;
+        const isSelected = !managedByApplication && candidateDeployId !== "" && String(candidateDeployId) === deployId;
         const isActive = activeDeployId !== "" && String(activeDeployId) === deployId;
 
         return (
@@ -204,7 +207,7 @@ export default function CreateDeployPanel({
             isSelected={isSelected}
             isActive={isActive}
             actionState={actionState[deploy.id] ?? {}}
-            canSelect={isServiceOwner || !!deployPermissions.can_deploy_select}
+            canSelect={!managedByApplication && (isServiceOwner || !!deployPermissions.can_deploy_select)}
             canEdit={
               isServiceOwner
               || !!deployPermissions.can_deploy_edit_others

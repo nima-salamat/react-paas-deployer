@@ -300,6 +300,20 @@ test("service detail keeps the backend route contract", () => {
   assert.match(deployLogs, /\/logs\//);
 });
 
+test("service detail does not poll runtime metrics without share permission", () => {
+  const source = read("src/components/service_detail/ServiceDetail.jsx");
+  assert.match(source, /if \(!id \|\| !canViewMetricsService\) return/);
+  assert.match(source, /shareAccess\.loading \|\| !canViewMetricsService \|\| !id/);
+  assert.match(source, /\[id, serviceStatusLoadingManual, normalizePercent, canViewMetricsService\]/);
+});
+
+test("Ready App child Deploy cards do not expose candidate selection owned by Start All", () => {
+  const panel = read("src/components/service_detail/components/CreateDeployPanel.jsx");
+  assert.match(panel, /const managedByApplication = Boolean\(/);
+  assert.match(panel, /isSelected = !managedByApplication/);
+  assert.match(panel, /canSelect=\{!managedByApplication &&/);
+});
+
 test("service detail uses backend service host directly", () => {
   const source = read("src/components/service_detail/ServiceDetail.jsx");
   assert.match(source, /service\?\.service_host/);
