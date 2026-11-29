@@ -398,6 +398,8 @@ export default function ShareServiceDialog({
   const [error, setError] = useState("");
   const [existingShares, setExistingShares] = useState([]);
   const [loadingExisting, setLoadingExisting] = useState(false);
+  const [unsharingId, setUnsharingId] = useState("");
+  const unsharingRef = useRef(new Set());
 
   // Groups (paginated)
   const [groups, setGroups] = useState([]);
@@ -455,19 +457,30 @@ export default function ShareServiceDialog({
     }
   }, [service, existingShare]);
 
-  const unshareExisting = async (shareId) => {
+  const unshareExisting = async (rawShareId) => {
+    const shareId = String(rawShareId || "");
+    if (!shareId || unsharingRef.current.has(shareId)) return;
+
+    unsharingRef.current.add(shareId);
+    setUnsharingId(shareId);
+    setError("");
     try {
       await apiRequest({
         method: "DELETE",
-        url: `${API_BASE}/services/services/shares/${shareId}/`,
+        url: shareDetailUrl(shareId),
       });
-      // Optimistic UI update — remove immediately without waiting for reload
-      setExistingShares((prev) => prev.filter((s) => String(s.id) !== String(shareId)));
+      // Remove immediately, then revalidate the active shares from the API.
+      setExistingShares((previous) =>
+        previous.filter((share) => String(share.id) !== shareId)
+      );
       await loadExistingShares();
       onDone?.();
     } catch (e) {
       setError(friendlyError(e) || e?.message || "Unshare failed");
-      loadExistingShares();
+      await loadExistingShares();
+    } finally {
+      unsharingRef.current.delete(shareId);
+      setUnsharingId("");
     }
   };
 
@@ -1076,9 +1089,15 @@ export default function ShareServiceDialog({
                       <Button
                         size="small"
                         color="warning"
+                        disabled={Boolean(unsharingId)}
                         onClick={() => unshareExisting(s.id)}
+                        startIcon={
+                          unsharingId === String(s.id)
+                            ? <CircularProgress size={13} color="inherit" />
+                            : null
+                        }
                       >
-                        Unshare
+                        {unsharingId === String(s.id) ? "Removing…" : "Unshare"}
                       </Button>
                     </ListItemButton>
                   ))}
