@@ -776,3 +776,19 @@ test("Services page unshare deduplicates requests and refreshes both share scope
   assert.match(source, /setSharedWithMe\(\(previous\) =>[\s\S]*?String\(share\.id\) !== shareId/);
   assert.match(source, /await fetchShares\(queryRef\.current\)/);
 });
+
+test("all share removal entrypoints guard duplicate requests and reconcile uncertain responses", () => {
+  const dialog = read("src/components/service/services/ShareServiceDialog.jsx");
+  const groupPanel = read("src/components/messenger/components/GroupSharedServicesPanel.jsx");
+
+  assert.match(dialog, /const unsharingRef = useRef\(new Set\(\)\)/);
+  assert.match(dialog, /if \(!shareId \|\| unsharingRef\.current\.has\(shareId\)\) return/);
+  assert.match(dialog, /url: shareDetailUrl\(shareId\)/);
+  assert.match(dialog, /const refreshed = await loadExistingShares\(\)/);
+  assert.match(dialog, /!refreshed\.some\(\(share\) => String\(share\.id\) === shareId\)/);
+
+  assert.match(groupPanel, /const unshareInFlightRef = useRef\(new Set\(\)\)/);
+  assert.match(groupPanel, /const shareLoadSeqRef = useRef\(0\)/);
+  assert.match(groupPanel, /const refreshed = await loadShares\(\)/);
+  assert.match(groupPanel, /refreshed\.some\(\(item\) => String\(item\.id\) === shareId\)/);
+});
