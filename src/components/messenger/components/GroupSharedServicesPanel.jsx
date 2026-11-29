@@ -1,7 +1,7 @@
 /**
  * Group shared services — list, share (pick service → rules → per-member), manage.
  */
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocale } from "../../../i18n/LocaleProvider.jsx";
 import {
   Box,
@@ -165,6 +165,8 @@ export default function GroupSharedServicesPanel({ activeConv, meId, onClose }) 
   const [shares, setShares] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [unsharingIds, setUnsharingIds] = useState({});
+  const unshareInFlightRef = useRef(new Set());
 
   // Wizard
   const [wizardOpen, setWizardOpen] = useState(false);
@@ -339,14 +341,31 @@ export default function GroupSharedServicesPanel({ activeConv, meId, onClose }) 
   };
 
   const handleUnshare = async (share) => {
+    const shareId = String(share?.id || "");
+    if (!shareId || unshareInFlightRef.current.has(shareId)) return;
+
+    unshareInFlightRef.current.add(shareId);
+    setUnsharingIds((previous) => ({ ...previous, [shareId]: true }));
+    setError("");
+    setShares((previous) =>
+      previous.filter((item) => String(item.id) !== shareId)
+    );
     try {
       await apiRequest({
         method: "DELETE",
-        url: `${SERVICES_ROOT}/services/shares/${share.id}/`,
+        url: `${SERVICES_ROOT}/services/shares/${shareId}/`,
       });
-      loadShares();
+      await loadShares();
     } catch (e) {
       setError(e?.response?.data?.detail || e?.message || "Unshare failed");
+      await loadShares();
+    } finally {
+      unshareInFlightRef.current.delete(shareId);
+      setUnsharingIds((previous) => {
+        const next = { ...previous };
+        delete next[shareId];
+        return next;
+      });
     }
   };
 
@@ -533,8 +552,17 @@ export default function GroupSharedServicesPanel({ activeConv, meId, onClose }) 
                           </IconButton>
                         </Tooltip>
                         <Tooltip title={tr("Unshare")}>
-                          <IconButton size="small" color="warning" onClick={() => handleUnshare(share)}>
-                            <LinkOffIcon fontSize="small" />
+                          <IconButton
+                            size="small"
+                            color="warning"
+                            disabled={Boolean(unsharingIds[String(share.id)])}
+                            onClick={() => handleUnshare(share)}
+                          >
+                            {unsharingIds[String(share.id)] ? (
+                              <CircularProgress size={16} />
+                            ) : (
+                              <LinkOffIcon fontSize="small" />
+                            )}
                           </IconButton>
                         </Tooltip>
                       </>
