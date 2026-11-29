@@ -615,7 +615,10 @@ test("service owners can manage shares and granular rules from Service Detail", 
   assert.match(sharingPanel, /method: "DELETE"/);
   assert.match(sharingPanel, /ShareServiceDialog/);
   assert.match(sharingPanel, /onEdit=\{openEditDialog\}/);
-  assert.match(sharingPanel, /onRemove=\{setShareToRemove\}/);
+  assert.match(sharingPanel, /onRemove=\{openRemoveDialog\}/);
+  assert.match(sharingPanel, /const openRemoveDialog = useCallback/);
+  assert.match(sharingPanel, /if \(!shareId \|\| removingRef\.current\) return/);
+  assert.match(sharingPanel, /await loadShares\(\{ silent: true \}\)/);
 
   assert.match(shareDialog, /can_shell_replace/);
   assert.match(shareDialog, /can_shell_advanced/);
