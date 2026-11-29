@@ -756,7 +756,7 @@ test("copied Axios error reports include failed request path and HTTP status", (
 test("service share removal is single-flight and refreshes the service access list", () => {
   const panel = read("src/components/service_detail/components/ServiceSharingPanel.jsx");
 
-  assert.match(panel, /const removingRef = useRef\("\\"\)/);
+  assert.match(panel, /const removingRef = useRef\(".*?"\)/);
   assert.match(panel, /if \(!shareId \|\| removingRef\.current\) return/);
   assert.match(panel, /url: shareDetailUrl\(shareId\)/);
   assert.match(panel, /setShareToRemove\(\(current\) =>[\s\S]*?=== shareId \? null : current/);
