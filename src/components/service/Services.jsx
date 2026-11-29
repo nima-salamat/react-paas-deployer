@@ -144,6 +144,9 @@ export default function ServicesListMui({
   const servicesRef = useRef([]);
   const statusBusyRef = useRef(false);
   const serviceFetchSeqRef = useRef(0);
+  const shareFetchSeqRef = useRef(0);
+  const unshareInFlightRef = useRef(new Set());
+  const queryRef = useRef(query);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -166,6 +169,9 @@ export default function ServicesListMui({
   useEffect(() => {
     servicesRef.current = services;
   }, [services]);
+  useEffect(() => {
+    queryRef.current = query;
+  }, [query]);
 
   const showAlert = useCallback((severity, message) => {
     setAlertState({ severity, message });
@@ -303,26 +309,29 @@ export default function ServicesListMui({
 
   /** Live CPU/RAM via service_status (same API as ServiceDetail). */
 
-  const fetchShares = useCallback(async (queryOverride = query) => {
+  const fetchShares = useCallback(async (queryOverride) => {
+    const requestSeq = ++shareFetchSeqRef.current;
     try {
       const params = new URLSearchParams();
-      const q = String(queryOverride || "").trim();
+      const q = String(
+        queryOverride === undefined ? queryRef.current : queryOverride
+      ).trim();
       if (q) params.set("q_search", q);
-      const url = params.toString() ? SHARE_UNIFIED_URL + "?" + params.toString() : SHARE_UNIFIED_URL;
+      const url = params.toString()
+        ? SHARE_UNIFIED_URL + "?" + params.toString()
+        : SHARE_UNIFIED_URL;
       const res = await apiRequest({ method: "GET", url });
-      if (!mountedRef.current) return;
+      if (!mountedRef.current || requestSeq !== shareFetchSeqRef.current) return;
       const data = res?.data || {};
       setSharedWithMe(Array.isArray(data.shared_with_me) ? data.shared_with_me : []);
       setSharedByMe(Array.isArray(data.shared_by_me) ? data.shared_by_me : []);
-      // When on mine tab, also refresh services from unified.mine if present
-      if (Array.isArray(data.mine) && shareScope === "mine" && page === 1) {
-        // keep existing pagination path; optional soft update
-      }
     } catch (e) {
-      // non-fatal
-      console.warn("fetchShares failed", e);
+      // A failed background refresh should not undo an optimistic unshare.
+      if (requestSeq === shareFetchSeqRef.current) {
+        console.warn("fetchShares failed", e);
+      }
     }
-  }, [shareScope, page]);
+  }, []);
 
   const loadMessengerGroups = useCallback(async () => {
     try {
@@ -1028,16 +1037,31 @@ export default function ServicesListMui({
 
   const handleUnshare = useCallback(
     async (shareMeta) => {
-      if (!shareMeta?.shareId) return;
+      const rawShareId = shareMeta?.shareId;
+      if (!rawShareId) return;
+      const shareId = String(rawShareId);
+      if (unshareInFlightRef.current.has(shareId)) return;
+
+      unshareInFlightRef.current.add(shareId);
+      // Invalidate any older unified-list request before applying the mutation.
+      shareFetchSeqRef.current += 1;
       try {
         await apiRequest({
           method: "DELETE",
-          url: shareDetailUrl(shareMeta.shareId),
+          url: shareDetailUrl(shareId),
         });
+        setSharedByMe((previous) =>
+          previous.filter((share) => String(share.id) !== shareId)
+        );
+        setSharedWithMe((previous) =>
+          previous.filter((share) => String(share.id) !== shareId)
+        );
+        await fetchShares(queryRef.current);
         showAlert("success", "Share removed.");
-        fetchShares();
       } catch (e) {
         showAlert("error", friendlyError(e, "Could not unshare."));
+      } finally {
+        unshareInFlightRef.current.delete(shareId);
       }
     },
     [fetchShares, showAlert]
