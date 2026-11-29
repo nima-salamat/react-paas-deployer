@@ -400,6 +400,7 @@ export default function ShareServiceDialog({
   const [loadingExisting, setLoadingExisting] = useState(false);
   const [unsharingId, setUnsharingId] = useState("");
   const unsharingRef = useRef(new Set());
+  const existingSharesRequestRef = useRef(0);
 
   // Groups (paginated)
   const [groups, setGroups] = useState([]);
@@ -433,10 +434,12 @@ export default function ShareServiceDialog({
 
 
   const loadExistingShares = useCallback(async () => {
+    const requestId = ++existingSharesRequestRef.current;
     const sid = service?.id || service?.pk || existingShare?.service_id;
     if (!sid) {
       setExistingShares([]);
-      return;
+      setLoadingExisting(false);
+      return [];
     }
     setLoadingExisting(true);
     try {
@@ -445,15 +448,18 @@ export default function ShareServiceDialog({
         url: `${API_BASE}/services/services/shared/`,
         params: { scope: "created" },
       });
+      if (requestId !== existingSharesRequestRef.current) return null;
       const body = res?.data || {};
       let list = body.shares || body.results || [];
       if (!Array.isArray(list)) list = [];
-      list = list.filter((s) => String(s.service_id) === String(sid) && s.is_active !== false);
+      list = list.filter((share) => String(share.service_id) === String(sid) && share.is_active !== false);
       setExistingShares(list);
+      return list;
     } catch {
-      setExistingShares([]);
+      if (requestId === existingSharesRequestRef.current) setExistingShares([]);
+      return null;
     } finally {
-      setLoadingExisting(false);
+      if (requestId === existingSharesRequestRef.current) setLoadingExisting(false);
     }
   }, [service, existingShare]);
 
@@ -462,6 +468,7 @@ export default function ShareServiceDialog({
     if (!shareId || unsharingRef.current.has(shareId)) return;
 
     unsharingRef.current.add(shareId);
+    existingSharesRequestRef.current += 1;
     setUnsharingId(shareId);
     setError("");
     try {
@@ -476,8 +483,17 @@ export default function ShareServiceDialog({
       await loadExistingShares();
       onDone?.();
     } catch (e) {
-      setError(friendlyError(e) || e?.message || "Unshare failed");
-      await loadExistingShares();
+      // A DELETE response can be lost after the backend committed. Confirm
+      // the current active-share list before displaying a failure.
+      const refreshed = await loadExistingShares();
+      if (Array.isArray(refreshed) && !refreshed.some((share) => String(share.id) === shareId)) {
+        setExistingShares((previous) =>
+          previous.filter((share) => String(share.id) !== shareId)
+        );
+        onDone?.();
+      } else {
+        setError(friendlyError(e) || e?.message || "Unshare failed");
+      }
     } finally {
       unsharingRef.current.delete(shareId);
       setUnsharingId("");
