@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   Avatar,
@@ -36,10 +36,12 @@ import { useLocale } from "../../../i18n/LocaleProvider.jsx";
 import ShareServiceDialog, {
   RULE_LABELS,
 } from "../../service/services/ShareServiceDialog";
+import {
+  SHARE_LIST_URL,
+  shareDetailUrl,
+} from "../../service/services/helpers";
 
-const API_BASE = `https://${import.meta.env.VITE_API_BASE}`.replace(/\/+$/, "");
-const SHARES_URL = `${API_BASE}/services/services/shared/`;
-const shareUrl = (shareId) => `${API_BASE}/services/services/shares/${shareId}/`;
+const SHARES_URL = SHARE_LIST_URL;
 
 const ELEVATED_RULES = new Set([
   "can_view_db_credentials",
@@ -242,20 +244,41 @@ export default function ServiceSharingPanel({ service }) {
   const [removingId, setRemovingId] = useState("");
   const [requestVersion, setRequestVersion] = useState(0);
 
-  const loadShares = useCallback(async () => {
+  // Synchronous guards prevent two clicks from issuing duplicate DELETEs.
+  // Request sequencing prevents an older list response from restoring a
+  // share that has already been removed.
+  const removingRef = useRef("");
+  const loadRequestRef = useRef(0);
+  const mountedRef = useRef(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      loadRequestRef.current += 1;
+    };
+  }, []);
+
+  const loadShares = useCallback(async ({ silent = false } = {}) => {
+    const requestId = ++loadRequestRef.current;
     if (!serviceId) {
-      setShares([]);
-      setLoading(false);
+      if (mountedRef.current) {
+        setShares([]);
+        setLoading(false);
+      }
       return;
     }
-    setLoading(true);
-    setError("");
+    if (!silent) {
+      setLoading(true);
+      setError("");
+    }
     try {
       const response = await apiRequest({
         method: "GET",
         url: SHARES_URL,
         params: { scope: "created" },
       });
+      if (!mountedRef.current || requestId !== loadRequestRef.current) return;
       const body = response?.data || {};
       const rows = Array.isArray(body.shares)
         ? body.shares
@@ -269,12 +292,15 @@ export default function ServiceSharingPanel({ service }) {
         })
       );
     } catch (err) {
+      if (!mountedRef.current || requestId !== loadRequestRef.current) return;
       const detail = err?.response?.data?.detail || err?.message;
       setError(t(detail || "Could not load sharing settings for this service."));
     } finally {
-      setLoading(false);
+      if (mountedRef.current && requestId === loadRequestRef.current && !silent) {
+        setLoading(false);
+      }
     }
-  }, [serviceId]);
+  }, [serviceId, t]);
 
   useEffect(() => {
     loadShares();
@@ -314,24 +340,44 @@ export default function ServiceSharingPanel({ service }) {
     setEditingShare(null);
   };
 
+  const openRemoveDialog = useCallback((share) => {
+    if (removingRef.current) return;
+    setError("");
+    setNotice(null);
+    setShareToRemove(share);
+  }, []);
+
   const confirmRemoveShare = async () => {
-    const shareId = shareToRemove?.id;
-    if (!shareId) return;
-    setRemovingId(String(shareId));
+    const share = shareToRemove;
+    const shareId = String(share?.id || "");
+    if (!shareId || removingRef.current) return;
+
+    removingRef.current = shareId;
+    // Invalidate an in-flight list request before changing the local state.
+    loadRequestRef.current += 1;
+    setRemovingId(shareId);
     setError("");
     setNotice(null);
     try {
-      await apiRequest({ method: "DELETE", url: shareUrl(shareId) });
-      setShares((previous) => previous.filter((share) => String(share.id) !== String(shareId)));
-      setShareToRemove(null);
+      await apiRequest({ method: "DELETE", url: shareDetailUrl(shareId) });
+
+      // Close the confirmation immediately and update the visible list before
+      // revalidating it from the server.
+      setShares((previous) =>
+        previous.filter((item) => String(item.id) !== shareId)
+      );
+      setShareToRemove((current) =>
+        String(current?.id || "") === shareId ? null : current
+      );
       setNotice({
         severity: "success",
-        message: `Access removed for ${recipientDetails(shareToRemove).label}.`,
+        message: `Access removed for ${recipientDetails(share).label}.`,
       });
-      setRequestVersion((version) => version + 1);
+      await loadShares({ silent: true });
     } catch (err) {
       setError(t(err?.response?.data?.detail || err?.message || "Could not remove this share."));
     } finally {
+      removingRef.current = "";
       setRemovingId("");
     }
   };
@@ -503,7 +549,7 @@ export default function ServiceSharingPanel({ service }) {
               key={share.id}
               share={share}
               onEdit={openEditDialog}
-              onRemove={setShareToRemove}
+              onRemove={openRemoveDialog}
               removing={removingId === String(share.id)}
             />
           ))}
@@ -561,7 +607,7 @@ export default function ServiceSharingPanel({ service }) {
 
       <Dialog
         open={Boolean(shareToRemove)}
-        onClose={() => (removingId ? null : setShareToRemove(null))}
+        onClose={() => (removingRef.current ? null : setShareToRemove(null))}
         fullWidth
         maxWidth="xs"
       >
