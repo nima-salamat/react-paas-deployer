@@ -752,3 +752,24 @@ test("copied Axios error reports include failed request path and HTTP status", (
   assert.match(source, /\.pathname/);
   assert.match(source, /HTTP status: \$\{errorObject\.response\.status\}/);
 });
+
+test("service share removal is single-flight and refreshes the service access list", () => {
+  const panel = read("src/components/service_detail/components/ServiceSharingPanel.jsx");
+
+  assert.match(panel, /const removingRef = useRef\("\\"\)/);
+  assert.match(panel, /if \(!shareId \|\| removingRef\.current\) return/);
+  assert.match(panel, /url: shareDetailUrl\(shareId\)/);
+  assert.match(panel, /setShareToRemove\(\(current\) =>[\s\S]*?=== shareId \? null : current/);
+  assert.match(panel, /await loadShares\(\{ silent: true \}\)/);
+  assert.match(panel, /requestId !== loadRequestRef\.current/);
+});
+
+test("Services page unshare deduplicates requests and refreshes both share scopes", () => {
+  const source = read("src/components/service/Services.jsx");
+
+  assert.match(source, /const unshareInFlightRef = useRef\(new Set\(\)\)/);
+  assert.match(source, /unshareInFlightRef\.current\.has\(shareId\)/);
+  assert.match(source, /setSharedByMe\(\(previous\) =>[\s\S]*?String\(share\.id\) !== shareId/);
+  assert.match(source, /setSharedWithMe\(\(previous\) =>[\s\S]*?String\(share\.id\) !== shareId/);
+  assert.match(source, /await fetchShares\(queryRef\.current\)/);
+});
