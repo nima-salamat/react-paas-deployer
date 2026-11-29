@@ -266,7 +266,7 @@ export default function ServiceSharingPanel({ service }) {
         setShares([]);
         setLoading(false);
       }
-      return;
+      return [];
     }
     if (!silent) {
       setLoading(true);
@@ -285,16 +285,17 @@ export default function ServiceSharingPanel({ service }) {
         : Array.isArray(body.results)
           ? body.results
           : [];
-      setShares(
-        rows.filter((share) => {
-          const shareServiceId = share.service_id ?? share.service?.id ?? share.service?.pk;
-          return String(shareServiceId) === String(serviceId) && share.is_active !== false;
-        })
-      );
+      const filteredRows = rows.filter((share) => {
+        const shareServiceId = share.service_id ?? share.service?.id ?? share.service?.pk;
+        return String(shareServiceId) === String(serviceId) && share.is_active !== false;
+      });
+      setShares(filteredRows);
+      return filteredRows;
     } catch (err) {
       if (!mountedRef.current || requestId !== loadRequestRef.current) return;
       const detail = err?.response?.data?.detail || err?.message;
       setError(t(detail || "Could not load sharing settings for this service."));
+      return null;
     } finally {
       if (mountedRef.current && requestId === loadRequestRef.current && !silent) {
         setLoading(false);
@@ -376,7 +377,21 @@ export default function ServiceSharingPanel({ service }) {
       });
       await loadShares({ silent: true });
     } catch (err) {
-      setError(t(err?.response?.data?.detail || err?.message || "Could not remove this share."));
+      // A proxy/transport error can arrive after the server committed the
+      // deactivation. Reconcile before showing a failure or leaving the dialog
+      // open so the UI reflects the authoritative server state.
+      const refreshed = await loadShares({ silent: true });
+      if (Array.isArray(refreshed) && !refreshed.some((item) => String(item.id) === shareId)) {
+        setShareToRemove((current) =>
+          String(current?.id || "") === shareId ? null : current
+        );
+        setNotice({
+          severity: "success",
+          message: `Access removed for ${recipientDetails(share).label}.`,
+        });
+      } else {
+        setError(t(err?.response?.data?.detail || err?.message || "Could not remove this share."));
+      }
     } finally {
       removingRef.current = "";
       setRemovingId("");
