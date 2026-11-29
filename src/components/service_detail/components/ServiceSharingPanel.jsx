@@ -355,6 +355,7 @@ export default function ServiceSharingPanel({ service }) {
     removingRef.current = shareId;
     // Invalidate an in-flight list request before changing the local state.
     loadRequestRef.current += 1;
+    setLoading(false);
     setRemovingId(shareId);
     setError("");
     setNotice(null);
