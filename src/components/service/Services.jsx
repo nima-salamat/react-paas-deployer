@@ -323,13 +323,20 @@ export default function ServicesListMui({
       const res = await apiRequest({ method: "GET", url });
       if (!mountedRef.current || requestSeq !== shareFetchSeqRef.current) return;
       const data = res?.data || {};
-      setSharedWithMe(Array.isArray(data.shared_with_me) ? data.shared_with_me : []);
-      setSharedByMe(Array.isArray(data.shared_by_me) ? data.shared_by_me : []);
+      const nextSharedWithMe = Array.isArray(data.shared_with_me) ? data.shared_with_me : [];
+      const nextSharedByMe = Array.isArray(data.shared_by_me) ? data.shared_by_me : [];
+      setSharedWithMe(nextSharedWithMe);
+      setSharedByMe(nextSharedByMe);
+      return {
+        sharedWithMe: nextSharedWithMe,
+        sharedByMe: nextSharedByMe,
+      };
     } catch (e) {
       // A failed background refresh should not undo an optimistic unshare.
       if (requestSeq === shareFetchSeqRef.current) {
         console.warn("fetchShares failed", e);
       }
+      return null;
     }
   }, []);
 
@@ -1059,7 +1066,18 @@ export default function ServicesListMui({
         await fetchShares(queryRef.current);
         showAlert("success", "Share removed.");
       } catch (e) {
-        showAlert("error", friendlyError(e, "Could not unshare."));
+        // The API can fail after the server has already committed the
+        // deactivation (for example, a proxy/connection failure). Confirm the
+        // authoritative active-share list before reporting the DELETE as failed.
+        const refreshed = await fetchShares(queryRef.current);
+        const stillShared = refreshed?.sharedByMe?.some(
+          (share) => String(share.id) === shareId
+        );
+        if (refreshed && !stillShared) {
+          showAlert("success", "Share removed.");
+        } else {
+          showAlert("error", friendlyError(e, "Could not unshare."));
+        }
       } finally {
         unshareInFlightRef.current.delete(shareId);
       }
