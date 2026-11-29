@@ -167,6 +167,7 @@ export default function GroupSharedServicesPanel({ activeConv, meId, onClose }) 
   const [error, setError] = useState("");
   const [unsharingIds, setUnsharingIds] = useState({});
   const unshareInFlightRef = useRef(new Set());
+  const shareLoadSeqRef = useRef(0);
 
   // Wizard
   const [wizardOpen, setWizardOpen] = useState(false);
@@ -190,7 +191,8 @@ export default function GroupSharedServicesPanel({ activeConv, meId, onClose }) 
   const [manageLoading, setManageLoading] = useState(false);
 
   const loadShares = useCallback(async () => {
-    if (!groupId) return;
+    const requestId = ++shareLoadSeqRef.current;
+    if (!groupId) return [];
     setLoading(true);
     setError("");
     try {
@@ -198,13 +200,19 @@ export default function GroupSharedServicesPanel({ activeConv, meId, onClose }) 
         method: "GET",
         url: `${SERVICES_ROOT}/services/groups/${groupId}/shares/`,
       });
+      if (requestId !== shareLoadSeqRef.current) return null;
       const data = res?.data || {};
-      setShares(Array.isArray(data.shares) ? data.shares : []);
+      const rows = Array.isArray(data.shares) ? data.shares : [];
+      setShares(rows);
+      return rows;
     } catch (e) {
-      setError(e?.response?.data?.detail || e?.message || "Failed to load shares");
-      setShares([]);
+      if (requestId === shareLoadSeqRef.current) {
+        setError(e?.response?.data?.detail || e?.message || "Failed to load shares");
+        setShares([]);
+      }
+      return null;
     } finally {
-      setLoading(false);
+      if (requestId === shareLoadSeqRef.current) setLoading(false);
     }
   }, [groupId]);
 
@@ -345,6 +353,7 @@ export default function GroupSharedServicesPanel({ activeConv, meId, onClose }) 
     if (!shareId || unshareInFlightRef.current.has(shareId)) return;
 
     unshareInFlightRef.current.add(shareId);
+    shareLoadSeqRef.current += 1;
     setUnsharingIds((previous) => ({ ...previous, [shareId]: true }));
     setError("");
     setShares((previous) =>
@@ -357,8 +366,12 @@ export default function GroupSharedServicesPanel({ activeConv, meId, onClose }) 
       });
       await loadShares();
     } catch (e) {
-      setError(e?.response?.data?.detail || e?.message || "Unshare failed");
-      await loadShares();
+      // Reconcile after an uncertain DELETE response: the server may have
+      // deactivated the share before the connection/proxy returned an error.
+      const refreshed = await loadShares();
+      if (!Array.isArray(refreshed) || refreshed.some((item) => String(item.id) === shareId)) {
+        setError(e?.response?.data?.detail || e?.message || "Unshare failed");
+      }
     } finally {
       unshareInFlightRef.current.delete(shareId);
       setUnsharingIds((previous) => {
