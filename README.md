@@ -104,8 +104,18 @@ npm run preview
 Docker (optional):
 
 ```bash
+cp .env.example .env
+# Set VITE_API_BASE to the public Django API hostname before building.
 docker compose -f docker-compose.yaml up --build
 ```
+
+The Vite client embeds its `VITE_*` configuration during image build. Docker Compose passes the public settings as build arguments and to the Node server; a missing `VITE_API_BASE` stops Compose instead of producing an image that calls `https://undefined`. Changing the API host or other Vite settings requires rebuilding the image:
+
+```bash
+docker compose -f docker-compose.yaml up --build
+```
+
+The local `.env` file is excluded from the Docker build context. Pass configuration only through the explicit Compose build/runtime settings below. Never put secrets in `VITE_*` variables: Vite embeds them in browser-visible assets.
 
 ---
 
@@ -115,14 +125,17 @@ From `.env.example`:
 
 | Variable | Description |
 |----------|-------------|
-| `VITE_API_BASE` | API hostname (e.g. `api.example.com`) used to build `https://…` URLs |
+| `VITE_API_BASE` | **Required.** Public API hostname without a scheme, e.g. `api.example.com`. Embedded in the React bundle at build time. |
+| `VITE_API_ORIGIN` | Optional full API origin; used by the Vite development WebSocket proxy and Node-side public documentation rendering. Defaults to `https://` plus `VITE_API_BASE`. |
 | `VITE_DEPLOY_BASE` | Public deployment domain base (optional UI display) |
 | `VITE_APP_NAME` | Product name shown in the UI |
 | `VITE_APP_DESCRIPTION` | Short marketing description |
 | `VITE_APP_URL` | Canonical frontend URL |
 | `VITE_APP_PREVIEW` | Open Graph / preview image URL |
+| `DOCKERFILE_NPM_MIRROR` | npm registry used during Docker image build |
+| `NODE_MAX_OLD_SPACE_SIZE` | Node heap size in MiB for the production Vite build |
 
-The client talks to the backend over HTTPS using `VITE_API_BASE` (auth, services, volumes, networks, plans, WebSockets and Ready Apps).
+The client talks to the backend over HTTPS using `VITE_API_BASE` (auth, services, volumes, networks, plans, WebSockets and Ready Apps). These values are public deployment configuration, not credentials.
 
 ---
 
