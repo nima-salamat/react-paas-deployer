@@ -99,6 +99,10 @@ export function adminUsersApi() {
   return `${hostBase()}/api/users/admin/users`;
 }
 
+export function adminUserBalanceApi(userId) {
+  return `${adminUsersApi()}/${userId}/balance/`;
+}
+
 export function adminTablesApi() {
   return `${hostBase()}/api/users/admin/tables`;
 }

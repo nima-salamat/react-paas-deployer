@@ -9,6 +9,7 @@ import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import AppsOutlinedIcon from "@mui/icons-material/AppsOutlined";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
+import QueryStatsOutlinedIcon from "@mui/icons-material/QueryStatsOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import LaunchRoundedIcon from "@mui/icons-material/LaunchRounded";
 import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
@@ -29,8 +30,12 @@ const QUICK_LINKS = [
   ["Tickets", "/dashboard/tickets", ConfirmationNumberOutlinedIcon],
   ["Agents", "/dashboard/agents", SmartToyOutlinedIcon],
   ["Plans", "/dashboard/plans", SellOutlinedIcon],
+  ["Usage", "/dashboard/usage", QueryStatsOutlinedIcon],
   ["Profile", "/dashboard/profile", PersonOutlineOutlinedIcon],
 ];
+
+const BILLING_API = `https://${import.meta.env.VITE_API_BASE}`.replace(/\/+$/, "");
+const money = (value) => `${Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 3 })} Toman`;
 
 const STATUS_LABELS = { running: "Running", stopped: "Stopped", failed: "Failed", error: "Failed", queued: "Queued", deploying: "Deploying", stopping: "Stopping", pending: "Pending", succeeded: "Succeeded" };
 const dateLabel = (v) => { const d = new Date(v || 0); return Number.isNaN(d.getTime()) ? "—" : new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(d); };
@@ -72,7 +77,7 @@ function TicketMini({ ticket }) {
 
 export default function DashboardOverview() {
   const { t } = useLocale();
-  const [state, setState] = useState({ loading: true, error: null, services: [], tickets: [], total: null, running: null, stopped: null, failed: null });
+  const [state, setState] = useState({ loading: true, error: null, services: [], tickets: [], total: null, running: null, stopped: null, failed: null, billing: null });
   const load = useCallback(async () => {
     setState((p) => ({ ...p, loading: true, error: null }));
     const results = await Promise.allSettled([
@@ -82,8 +87,10 @@ export default function DashboardOverview() {
       apiRequest({ method: "GET", url: SERVICE_API + "?page=1&page_size=1&status=failed" }),
       apiRequest({ method: "GET", url: TICKETS_API + "?page=1&page_size=5&status=open" }),
       apiRequest({ method: "GET", url: TICKETS_API + "?page=1&page_size=5&status=in_progress" }),
+      apiRequest({ method: "GET", url: BILLING_API + "/services/billing/usage/?days=7" }),
     ]);
     const page = results[0].status === "fulfilled" ? results[0].value.data : null;
+    const billingResponse = results[6].status === "fulfilled" ? results[6].value.data?.data || results[6].value.data : null;
     const ticketItems = [];
     [results[4], results[5]].forEach((r) => { if (r.status === "fulfilled") ticketItems.push(...unwrapList(r.value)); });
     ticketItems.sort((a,b) => new Date(b?.last_message_at || b?.updated_at || b?.created_at || 0) - new Date(a?.last_message_at || a?.updated_at || a?.created_at || 0));
@@ -96,6 +103,7 @@ export default function DashboardOverview() {
       failed: results[3].status === "fulfilled" ? results[3].value.data?.count ?? 0 : null,
       services: Array.isArray(page?.results) ? page.results.slice(0,5) : Array.isArray(page) ? page.slice(0,5) : [],
       tickets: ticketItems.slice(0,5),
+      billing: billingResponse,
     });
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -109,8 +117,36 @@ export default function DashboardOverview() {
       <StatCard icon={<ErrorOutlineRoundedIcon />} label="Failed" value={state.loading ? null : state.failed} tone="error" />
     </Box>
     <Paper elevation={0} sx={{ p: 2, border: "1px solid", borderColor: "divider", borderRadius: 2.5 }}>
+      <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "flex-start", sm: "center" }} justifyContent="space-between" gap={1}>
+        <Box>
+          <Typography variant="h6" sx={{ fontWeight: 850 }}>Credit and usage</Typography>
+          <Typography variant="caption" color="text.secondary">Current balance and metered service consumption.</Typography>
+        </Box>
+        <Button component={RouterLink} size="small" to="/dashboard/usage" endIcon={<LaunchRoundedIcon />}>View usage details</Button>
+      </Stack>
+      <Box sx={{ mt: 1.5, display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3,minmax(0,1fr))" }, gap: 1.25 }}>
+        {[
+          ["Available credit", state.billing?.balance, "primary"],
+          ["Spent today", state.billing?.today, "warning"],
+          ["Last 7 days", state.billing?.period_total, "info"],
+        ].map(([label, value, tone]) => (
+          <Box key={label} sx={{
+            p: 1.5, minWidth: 0, borderRadius: 2,
+            bgcolor: (theme) => alpha(theme.palette[tone].main, theme.palette.mode === "dark" ? 0.12 : 0.07),
+            border: "1px solid",
+            borderColor: (theme) => alpha(theme.palette[tone].main, 0.12),
+          }}>
+            <Typography variant="caption" color="text.secondary" fontWeight={750}>{t(label)}</Typography>
+            <Typography variant="h6" sx={{ mt: 0.35, fontWeight: 900, fontVariantNumeric: "tabular-nums", overflowWrap: "anywhere" }}>
+              {state.loading ? <Skeleton width={90} /> : value == null ? "—" : money(value)}
+            </Typography>
+          </Box>
+        ))}
+      </Box>
+    </Paper>
+    <Paper elevation={0} sx={{ p: 2, border: "1px solid", borderColor: "divider", borderRadius: 2.5 }}>
       <Typography variant="h6" sx={{ fontWeight: 850 }}>Quick access</Typography><Typography variant="caption" color="text.secondary">Jump to a workspace area.</Typography>
-      <Box sx={{ mt: 1.25, display: "grid", gridTemplateColumns: { xs: "repeat(2,minmax(0,1fr))", sm: "repeat(4,minmax(0,1fr))", lg: "repeat(9,minmax(0,1fr))" }, gap: 1 }}>
+      <Box sx={{ mt: 1.25, display: "grid", gridTemplateColumns: { xs: "repeat(2,minmax(0,1fr))", sm: "repeat(4,minmax(0,1fr))", lg: "repeat(5,minmax(0,1fr))", xl: "repeat(10,minmax(0,1fr))" }, gap: 1 }}>
         {QUICK_LINKS.map(([label,path,Icon]) => <Button key={path} component={RouterLink} to={path} sx={{ minHeight: 68, p: 1, flexDirection: "column", gap: 0.5, border: "1px solid", borderColor: "divider", borderRadius: 2, color: "text.primary" }}><Icon sx={{ color: "primary.main", fontSize: 21 }} /><Typography variant="caption" sx={{ fontWeight: 750 }}>{t(label)}</Typography></Button>)}
       </Box>
     </Paper>

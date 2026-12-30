@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Box,
   IconButton,
@@ -12,12 +12,17 @@ import { useLocation, useNavigate } from "react-router-dom";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
+import WalletOutlinedIcon from "@mui/icons-material/WalletOutlined";
 import ThemeMenuButton from "../layout/ThemeMenuButton.jsx";
 import LanguageSwitcher from "../layout/LanguageSwitcher.jsx";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
 import AccountMenu from "../layout/AccountMenu.jsx";
 import PlatformIcon from "../plans/PlatformIcon.jsx";
 import { useProfiles } from "../profile/profileContext.jsx";
+import apiRequest from "../customHooks/apiRequest";
+
+const API_ROOT = `https://${import.meta.env.VITE_API_BASE}`.replace(/\/+$/, "");
+const formatCredit = (value) => Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 3 });
 
 const resolveName = (profile) =>
   profile?.display_name ||
@@ -48,6 +53,40 @@ export default function DashboardNavbar({
   const navigate = useNavigate();
   const location = useLocation();
   const { profiles } = useProfiles();
+  const [balance, setBalance] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    const refreshBalance = async () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      try {
+        const response = await apiRequest({ method: "GET", url: `${API_ROOT}/users/user/` });
+        const user = response?.data?.user || response?.data?.data?.user;
+        if (active && user?.balance != null) setBalance(String(user.balance));
+      } catch {
+        // Keep the last confirmed balance while the API is temporarily unavailable.
+      }
+    };
+
+    void refreshBalance();
+    const timer = window.setInterval(refreshBalance, 60000);
+    const onFocus = () => void refreshBalance();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void refreshBalance();
+    };
+    const onBalanceUpdated = () => void refreshBalance();
+
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("balance-updated", onBalanceUpdated);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("balance-updated", onBalanceUpdated);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
   
   const currentProfile = useMemo(() => {
     if (!Array.isArray(profiles) || profiles.length === 0) return null;
@@ -66,6 +105,7 @@ export default function DashboardNavbar({
     if (p.startsWith("/dashboard/agents")) return "Agents";
     if (p.startsWith("/dashboard/networks")) return "Networks";
     if (p.startsWith("/dashboard/volumes")) return "Volumes";
+    if (p.startsWith("/dashboard/usage")) return "Usage";
     if (p.startsWith("/dashboard/plans")) return "Plans";
     if (p.startsWith("/dashboard/tickets/new")) return "New ticket";
     if (p.startsWith("/dashboard/tickets")) return "Tickets";
@@ -212,7 +252,49 @@ export default function DashboardNavbar({
             </Box>
           </Stack>
 
-          <Stack direction="row" alignItems="center" spacing={{ xs: 0.5, sm: 0.75 }} sx={{ flexShrink: 0 }}>
+          <Stack direction="row" alignItems="center" spacing={{ xs: 0.4, sm: 0.75 }} sx={{ flexShrink: 0 }}>
+            <Tooltip title={balance == null ? t("Account credit") : `${formatCredit(balance)} ${t("Toman")}`} arrow>
+              <Box
+                component="button"
+                type="button"
+                onClick={() => navigate("/dashboard/usage")}
+                aria-label={balance == null ? t("Open usage and credit") : t("Available credit: ") + formatCredit(balance) + " Toman"}
+                sx={{
+                  appearance: "none",
+                  height: { xs: 36, sm: 38 },
+                  minWidth: { xs: 36, sm: 112 },
+                  maxWidth: { xs: 36, sm: 164 },
+                  px: { xs: 0.5, sm: 1 },
+                  display: "inline-flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: 0.65,
+                  border: "1px solid",
+                  borderColor: alpha(theme.palette.divider, 0.95),
+                  borderRadius: 99,
+                  bgcolor: alpha(theme.palette.background.paper, 0.55),
+                  color: "text.primary",
+                  cursor: "pointer",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  flexShrink: 0,
+                  "&:hover": {
+                    bgcolor: alpha(theme.palette.primary.main, 0.08),
+                    borderColor: "primary.main",
+                  },
+                }}
+              >
+                <WalletOutlinedIcon sx={{ fontSize: { xs: 19, sm: 18 }, flexShrink: 0, color: "primary.main" }} />
+                <Box sx={{ display: { xs: "none", sm: "block" }, minWidth: 0, textAlign: "start" }}>
+                  <Typography noWrap sx={{ fontSize: 11.5, fontWeight: 850, lineHeight: 1.1 }}>
+                    {balance == null ? "—" : formatCredit(balance)}
+                  </Typography>
+                  <Typography noWrap sx={{ fontSize: 9.5, color: "text.secondary", lineHeight: 1.15 }}>
+                    {t("Toman credit")}
+                  </Typography>
+                </Box>
+              </Box>
+            </Tooltip>
             <LanguageSwitcher buttonSx={navButtonSx} />
             <ThemeMenuButton
               themeMode={themeMode}

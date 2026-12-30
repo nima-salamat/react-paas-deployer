@@ -19,6 +19,7 @@ import HubIcon from "@mui/icons-material/Hub";
 import VolumeIcon from "../VolumeIcon.jsx";
 import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
 import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
+import QueryStatsOutlinedIcon from "@mui/icons-material/QueryStatsOutlined";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import AppsOutlinedIcon from "@mui/icons-material/AppsOutlined";
@@ -54,6 +55,7 @@ const NAV_ITEMS = [
   {
     group: "Account",
     items: [
+      { id: "usage", label: "Usage", path: "/dashboard/usage", icon: QueryStatsOutlinedIcon },
       { id: "plans", label: "Plans", path: "/dashboard/plans", icon: SellOutlinedIcon },
       { id: "tickets", label: "Tickets", path: "/dashboard/tickets", icon: ConfirmationNumberOutlinedIcon },
       { id: "profile", label: "Profile", path: "/dashboard/profile", icon: PersonOutlineOutlinedIcon },
@@ -68,6 +70,7 @@ function resolveActiveId(pathname) {
   if (pathname.startsWith("/dashboard/services")) return "services";
   if (pathname.startsWith("/dashboard/networks")) return "networks";
   if (pathname.startsWith("/dashboard/volumes")) return "volumes";
+  if (pathname.startsWith("/dashboard/usage")) return "usage";
   if (pathname.startsWith("/dashboard/plans")) return "plans";
   if (pathname.startsWith("/dashboard/tickets")) return "tickets";
   if (pathname.startsWith("/dashboard/agents")) return "agents";

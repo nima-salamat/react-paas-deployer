@@ -15,9 +15,10 @@ import SearchIcon from "@mui/icons-material/Search";
 import LockIcon from "@mui/icons-material/Lock";
 import ShieldIcon from "@mui/icons-material/Shield";
 import VerifiedUserIcon from "@mui/icons-material/VerifiedUser";
+import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import apiRequest from "../../customHooks/apiRequest";
 import {
-  adminUsersApi, adminPermissionsUrl, getGroupedPermissions, hasAnyRule,
+  adminUsersApi, adminUserBalanceApi, adminPermissionsUrl, getGroupedPermissions, hasAnyRule,
   canGrantRule, isSessionSuperuser, authMediaSrc,
 } from "../adminUtils";
 import { useToast } from "../components/ToastContext";
@@ -79,6 +80,11 @@ export default function UsersPanel({ setToast: setToastProp }) {
   const [newUser, setNewUser] = useState({ username: "", email: "", password: "", is_staff: false });
   const [deleting, setDeleting] = useState(null);
   const [sessionUser, setSessionUser] = useState(null);
+  const [creditUser, setCreditUser] = useState(null);
+  const [creditBalance, setCreditBalance] = useState("0");
+  const [creditReason, setCreditReason] = useState("");
+  const [creditHistory, setCreditHistory] = useState([]);
+  const [creditSaving, setCreditSaving] = useState(false);
 
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
@@ -140,6 +146,7 @@ export default function UsersPanel({ setToast: setToastProp }) {
       if (editUser.password) payload.password = editUser.password;
     }
     if (canManage) {
+      payload.username = editUser.username;
       payload.is_staff = editUser.is_staff;
       if (isSuperuser && editUser.is_superuser !== undefined) {
         payload.is_superuser = editUser.is_superuser;
@@ -214,6 +221,46 @@ export default function UsersPanel({ setToast: setToastProp }) {
       if (on) set.add(code); else set.delete(code);
       return { ...s, rules: Array.from(set) };
     });
+  };
+
+  const openCreditDialog = async (user) => {
+    setCreditUser(user);
+    setCreditBalance(String(user.balance ?? "0"));
+    setCreditReason("");
+    setCreditHistory([]);
+    try {
+      const response = await apiRequest({ method: "GET", url: adminUserBalanceApi(user.id) });
+      const data = response.data?.data || response.data || {};
+      setCreditBalance(String(data.balance ?? user.balance ?? "0"));
+      setCreditHistory(Array.isArray(data.history) ? data.history : []);
+    } catch (error) {
+      setToast(adminApiErrorMessage(error, "Could not load balance history"));
+    }
+  };
+
+  const saveCredit = async () => {
+    if (!creditUser || creditSaving) return;
+    const reason = creditReason.trim();
+    const numericBalance = Number(creditBalance);
+    if (!reason || !creditBalance.trim() || !Number.isFinite(numericBalance)) return;
+
+    setCreditSaving(true);
+    try {
+      const response = await apiRequest({
+        method: "POST",
+        url: adminUserBalanceApi(creditUser.id),
+        data: { balance: creditBalance, reason },
+      });
+      const data = response.data?.data || response.data || {};
+      setToast(data.delta && Number(data.delta) < 0 ? "User credit decreased" : "User credit updated");
+      setCreditUser(null);
+      await loadUsers();
+      window.dispatchEvent(new Event("balance-updated"));
+    } catch (error) {
+      setToast(adminApiErrorMessage(error, "Could not update user credit"));
+    } finally {
+      setCreditSaving(false);
+    }
   };
 
   const goToUserChat = (username) => {
@@ -308,7 +355,7 @@ export default function UsersPanel({ setToast: setToastProp }) {
           ) : (
             <ResponsiveTable
               rows={users}
-              minWidth={760}
+              minWidth={920}
               emptyMessage="No users found"
               columns={[
                 {
@@ -348,6 +395,16 @@ export default function UsersPanel({ setToast: setToastProp }) {
                   render: (user) => (
                     <Typography variant="body2" sx={{ maxWidth: 220, overflowWrap: "anywhere" }}>
                       {user.email || "—"}
+                    </Typography>
+                  ),
+                },
+                {
+                  id: "balance",
+                  label: "Credit",
+                  align: "right",
+                  render: (user) => (
+                    <Typography variant="body2" fontWeight={750} sx={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
+                      {Number(user.balance || 0).toLocaleString(undefined, { maximumFractionDigits: 3 })} Toman
                     </Typography>
                   ),
                 },
@@ -405,6 +462,13 @@ export default function UsersPanel({ setToast: setToastProp }) {
                         <Tooltip title="View active sessions">
                           <IconButton size="small" onClick={() => setSessionUser(user)}>
                             <DevicesOutlinedIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      )}
+                      {canManage && (
+                        <Tooltip title="Adjust account credit">
+                          <IconButton size="small" onClick={() => openCreditDialog(user)}>
+                            <AccountBalanceWalletOutlinedIcon fontSize="small" />
                           </IconButton>
                         </Tooltip>
                       )}
@@ -466,6 +530,19 @@ export default function UsersPanel({ setToast: setToastProp }) {
             <Stack gap={2.5}>
               {canCreate ? (
               <Grid container spacing={2}>
+                {canManage && (
+                  <Grid size={{ xs: 12, sm: 6 }}>
+                    <TextField
+                      label="Username"
+                      size="small"
+                      value={editUser.username || ""}
+                      inputProps={{ maxLength: 32 }}
+                      onChange={(e) => setEditUser((s) => ({ ...s, username: e.target.value }))}
+                      helperText="Changing a username also changes how people address this account in chat."
+                      fullWidth
+                    />
+                  </Grid>
+                )}
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     label="Email"
@@ -610,6 +687,77 @@ export default function UsersPanel({ setToast: setToastProp }) {
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setEditUser(null)}>Cancel</Button>
           <Button variant="contained" onClick={saveUser}>Save changes</Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Audited balance adjustment dialog */}
+      <Dialog open={Boolean(creditUser)} onClose={() => { if (!creditSaving) setCreditUser(null); }} maxWidth="sm" fullWidth fullScreen={!isDesktop}>
+        <DialogTitle>
+          <Typography component="div" variant="h6" fontWeight={800}>Account credit</Typography>
+          <Typography variant="caption" color="text.secondary">@{creditUser?.username}</Typography>
+        </DialogTitle>
+        <DialogContent dividers>
+          <Stack spacing={2}>
+            <Alert severity="info">
+              Set the new total balance. Entering a lower value deducts credit; every change is recorded with the administrator and reason.
+            </Alert>
+            <TextField
+              label="New total balance (Toman)"
+              type="number"
+              size="small"
+              value={creditBalance}
+              inputProps={{ step: "0.001" }}
+              onChange={(event) => setCreditBalance(event.target.value)}
+              fullWidth
+            />
+            <TextField
+              label="Reason (required)"
+              size="small"
+              value={creditReason}
+              onChange={(event) => setCreditReason(event.target.value)}
+              inputProps={{ maxLength: 500 }}
+              multiline
+              minRows={2}
+              fullWidth
+            />
+            <Box>
+              <Typography variant="subtitle2" fontWeight={800} gutterBottom>Recent admin adjustments</Typography>
+              {creditHistory.length ? (
+                <Stack divider={<Divider flexItem />} spacing={1}>
+                  {creditHistory.slice(0, 8).map((entry) => (
+                    <Box key={entry.id} sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 1.5 }}>
+                      <Box sx={{ minWidth: 0, flex: 1 }}>
+                        <Typography variant="body2" fontWeight={700} sx={{ overflowWrap: "anywhere" }}>{entry.reason}</Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {entry.actor || "Admin"} · {entry.created_at ? new Date(entry.created_at).toLocaleString() : "—"}
+                        </Typography>
+                      </Box>
+                      <Box sx={{ textAlign: "end", flexShrink: 0 }}>
+                        <Typography variant="body2" fontWeight={850} color={Number(entry.delta) < 0 ? "error.main" : "success.main"} sx={{ fontVariantNumeric: "tabular-nums" }}>
+                          {Number(entry.delta) > 0 ? "+" : ""}{Number(entry.delta || 0).toLocaleString(undefined, { maximumFractionDigits: 3 })}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          Balance: {Number(entry.balance_after || 0).toLocaleString(undefined, { maximumFractionDigits: 3 })}
+                        </Typography>
+                      </Box>
+                    </Box>
+                  ))}
+                </Stack>
+              ) : (
+                <Typography variant="body2" color="text.secondary">No manual balance adjustments yet.</Typography>
+              )}
+            </Box>
+          </Stack>
+        </DialogContent>
+        <DialogActions sx={{ p: 2 }}>
+          <Button onClick={() => setCreditUser(null)} disabled={creditSaving}>Cancel</Button>
+          <Button
+            variant="contained"
+            onClick={saveCredit}
+            disabled={creditSaving || !creditReason.trim() || !creditBalance.trim() || !Number.isFinite(Number(creditBalance))}
+          >
+            {creditSaving ? "Saving…" : "Save balance"}
+          </Button>
         </DialogActions>
       </Dialog>
 
