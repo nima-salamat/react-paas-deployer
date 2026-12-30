@@ -677,14 +677,17 @@ export default function SettingsPanel({
 
   const samePlatformPlans = useMemo(() => {
     if (!Array.isArray(availablePlans)) return [];
-    if (!currentPlatform) return availablePlans;
     return availablePlans.filter((plan) => {
       const platform = normalizePlanPlatform(plan?.platform);
-      // Some plan endpoints omit the platform label on otherwise valid plans.
-      // Keep those visible instead of presenting a false empty state.
-      return !platform || platform === currentPlatform;
+      const planType = String(plan?.plan_type || "").trim().toUpperCase();
+      // Some catalog responses omit metadata; keep those entries visible, but
+      // never offer a known platform or service-type mismatch.
+      return (
+        (!currentPlatform || !platform || platform === currentPlatform) &&
+        (!servicePlanType || !planType || planType === servicePlanType)
+      );
     });
-  }, [availablePlans, currentPlatform]);
+  }, [availablePlans, currentPlatform, servicePlanType]);
 
   const currentNetworkId = useMemo(() => {
     return String(
@@ -1333,6 +1336,22 @@ export default function SettingsPanel({
           }
         />
 
+        {managedByApplication && (
+          <Alert
+            severity="info"
+            sx={{ mb: 1.5, borderRadius: 1.5, alignItems: "center" }}
+            action={
+              onOpenManagedApplication ? (
+                <Button color="inherit" size="small" onClick={onOpenManagedApplication}>
+                  {t("Open Ready App")}
+                </Button>
+              ) : null
+            }
+          >
+            {t("This service's plan is managed by its Ready App installation. Change resources from the parent application.")}
+          </Alert>
+        )}
+
         {plansError && (
           <Alert
             severity="error"
@@ -1386,14 +1405,14 @@ export default function SettingsPanel({
                     checked={applyImmediately}
                     onChange={(e) => setApplyImmediately(e.target.checked)}
                     size="small"
-                    disabled={!selectedPlanId || String(selectedPlanId) === currentPlanId}
+                    disabled={managedByApplication || !selectedPlanId || String(selectedPlanId) === currentPlanId}
                   />
                 }
                 label={<Typography variant="body2">{t("Apply immediately (redeploy if a deploy is selected)")}</Typography>}
               />
               <Button
                 variant="contained" size="medium"
-                disabled={!selectedPlanId || String(selectedPlanId) === currentPlanId || planActionLoading}
+                disabled={managedByApplication || !selectedPlanId || String(selectedPlanId) === currentPlanId || planActionLoading}
                 onClick={() => onApplyPlan?.(selectedPlanId, applyImmediately)}
                 sx={{ borderRadius: 1.5, textTransform: "none", fontWeight: 700, minWidth: 140, px: 3 }}
               >
