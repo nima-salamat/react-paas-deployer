@@ -87,15 +87,16 @@ test("ticket and service-share API modules have explicit backend contracts", () 
   assert.match(tickets, /function unwrapList/);
   assert.match(tickets, /function unwrapData/);
 
-  for (const endpoint of [
-    "/services/unified/",
-    "/services/shared/",
-    "/services/share/",
-    "/services/shares/",
-    "/permissions/",
-    "/events/",
+  assert.match(shares, /\/services\/services\/\$\{route\}/);
+  for (const route of [
+    '"unified/"',
+    '"shared/"',
+    '"share/"',
+    '`shares/${encodeURIComponent(String(shareId))}/`',
+    '`shares/${encodeURIComponent(String(shareId))}/permissions/`',
+    '`shares/${encodeURIComponent(String(shareId))}/events/`',
   ]) {
-    assert.ok(shares.includes(endpoint), "Missing share endpoint contract: " + endpoint);
+    assert.ok(shares.includes(route), "Missing share endpoint route: " + route);
   }
 
   for (const method of ["POST", "PATCH", "DELETE"]) {
