@@ -279,19 +279,25 @@ test("service share API helpers cover success and backend-error contracts", asyn
     calls.push({ url, options });
     return jsonResponse({ mine: [], shared_with_me: [], shared_by_me: [] });
   };
-  const unified = await fetchUnifiedServices("/api", { Authorization: "Bearer test" });
+  const apiHost = "https://api.example.test";
+  const unified = await fetchUnifiedServices(apiHost, { Authorization: "Bearer test" });
   assert.deepEqual(unified.mine, []);
+  assert.equal(calls[0].url, `${apiHost}/services/services/unified/`);
   assert.equal(calls[0].options.headers.Authorization, "Bearer test");
 
-  globalThis.fetch = async () => jsonResponse({ shares: [{ id: "s1" }] });
-  assert.deepEqual(await fetchSharedServices("/api", {}, "mine"), [{ id: "s1" }]);
+  globalThis.fetch = async (url) => {
+    calls.push({ url, options: {} });
+    return jsonResponse({ shares: [{ id: "s1" }] });
+  };
+  assert.deepEqual(await fetchSharedServices(apiHost, {}, "mine"), [{ id: "s1" }]);
+  assert.equal(calls.at(-1).url, `${apiHost}/services/services/shared/?scope=mine`);
 
   let lastOptions = null;
   globalThis.fetch = async (_url, options = {}) => {
     lastOptions = options;
     return jsonResponse({ share: { id: "s2" } });
   };
-  assert.deepEqual(await createShare("/api", {}, { service_id: 1 }), { id: "s2" });
+  assert.deepEqual(await createShare(apiHost, {}, { service_id: 1 }), { id: "s2" });
   assert.equal(JSON.parse(lastOptions.body).service_id, 1);
   assert.equal(lastOptions.method, "POST");
 
@@ -299,27 +305,27 @@ test("service share API helpers cover success and backend-error contracts", asyn
     lastOptions = options;
     return jsonResponse({ share: { id: "s3" } });
   };
-  assert.deepEqual(await updateShare("/api", {}, "s3", { label: "x" }), { id: "s3" });
+  assert.deepEqual(await updateShare(apiHost, {}, "s3", { label: "x" }), { id: "s3" });
   assert.equal(lastOptions.method, "PATCH");
 
   globalThis.fetch = async (_url, options = {}) => {
     lastOptions = options;
     return jsonResponse({ result: "ok" });
   };
-  assert.deepEqual(await unshare("/api", {}, "s3"), { result: "ok" });
+  assert.deepEqual(await unshare(apiHost, {}, "s3"), { result: "ok" });
   assert.equal(lastOptions.method, "DELETE");
 
   globalThis.fetch = async () => jsonResponse({ permissions: [], is_owner: true, known_actions: [] });
-  assert.deepEqual((await fetchSharePermissions("/api", {}, "s3")).is_owner, true);
+  assert.deepEqual((await fetchSharePermissions(apiHost, {}, "s3")).is_owner, true);
 
   globalThis.fetch = async () => jsonResponse({ events: [{ id: 1 }] });
-  assert.deepEqual(await fetchShareEvents("/api", {}, "s3"), [{ id: 1 }]);
+  assert.deepEqual(await fetchShareEvents(apiHost, {}, "s3"), [{ id: 1 }]);
 
   globalThis.fetch = async () => jsonResponse({ result: "error", detail: "Denied" }, false);
-  await assert.rejects(() => fetchSharedServices("/api"), /Denied/);
+  await assert.rejects(() => fetchSharedServices(apiHost), /Denied/);
 
   globalThis.fetch = async () => jsonResponse({ result: "error", detail: "Denied" }, true);
-  await assert.rejects(() => unshare("/api", {}, "s3"), /Denied/);
+  await assert.rejects(() => unshare(apiHost, {}, "s3"), /Denied/);
 });
 
 
