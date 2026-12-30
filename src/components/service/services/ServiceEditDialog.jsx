@@ -127,6 +127,9 @@ function EditBody({
     svc.plan && typeof svc.plan === "object"
       ? svc.plan.platform ?? ""
       : svc.platform || "";
+  const planType = String(
+    svc.plan?.plan_type ?? svc.plan_type ?? ""
+  ).trim().toUpperCase();
 
   const [availablePlans, setAvailablePlans] = useState([]);
   const [plansLoading, setPlansLoading] = useState(false);
@@ -208,11 +211,14 @@ function EditBody({
       const plans = await fetchPlansForPlatform(platform);
       if (cancelled) return;
       setAvailablePlans(
-        (plans || []).filter(
-          (p) =>
-            !p.platform ||
-            String(p.platform).toLowerCase() === String(platform).toLowerCase()
-        )
+        (plans || []).filter((p) => {
+          const candidatePlatform = String(p?.platform || "").toLowerCase();
+          const candidateType = String(p?.plan_type || "").trim().toUpperCase();
+          return (
+            (!candidatePlatform || candidatePlatform === String(platform).toLowerCase()) &&
+            (!planType || !candidateType || candidateType === planType)
+          );
+        })
       );
       loadedPlatformRef.current = platform;
       setPlansLoading(false);
@@ -220,7 +226,7 @@ function EditBody({
     return () => {
       cancelled = true;
     };
-  }, [platform, fetchPlansForPlatform]);
+  }, [platform, planType, fetchPlansForPlatform]);
 
   const currentPlanId = String(svc.plan?.id ?? svc.plan?.pk ?? svc.plan ?? "");
   const currentNetworkId = String(
