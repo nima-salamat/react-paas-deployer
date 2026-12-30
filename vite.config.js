@@ -21,6 +21,14 @@ const wasmBuildLabel = String(
   .slice(0, 12) || "local";
 const wasmBuildId = `${wasmBuildLabel}-${Date.now().toString(36)}`;
 
+const devApiBase = String(
+  process.env.VITE_API_BASE || "api.echonode.website",
+)
+  .replace(/^https?:\\/\\//i, "")
+  .replace(/\\/+$/, "");
+const devApiOrigin = String(
+  process.env.VITE_API_ORIGIN || `https://${devApiBase}`,
+).replace(/\\/+$/, "");
 
 function localizeJsxTextPlugin() {
   return {
@@ -149,7 +157,7 @@ export default defineConfig({
     host: true,
     proxy: {
       "/ws": {
-        target: process.env.VITE_API_ORIGIN || "https://api.echonode.website",
+        target: devApiOrigin,
         ws: true,
         changeOrigin: true,
         secure: true,
