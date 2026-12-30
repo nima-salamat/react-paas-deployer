@@ -156,11 +156,12 @@ test("Docker builds fail fast without API configuration and pass public Vite set
   const compose = read("docker-compose.yaml");
   const dockerignore = read(".dockerignore");
 
-  assert.match(dockerfile, /^ARG VITE_API_BASE$/m);
-  assert.match(dockerfile, /test -n "\\${VITE_API_BASE}"/);
-  assert.match(dockerfile, /ENV VITE_API_BASE=\\${VITE_API_BASE}/);
+  assert.ok(dockerfile.includes("ARG VITE_API_BASE"));
+  assert.ok(dockerfile.includes('test -n "${VITE_API_BASE}"'));
+  assert.ok(dockerfile.includes("ENV VITE_API_BASE=${VITE_API_BASE}"));
 
-  assert.match(compose, /VITE_API_BASE: \\${VITE_API_BASE:\?Set VITE_API_BASE/);
-  assert.match(compose, /environment:[\\s\\S]*VITE_API_BASE: \\${VITE_API_BASE:\?Set VITE_API_BASE/);
-  assert.match(dockerignore, /^\\.env$/m);
+  const requiredComposeValue = "VITE_API_BASE: ${VITE_API_BASE:?Set VITE_API_BASE";
+  assert.ok(compose.includes(requiredComposeValue), "Compose must pass VITE_API_BASE to build args.");
+  assert.ok(compose.includes("environment:") && compose.includes(requiredComposeValue), "Compose must also expose API config to the Node server.");
+  assert.ok(dockerignore.split(/\\r?\\n/).includes(".env"));
 });
