@@ -163,5 +163,5 @@ test("Docker builds fail fast without API configuration and pass public Vite set
   const requiredComposeValue = "VITE_API_BASE: ${VITE_API_BASE:?Set VITE_API_BASE";
   assert.ok(compose.includes(requiredComposeValue), "Compose must pass VITE_API_BASE to build args.");
   assert.ok(compose.includes("environment:") && compose.includes(requiredComposeValue), "Compose must also expose API config to the Node server.");
-  assert.ok(dockerignore.split(/\\r?\\n/).includes(".env"));
+  assert.ok(dockerignore.split("\\n").includes(".env"));
 });
