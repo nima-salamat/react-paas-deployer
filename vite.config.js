@@ -28,7 +28,7 @@ const devApiBase = String(
   .replace(/\/+$/, "");
 const devApiOrigin = String(
   process.env.VITE_API_ORIGIN || `https://${devApiBase}`,
-).replace(/\\/+$/, "");
+).replace(/\/+$/, "");
 
 function localizeJsxTextPlugin() {
   return {
