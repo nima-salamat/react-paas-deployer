@@ -149,3 +149,18 @@ test("runtime error screen shows source context and can copy a diagnostic report
   assert.match(boundary, /errorObject\.stack/);
   assert.match(boundary, /source=\{this\.state\.source\}/);
 });
+
+
+test("Docker builds fail fast without API configuration and pass public Vite settings at runtime", () => {
+  const dockerfile = read("Dockerfile");
+  const compose = read("docker-compose.yaml");
+  const dockerignore = read(".dockerignore");
+
+  assert.match(dockerfile, /^ARG VITE_API_BASE$/m);
+  assert.match(dockerfile, /test -n "\\${VITE_API_BASE}"/);
+  assert.match(dockerfile, /ENV VITE_API_BASE=\\${VITE_API_BASE}/);
+
+  assert.match(compose, /VITE_API_BASE: \\${VITE_API_BASE:\?Set VITE_API_BASE/);
+  assert.match(compose, /environment:[\\s\\S]*VITE_API_BASE: \\${VITE_API_BASE:\?Set VITE_API_BASE/);
+  assert.match(dockerignore, /^\\.env$/m);
+});
