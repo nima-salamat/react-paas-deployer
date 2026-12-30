@@ -24,8 +24,8 @@ const wasmBuildId = `${wasmBuildLabel}-${Date.now().toString(36)}`;
 const devApiBase = String(
   process.env.VITE_API_BASE || "api.echonode.website",
 )
-  .replace(/^https?:\\/\\//i, "")
-  .replace(/\\/+$/, "");
+  .replace(/^https?:\/\//i, "")
+  .replace(/\/+$/, "");
 const devApiOrigin = String(
   process.env.VITE_API_ORIGIN || `https://${devApiBase}`,
 ).replace(/\\/+$/, "");
