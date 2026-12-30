@@ -1,10 +1,16 @@
 /**
- * Service sharing API helpers.
- * apiBase should point to the services API root (e.g. "/api").
+ * Service-sharing HTTP helpers.
+ * apiHost is the backend origin (for example https://api.example.com).
+ * The services app is mounted at /services/ and owns the nested services routes.
  */
 
-export async function fetchUnifiedServices(apiBase, headers = {}) {
-  const res = await fetch(`${apiBase}/services/unified/`, {
+function serviceShareUrl(apiHost, route) {
+  const host = String(apiHost || "").replace(/\/+$/, "");
+  return `${host}/services/services/${route}`;
+}
+
+export async function fetchUnifiedServices(apiHost, headers = {}) {
+  const res = await fetch(serviceShareUrl(apiHost, "unified/"), {
     headers: { Accept: "application/json", ...headers },
   });
   const data = await res.json().catch(() => ({}));
@@ -14,9 +20,9 @@ export async function fetchUnifiedServices(apiBase, headers = {}) {
   return data; // { mine, shared_with_me, shared_by_me }
 }
 
-export async function fetchSharedServices(apiBase, headers = {}, scope = "all") {
+export async function fetchSharedServices(apiHost, headers = {}, scope = "all") {
   const res = await fetch(
-    `${apiBase}/services/shared/?scope=${encodeURIComponent(scope)}`,
+    `${serviceShareUrl(apiHost, "shared/")}?scope=${encodeURIComponent(scope)}`,
     { headers: { Accept: "application/json", ...headers } }
   );
   const data = await res.json().catch(() => ({}));
@@ -26,8 +32,8 @@ export async function fetchSharedServices(apiBase, headers = {}, scope = "all") 
   return data.shares || [];
 }
 
-export async function createShare(apiBase, headers, payload) {
-  const res = await fetch(`${apiBase}/services/share/`, {
+export async function createShare(apiHost, headers, payload) {
+  const res = await fetch(serviceShareUrl(apiHost, "share/"), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -43,16 +49,19 @@ export async function createShare(apiBase, headers, payload) {
   return data.share;
 }
 
-export async function updateShare(apiBase, headers, shareId, payload) {
-  const res = await fetch(`${apiBase}/services/shares/${shareId}/`, {
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      ...headers,
-    },
-    body: JSON.stringify(payload),
-  });
+export async function updateShare(apiHost, headers, shareId, payload) {
+  const res = await fetch(
+    serviceShareUrl(apiHost, `shares/${encodeURIComponent(String(shareId))}/`),
+    {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        ...headers,
+      },
+      body: JSON.stringify(payload),
+    }
+  );
   const data = await res.json().catch(() => ({}));
   if (!res.ok || data.result === "error") {
     throw new Error(data.detail || "Update failed");
@@ -60,11 +69,14 @@ export async function updateShare(apiBase, headers, shareId, payload) {
   return data.share;
 }
 
-export async function unshare(apiBase, headers, shareId) {
-  const res = await fetch(`${apiBase}/services/shares/${shareId}/`, {
-    method: "DELETE",
-    headers: { Accept: "application/json", ...headers },
-  });
+export async function unshare(apiHost, headers, shareId) {
+  const res = await fetch(
+    serviceShareUrl(apiHost, `shares/${encodeURIComponent(String(shareId))}/`),
+    {
+      method: "DELETE",
+      headers: { Accept: "application/json", ...headers },
+    }
+  );
   const data = await res.json().catch(() => ({}));
   if (!res.ok || data.result === "error") {
     throw new Error(data.detail || "Unshare failed");
@@ -72,9 +84,9 @@ export async function unshare(apiBase, headers, shareId) {
   return data;
 }
 
-export async function fetchSharePermissions(apiBase, headers, shareId) {
+export async function fetchSharePermissions(apiHost, headers, shareId) {
   const res = await fetch(
-    `${apiBase}/services/shares/${shareId}/permissions/`,
+    serviceShareUrl(apiHost, `shares/${encodeURIComponent(String(shareId))}/permissions/`),
     { headers: { Accept: "application/json", ...headers } }
   );
   const data = await res.json().catch(() => ({}));
@@ -84,9 +96,9 @@ export async function fetchSharePermissions(apiBase, headers, shareId) {
   return data; // { permissions, is_owner, known_actions }
 }
 
-export async function fetchShareEvents(apiBase, headers, shareId) {
+export async function fetchShareEvents(apiHost, headers, shareId) {
   const res = await fetch(
-    `${apiBase}/services/shares/${shareId}/events/`,
+    serviceShareUrl(apiHost, `shares/${encodeURIComponent(String(shareId))}/events/`),
     { headers: { Accept: "application/json", ...headers } }
   );
   const data = await res.json().catch(() => ({}));
