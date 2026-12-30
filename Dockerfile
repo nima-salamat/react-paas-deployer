@@ -15,6 +15,7 @@ COPY . .
 # explicit so Docker builds do not depend on an untracked host .env being
 # copied into the build context. These values are public configuration only;
 # never pass secrets through VITE_* variables.
+ARG NODE_MAX_OLD_SPACE_SIZE=4096
 ARG VITE_API_BASE
 ARG VITE_API_ORIGIN
 ARG VITE_DEPLOY_BASE
@@ -35,7 +36,7 @@ ENV VITE_API_BASE=${VITE_API_BASE} \
 
 # Fail the image build early instead of baking https://undefined into API URLs.
 RUN test -n "${VITE_API_BASE}" \
-    && NODE_OPTIONS="--max-old-space-size=4096" npm run build
+    && NODE_OPTIONS="--max-old-space-size=${NODE_MAX_OLD_SPACE_SIZE}" npm run build
 
 EXPOSE 3000
 
