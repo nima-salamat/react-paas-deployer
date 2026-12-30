@@ -155,6 +155,7 @@ test("Docker builds fail fast without API configuration and pass public Vite set
   const dockerfile = read("Dockerfile");
   const compose = read("docker-compose.yaml");
   const dockerignore = read(".dockerignore");
+  const vite = read("vite.config.js");
 
   assert.ok(dockerfile.includes("ARG VITE_API_BASE"));
   assert.ok(dockerfile.includes('test -n "${VITE_API_BASE}"'));
@@ -164,4 +165,7 @@ test("Docker builds fail fast without API configuration and pass public Vite set
   assert.ok(compose.includes(requiredComposeValue), "Compose must pass VITE_API_BASE to build args.");
   assert.ok(compose.includes("environment:") && compose.includes(requiredComposeValue), "Compose must also expose API config to the Node server.");
   assert.ok(dockerignore.split("\n").includes(".env"));
+  assert.ok(vite.includes('process.env.VITE_API_BASE || "api.echonode.website"'));
+  assert.ok(vite.includes("process.env.VITE_API_ORIGIN ||"));
+  assert.ok(vite.includes("target: devApiOrigin"));
 });
