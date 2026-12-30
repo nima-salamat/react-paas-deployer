@@ -64,6 +64,10 @@ export default function UsagePage() {
 
   const daily = Array.isArray(report?.daily) ? report.daily : [];
   const maxDaily = useMemo(() => Math.max(0, ...daily.map((item) => Number(item.amount || 0))), [daily]);
+  const peakDay = useMemo(
+    () => daily.reduce((peak, item) => Number(item.amount || 0) > Number(peak?.amount || 0) ? item : peak, null),
+    [daily],
+  );
   const recent = Array.isArray(report?.recent) ? report.recent : [];
 
   return (
@@ -90,17 +94,23 @@ export default function UsagePage() {
         {error && <Alert severity="error" action={<Button color="inherit" size="small" onClick={load}>{t("Retry")}</Button>}>{error}</Alert>}
 
         <Grid container spacing={1.5}>
-          <Grid size={{ xs: 12, sm: 6, xl: 3 }}>
+          <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
             <MetricCard icon={<AccountBalanceWalletOutlinedIcon />} title={t("Available credit")} value={report ? formatMoney(report.balance) : "—"} loading={loading} detail={t("Current account balance")} />
           </Grid>
-          <Grid size={{ xs: 12, sm: 6, xl: 3 }}>
+          <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
             <MetricCard icon={<CalendarMonthOutlinedIcon />} title={t("Spent today")} value={report ? formatMoney(report.today) : "—"} loading={loading} detail={formatDate(report?.to, { dateStyle: "medium" })} />
           </Grid>
-          <Grid size={{ xs: 12, sm: 6, xl: 3 }}>
+          <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
             <MetricCard icon={<ShowChartOutlinedIcon />} title={t("Total spent")} value={report ? formatMoney(report.period_total) : "—"} loading={loading} detail={t("Selected period")} />
           </Grid>
-          <Grid size={{ xs: 12, sm: 6, xl: 3 }}>
+          <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
+            <MetricCard icon={<ShowChartOutlinedIcon />} title={t("Average per day")} value={report ? formatMoney(report.average_daily) : "—"} loading={loading} detail={t("Selected period")} />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
             <MetricCard icon={<ReceiptLongOutlinedIcon />} title={t("Transactions")} value={report ? Number(report.transaction_count || 0).toLocaleString() : "—"} loading={loading} detail={t("Metering debit entries")} />
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
+            <MetricCard icon={<CalendarMonthOutlinedIcon />} title={t("Highest spend day")} value={report ? formatMoney(peakDay?.amount || 0) : "—"} loading={loading} detail={formatDate(peakDay?.date, { dateStyle: "medium" })} />
           </Grid>
         </Grid>
 

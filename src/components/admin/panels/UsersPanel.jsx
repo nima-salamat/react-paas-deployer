@@ -101,8 +101,8 @@ export default function UsersPanel({ setToast: setToastProp }) {
   const isSuperuser = isSessionSuperuser();
   const navigate = useNavigate();
 
-  const loadUsers = useCallback(async () => {
-    setUserLoading(true);
+  const loadUsers = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setUserLoading(true);
     try {
       const params = { page: userPage, page_size: PAGE_SIZE };
       if (userSearch) params.search = userSearch;
@@ -113,10 +113,12 @@ export default function UsersPanel({ setToast: setToastProp }) {
       setUsers(data.results || data.data?.results || []);
       setUserCount(typeof data.count === "number" ? data.count : (data.results || []).length);
     } catch (e) {
-      setUsers([]);
-      setToast?.(e?.response?.data?.message || e?.response?.data?.detail || "Cannot load users");
+      if (!silent) {
+        setUsers([]);
+        setToast?.(e?.response?.data?.message || e?.response?.data?.detail || "Cannot load users");
+      }
     } finally {
-      setUserLoading(false);
+      if (!silent) setUserLoading(false);
     }
   }, [userPage, userSearch, userStaffOnly, userActive, setToast]);
 
@@ -132,6 +134,20 @@ export default function UsersPanel({ setToast: setToastProp }) {
 
   useEffect(() => { if (canBrowseUsers) loadUsers(); }, [loadUsers, canBrowseUsers]);
   useEffect(() => { if (canBrowseUsers) loadPerms(); }, [loadPerms, canBrowseUsers]);
+  useEffect(() => {
+    if (!canBrowseUsers) return undefined;
+    const refreshQuietly = () => {
+      if (document.visibilityState === "visible") void loadUsers({ silent: true });
+    };
+    const timer = window.setInterval(refreshQuietly, 60000);
+    window.addEventListener("focus", refreshQuietly);
+    window.addEventListener("balance-updated", refreshQuietly);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshQuietly);
+      window.removeEventListener("balance-updated", refreshQuietly);
+    };
+  }, [loadUsers, canBrowseUsers]);
 
   const pages = Math.max(1, Math.ceil((userCount || 0) / PAGE_SIZE));
 
