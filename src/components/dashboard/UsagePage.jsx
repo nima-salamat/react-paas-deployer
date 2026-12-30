@@ -15,7 +15,9 @@ import { useLocale } from "../../i18n/LocaleProvider.jsx";
 const API_ROOT = `https://${import.meta.env.VITE_API_BASE}`.replace(/\/+$/, "");
 const formatMoney = (value) => `${Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 3 })} Toman`;
 const formatDate = (value, options = {}) => {
-  const date = new Date(value);
+  const isDateOnly = typeof value === "string" && value.length === 10 &&
+    value[4] === "-" && value[7] === "-";
+  const date = new Date(isDateOnly ? value + "T12:00:00" : value);
   return Number.isNaN(date.getTime()) ? "—" : new Intl.DateTimeFormat(undefined, options).format(date);
 };
 
