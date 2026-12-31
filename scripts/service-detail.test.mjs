@@ -874,6 +874,7 @@ test("Service Detail only blurs top-level glass surfaces in and near the active 
   assert.ok(detail.includes("data-service-detail-glass-visible"));
   assert.ok(detail.includes('if (node.parentElement?.closest(".MuiPaper-root")) return;'));
   assert.ok(detail.includes("new MutationObserver"));
+  assert.ok(detail.includes("record.removedNodes.forEach(unobserveTree)"));
   assert.ok(detail.includes("data-service-detail-glass-fallback"));
   assert.ok(detail.includes('backgroundAttachment: "scroll"'));
   assert.ok(constants.includes("DEFAULT_REFRESH_INTERVAL_MS = 5000"));

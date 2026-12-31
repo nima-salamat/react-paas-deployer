@@ -170,12 +170,25 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
       node.querySelectorAll?.(".MuiPaper-root").forEach(observePaper);
     };
 
+    const unobserveTree = (node) => {
+      if (!node || node.nodeType !== 1) return;
+      const removedSurfaces = [];
+      if (node.matches?.(".MuiPaper-root")) removedSurfaces.push(node);
+      node.querySelectorAll?.(".MuiPaper-root").forEach((surface) => removedSurfaces.push(surface));
+      removedSurfaces.forEach((surface) => {
+        if (!observedSurfaces.delete(surface)) return;
+        observer.unobserve(surface);
+        surface.removeAttribute("data-service-detail-glass-visible");
+      });
+    };
+
     observeTree(page);
 
     const mutationObserver = typeof MutationObserver === "undefined"
       ? null
       : new MutationObserver((records) => {
           records.forEach((record) => {
+            record.removedNodes.forEach(unobserveTree);
             record.addedNodes.forEach(observeTree);
           });
         });
