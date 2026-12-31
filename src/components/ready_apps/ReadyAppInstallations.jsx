@@ -320,6 +320,7 @@ export default function ReadyAppInstallations() {
     <Container maxWidth="lg" sx={{ py: { xs: 1.25, sm: 2 } }}>
       <Stack spacing={{ xs: 1.5, sm: 2 }}>
         <Paper
+          className="dashboard-page-toolbar"
           variant="outlined"
           sx={{
             display: "flex",
