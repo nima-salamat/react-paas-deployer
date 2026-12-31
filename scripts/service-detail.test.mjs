@@ -543,9 +543,9 @@ test("dashboard theme, cursor selection, service identity badges and wizard icon
   assert.match(plansPreview, /SellOutlinedIcon/);
   assert.doesNotMatch(plansPreview, /LayersOutlinedIcon/);
   assert.match(sidebar, /label: "App Library", path: "\/dashboard\/ready-apps", icon: AppsOutlinedIcon/);
-  assert.match(sidebar, /label: "Deployed Apps", path: "\/dashboard\/ready-apps\/installations", icon: Inventory2OutlinedIcon/);
+  assert.match(sidebar, /label: "Installed Apps", path: "\/dashboard\/ready-apps\/installations", icon: Inventory2OutlinedIcon/);
   assert.match(dashboardOverview, /\["App Library", "\/dashboard\/ready-apps", AppsOutlinedIcon\]/);
-  assert.match(dashboardOverview, /\["Deployed Apps", "\/dashboard\/ready-apps\/installations", Inventory2OutlinedIcon\]/);
+  assert.match(dashboardOverview, /\["Installed Apps", "\/dashboard\/ready-apps\/installations", Inventory2OutlinedIcon\]/);
   assert.match(serviceItem, /ServicePlatformBadge/);
   assert.match(globalControls, /ServicePlatformBadge/);
   assert.ok(globalControls.includes('icon={<VolumeIcon size={16} />}'));
