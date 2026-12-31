@@ -17,9 +17,8 @@ import SmartToyRoundedIcon from "@mui/icons-material/SmartToyRounded";
 import SupportAgentRoundedIcon from "@mui/icons-material/SupportAgentRounded";
 import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
 import WalletRoundedIcon from "@mui/icons-material/WalletRounded";
-import ThemeMenuButton from "../layout/ThemeMenuButton.jsx";
-import LanguageSwitcher from "../layout/LanguageSwitcher.jsx";
 import AccountMenu from "../layout/AccountMenu.jsx";
+import AccountPreferences from "../layout/AccountPreferences.jsx";
 import apiRequest from "../customHooks/apiRequest";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
 
@@ -479,11 +478,17 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
         <Box component="span" sx={{ display: { xs: "inline", sm: "none" } }}>{t("Deploy")}</Box>
       </Button>
 
-      <Stack direction="row" spacing={0.6} alignItems="center" sx={{ flexShrink: 0 }}>
-        <LanguageSwitcher buttonSx={navButtonSx} />
-        <ThemeMenuButton themeMode={themeMode} onThemeModeChange={onThemeModeChange} buttonSx={navButtonSx} />
-        <AccountMenu profilePath="/dashboard/v1/profile" size={32} buttonSx={{ border: "1px solid", borderColor: "divider" }} />
-      </Stack>
+      <AccountMenu
+        profilePath="/dashboard/v1/profile"
+        size={32}
+        buttonSx={{ border: "1px solid", borderColor: "divider" }}
+        preferences={
+          <AccountPreferences
+            themeMode={themeMode}
+            onThemeModeChange={onThemeModeChange}
+          />
+        }
+      />
     </Box>
   );
 
@@ -602,11 +607,6 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
           <Box sx={{ width: "100%", maxWidth: 1580, mx: "auto", minWidth: 0 }}>
             <Outlet />
           </Box>
-        </Box>
-        <Box component="footer" sx={{ px: { xs: 2, sm: 3 }, py: 1.5, flexShrink: 0, borderTop: "1px solid", borderColor: "divider", color: "text.disabled" }}>
-          <Typography variant="caption" sx={{ fontSize: 10.5 }}>
-            PaaS Deployer · {t("Control plane")}
-          </Typography>
         </Box>
       </Box>
       </Box>
