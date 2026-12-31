@@ -254,9 +254,10 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
   const [balance, setBalance] = useState(null);
   const title = useMemo(() => pageTitle(location.pathname, t), [location.pathname, t]);
   const legacyTab = new URLSearchParams(location.search).get("tab");
-  if (location.pathname === "/dashboard/v1" && ["services", "networks", "volumes"].includes(legacyTab)) {
-    return <Navigate to={"/dashboard/v1/" + legacyTab} replace />;
-  }
+  const legacyTabPath = location.pathname === "/dashboard/v1" &&
+    ["services", "networks", "volumes"].includes(legacyTab)
+    ? "/dashboard/v1/" + legacyTab
+    : null;
 
   useEffect(() => {
     try { window.localStorage.setItem(DASHBOARD_VERSION_KEY, "v1"); } catch { /* ignore */ }
@@ -291,6 +292,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
+
+  if (legacyTabPath) return <Navigate to={legacyTabPath} replace />;
 
   const navButtonSx = {
     width: 36, height: 36, borderRadius: 2,
