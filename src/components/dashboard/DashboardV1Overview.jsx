@@ -11,7 +11,6 @@ import ErrorOutlineRoundedIcon from "@mui/icons-material/ErrorOutlineRounded";
 import HubRoundedIcon from "@mui/icons-material/HubRounded";
 import MiscellaneousServicesRoundedIcon from "@mui/icons-material/MiscellaneousServicesRounded";
 import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
-import SellRoundedIcon from "@mui/icons-material/SellRounded";
 import SmartToyRoundedIcon from "@mui/icons-material/SmartToyRounded";
 import SupportAgentRoundedIcon from "@mui/icons-material/SupportAgentRounded";
 import TimerOutlinedIcon from "@mui/icons-material/TimerOutlined";
@@ -88,7 +87,7 @@ function Panel({ title, description, action, children, sx = {} }) {
   );
 }
 
-function ServiceRow({ service, t, locale }) {
+function ServiceRow({ service, t }) {
   const kind = resolveServiceKind(service, {});
   const platform = String(service?.plan?.platform || service?.platform || "").toLowerCase();
   const status = String(service?.status || "").toLowerCase();
@@ -333,7 +332,7 @@ export default function DashboardV1Overview() {
             <Stack spacing={0.25}>
               {state.services.map((service, index) => (
                 <React.Fragment key={service.id ?? service.pk}>
-                  <ServiceRow service={service} t={t} locale={locale} />
+                  <ServiceRow service={service} t={t} />
                   {index < state.services.length - 1 ? <Divider sx={{ mx: 1.2, borderColor: "divider" }} /> : null}
                 </React.Fragment>
               ))}
