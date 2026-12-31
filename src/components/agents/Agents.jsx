@@ -84,11 +84,18 @@ export default function Agents() {
           : [];
       const totalCount = Number(firstPage.count) || firstResults.length;
       const totalPages = Math.max(1, Math.ceil(totalCount / 5));
-      const remainingPages = await Promise.all(
-        Array.from({ length: totalPages - 1 }, (_, index) =>
-          listAgents({ page: index + 2, page_size: 5 })
-        )
-      );
+      const remainingPages = [];
+      const pageNumbers = Array.from({ length: totalPages - 1 }, (_, index) => index + 2);
+      // Keep a small concurrency limit; large accounts should not fan out
+      // hundreds of requests at once when the user searches.
+      for (let index = 0; index < pageNumbers.length; index += 4) {
+        const batch = await Promise.all(
+          pageNumbers.slice(index, index + 4).map((page) =>
+            listAgents({ page, page_size: 5 })
+          )
+        );
+        remainingPages.push(...batch);
+      }
       const allAgents = [
         ...firstResults,
         ...remainingPages.flatMap((page) =>
