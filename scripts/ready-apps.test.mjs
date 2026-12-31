@@ -143,11 +143,6 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(shell.includes('field: "9px"'));
   assert.ok(shell.includes('"& .MuiPaper-root"'));
   assert.ok(shell.includes('"& .MuiTableContainer-root"'));
-  assert.ok(overview.includes('borderRadius: "14px"'));
-  assert.ok(plans.includes('borderRadius: "14px"'));
-  assert.ok(networks.includes('borderRadius: "14px"'));
-  assert.ok(volumes.includes('borderRadius: "14px"'));
-  assert.ok(usage.includes('borderRadius: "4px"'));
   assert.ok(shell.includes('color: isDeploymentArea ? "primary.main" : "text.primary"'));
   assert.ok(shell.includes('return t("Ready Apps")'));
   assert.ok(shell.includes('t("Application plans")'));
@@ -172,6 +167,11 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   const networks = read("src/components/networks/Networks.jsx");
   const volumes = read("src/components/volumes/Volumes.jsx");
   const usage = read("src/components/dashboard/UsagePage.jsx");
+  assert.ok(overview.includes('borderRadius: "14px"'));
+  assert.ok(plans.includes('borderRadius: "14px"'));
+  assert.ok(networks.includes('borderRadius: "14px"'));
+  assert.ok(volumes.includes('borderRadius: "14px"'));
+  assert.ok(usage.includes('borderRadius: "4px"'));
 
   assert.ok(app.includes('path="plans" element={<DeploymentStudio />}>'));
   assert.ok(app.includes('path="catalog" element={<ReadyApps />}'));
