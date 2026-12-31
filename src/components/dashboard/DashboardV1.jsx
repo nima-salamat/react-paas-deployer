@@ -178,6 +178,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const isServiceDetailRoute = location.pathname.startsWith("/dashboard/v1/services/");
   const [balance, setBalance] = useState(null);
   const [appearance, setAppearance] = useState(readDashboardAppearance);
 
@@ -630,10 +631,11 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
       <DashboardV1Sidebar
         mobileOpen={mobileOpen}
         onClose={() => setMobileOpen(false)}
+        collapsed={isServiceDetailRoute && !mobileOpen}
       />
 
       <Box sx={{ minWidth: 0, minHeight: 0, height: "100%", maxHeight: "100%", flex: "1 1 auto", display: "flex", flexDirection: "column", overflow: "hidden", position: "relative", zIndex: 0, isolation: "isolate" }}>
-        {header}
+        {!isServiceDetailRoute && header}
         <Box
           component="main"
           data-dashboard-v1-scroll="content"
@@ -683,7 +685,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             "&::-webkit-scrollbar-corner": {
               background: "transparent",
             },
-            px: { xs: 1.25, sm: 2, lg: 2.5 }, py: { xs: 1.5, sm: 2, lg: 2.5 },
+            px: isServiceDetailRoute ? 0 : { xs: 1.25, sm: 2, lg: 2.5 },
+            py: isServiceDetailRoute ? 0 : { xs: 1.5, sm: 2, lg: 2.5 },
             boxSizing: "border-box",
             "& .MuiContainer-root": { width: "100%", maxWidth: "none", px: "0 !important" },
             "& .MuiPaper-root": {
@@ -801,7 +804,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
                 </Stack>
               }
             >
-              <Outlet />
+              <Outlet context={{ onMenuClick: () => setMobileOpen(true) }} />
             </Suspense>
           </Box>
         </Box>

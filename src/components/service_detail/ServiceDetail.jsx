@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useCallback, useState } from "react";
-import { useParams, useNavigate, useLocation } from "react-router-dom";
+import { useParams, useNavigate, useLocation, useOutletContext } from "react-router-dom";
 import apiRequest from "../customHooks/apiRequest";
 import TranslatedTextTree from "../../i18n/TranslatedTextTree.jsx";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
@@ -33,8 +33,6 @@ import ShellPanel from "./components/ShellPanel";
 import MobileNavFab from "./components/MobileNavFab";
 import MobileServiceHeader from "./components/MobileServiceHeader";
 import DashboardNavbar from "../dashboard/DashboardNavbar.jsx";
-import DashboardV1Sidebar from "../dashboard/DashboardV1Sidebar.jsx";
-import DashboardSidebar from "../dashboard/DashboardSidebar.jsx";
 import useServiceLogs from "./hooks/useServiceLogs";
 import useDeployLogs from "./hooks/useDeployLogs";
 
@@ -114,11 +112,11 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
   const { id, section } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const dashboardOutletContext = useOutletContext() || {};
   const dashboardBase = location.pathname.startsWith("/dashboard/v1") ? "/dashboard/v1" : "/dashboard";
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
   const [dashboardAppearance, setDashboardAppearance] = useState(readDashboardAppearance);
-  const [dashboardMenuOpen, setDashboardMenuOpen] = useState(false);
 
   useEffect(() => {
     const syncAppearance = () => setDashboardAppearance(readDashboardAppearance());
@@ -1883,7 +1881,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
     <Box
       data-service-detail-page="true"
       sx={{
-        minHeight: {
+        minHeight: dashboardOutletContext.onMenuClick ? "100%" : {
           xs: "calc(100dvh - 56px)",
           sm: "calc(100dvh - 62px)",
           md: "calc(100dvh - 62px)",
@@ -1943,21 +1941,8 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
         servicePlatform={servicePlatform}
         themeMode={themeMode}
         onThemeModeChange={onThemeModeChange}
-        onMenuClick={() => setDashboardMenuOpen(true)}
+        onMenuClick={dashboardOutletContext.onMenuClick}
       />
-      {dashboardBase === "/dashboard/v1" ? (
-        <DashboardV1Sidebar
-          desktopOverlay
-          mobileOpen={dashboardMenuOpen}
-          onClose={() => setDashboardMenuOpen(false)}
-        />
-      ) : (
-        <DashboardSidebar
-          desktopOverlay
-          mobileOpen={dashboardMenuOpen}
-          onClose={() => setDashboardMenuOpen(false)}
-        />
-      )}
       <Box sx={{ p: { xs: 1, sm: 1.5, md: 2 }, pt: { xs: 1, md: 2 } }}>
       <ServiceToolbar
           refreshIntervalMs={refreshIntervalMs}

@@ -153,9 +153,7 @@ function RouteScrollManager() {
     if (navigationType === "POP" || location.hash) return;
     window.requestAnimationFrame(() => {
       const dashboardScroller = document.querySelector('[data-dashboard-v1-scroll="content"]');
-      const serviceDetailScroller = document.querySelector('[data-service-detail-scroll="true"]');
       dashboardScroller?.scrollTo({ top: 0, left: 0, behavior: "auto" });
-      serviceDetailScroller?.scrollTo({ top: 0, left: 0, behavior: "auto" });
       window.scrollTo({ top: 0, left: 0, behavior: "auto" });
     });
   }, [location.pathname, location.hash, navigationType]);
@@ -193,7 +191,6 @@ const Layout = ({
 
   const isV1Path = location.pathname === "/dashboard/v1" ||
     location.pathname.startsWith("/dashboard/v1/");
-  const isV1ServiceDetailPath = /^\/dashboard\/v1\/services\/[^/]+(?:\/|$)/.test(location.pathname);
   const isDashboardPath = location.pathname === "/dashboard" ||
     location.pathname.startsWith("/dashboard/");
   let dashboardVersion = "";
@@ -240,15 +237,14 @@ const Layout = ({
 
       <Box
         component="main"
-        data-service-detail-scroll={isV1ServiceDetailPath ? "true" : undefined}
         sx={{
           flex: 1,
           minHeight: 0,
           minWidth: 0,
           width: "100%",
-          overflowY: isV1ServiceDetailPath ? "auto" : "visible",
+          overflowY: "visible",
           overflowX: "hidden",
-          overscrollBehaviorY: isV1ServiceDetailPath ? "contain" : "auto",
+          overscrollBehaviorY: "auto",
           WebkitOverflowScrolling: "touch",
         }}
       >
@@ -493,9 +489,6 @@ export function App({ prerender = false }) {
                 element={<Home />}
               />
 
-              <Route path="dashboard/v1/services/:id/:section" element={<DashboardV1Mode><ServiceDetail themeMode={themeMode} onThemeModeChange={handleThemeModeChange} /></DashboardV1Mode>} />
-              <Route path="dashboard/v1/services/:id" element={<DashboardV1Mode><ServiceDetail themeMode={themeMode} onThemeModeChange={handleThemeModeChange} /></DashboardV1Mode>} />
-
               <Route path="dashboard/v1" element={<DashboardV1 themeMode={themeMode} onThemeModeChange={handleThemeModeChange} />}>
                 <Route index element={<DashboardV1Overview />} />
                 <Route path="usage" element={<UsagePage />} />
@@ -503,6 +496,8 @@ export function App({ prerender = false }) {
                 <Route path="ready-apps/installations" element={<ReadyAppInstallations />} />
                 <Route path="ready-apps/installations/:id" element={<ReadyAppInstallation />} />
                 <Route path="ready-apps/:id" element={<DashboardV1ReadyAppRedirect />} />
+                <Route path="services/:id/:section" element={<ServiceDetail themeMode={themeMode} onThemeModeChange={handleThemeModeChange} />} />
+                <Route path="services/:id" element={<ServiceDetail themeMode={themeMode} onThemeModeChange={handleThemeModeChange} />} />
                 <Route path="services" element={<Services />} />
                 <Route path="agents" element={<Agents />} />
                 <Route path="agents/:id" element={<AgentDetail />} />

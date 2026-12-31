@@ -480,29 +480,11 @@ const menuPaperSx = (theme) => {
 export default function DashboardV1Sidebar({
   mobileOpen = false,
   onClose,
-  desktopOverlay = false,
+  collapsed = false,
 }) {
   const theme = useTheme();
   const paperSx = menuPaperSx(theme);
-
-  if (desktopOverlay) {
-    return (
-      <Drawer
-        variant="temporary"
-        anchor="left"
-        open={Boolean(mobileOpen)}
-        onClose={onClose}
-        ModalProps={{ keepMounted: true }}
-        PaperProps={{ "data-dashboard-surface-host": "menu-bar" }}
-        sx={{
-          display: "block",
-          "& .MuiDrawer-paper": paperSx,
-        }}
-      >
-        <DashboardV1SidebarContent onNavigate={onClose} />
-      </Drawer>
-    );
-  }
+  const outwardOffset = theme.direction === "rtl" ? SIDEBAR_WIDTH : -SIDEBAR_WIDTH;
 
   return (
     <>
@@ -524,15 +506,16 @@ export default function DashboardV1Sidebar({
       <Box
         component="aside"
         data-dashboard-surface-host="menu-bar"
+        aria-hidden={collapsed}
         sx={{
           display: { xs: "none", md: "block" },
           position: "relative",
           zIndex: 2,
           isolation: "isolate",
           alignSelf: "stretch",
-          width: SIDEBAR_WIDTH,
-          minWidth: SIDEBAR_WIDTH,
-          flex: "0 0 " + SIDEBAR_WIDTH + "px",
+          width: collapsed ? 0 : SIDEBAR_WIDTH,
+          minWidth: 0,
+          flex: collapsed ? "0 0 0px" : "0 0 " + SIDEBAR_WIDTH + "px",
           height: "100%",
           minHeight: 0,
           maxHeight: "100%",
@@ -542,6 +525,15 @@ export default function DashboardV1Sidebar({
           backgroundImage: "none",
           backdropFilter: "none",
           WebkitBackdropFilter: "none",
+          transform: collapsed ? `translateX(${outwardOffset}px)` : "translateX(0)",
+          opacity: collapsed ? 0 : 1,
+          pointerEvents: collapsed ? "none" : "auto",
+          transition: [
+            "width 280ms cubic-bezier(0.22, 1, 0.36, 1)",
+            "flex-basis 280ms cubic-bezier(0.22, 1, 0.36, 1)",
+            "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
+            "opacity 180ms ease",
+          ].join(", "),
           "&::before": {
             content: '""',
             position: "absolute",
@@ -553,9 +545,10 @@ export default function DashboardV1Sidebar({
             WebkitBackdropFilter: "blur(var(--dashboard-menu-bar-blur, 18px)) saturate(var(--dashboard-menu-bar-saturation, 155%))",
           },
           "& > *": { position: "relative", zIndex: 1 },
+          "@media (prefers-reduced-motion: reduce)": { transition: "none" },
         }}
       >
-        <DashboardV1SidebarContent />
+        <DashboardV1SidebarContent onNavigate={onClose} />
       </Box>
     </>
   );
