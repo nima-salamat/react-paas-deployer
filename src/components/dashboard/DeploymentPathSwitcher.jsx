@@ -35,7 +35,7 @@ export default function DeploymentPathSwitcher({ value, fullWidth = false }) {
           minWidth: 0,
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: { xs: "13px !important", sm: "10px !important" },
+          borderRadius: { xs: "12px !important", sm: "10px !important" },
           px: { xs: 1.05, sm: 1.5 },
           py: { xs: 0.95, sm: 0.8 },
           minHeight: { xs: 44, sm: 40 },
