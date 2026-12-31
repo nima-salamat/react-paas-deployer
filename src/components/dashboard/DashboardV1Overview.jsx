@@ -297,7 +297,7 @@ export default function DashboardV1Overview() {
           background: theme.palette.mode === "dark"
             ? "linear-gradient(118deg, #10213b 0%, #173763 55%, #244b88 100%)"
             : "linear-gradient(118deg, #132845 0%, #1d3f6f 56%, #28539a 100%)",
-          boxShadow: "0 18px 45px rgba(17, 44, 82, 0.18)",
+          boxShadow: "0 6px 18px rgba(17, 44, 82, 0.12)",
           "&::before": {
             content: '""', position: "absolute",
             width: 330, height: 330, borderRadius: "50%",
@@ -497,13 +497,14 @@ export default function DashboardV1Overview() {
             color="inherit"
             sx={{
               p: 1.6, minWidth: 0, borderRadius: "10px", border: "1px solid",
+              position: "relative", isolation: "isolate", overflow: "hidden", backgroundClip: "padding-box",
               borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.075 : 0.055),
               bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.5 : 0.68),
               backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
               WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
               boxShadow: theme.palette.mode === "dark"
-                ? "0 8px 22px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.03)"
-                : "0 8px 22px rgba(34,52,80,0.055), inset 0 1px 0 rgba(255,255,255,0.54)",
+                ? "inset 0 1px 0 rgba(255,255,255,0.055), inset 0 -1px 0 rgba(0,0,0,0.12)"
+                : "inset 0 1px 0 rgba(255,255,255,0.82), inset 0 -1px 0 rgba(35,60,100,0.04)",
               justifyContent: "flex-start", textAlign: "start", gap: 1.3,
               "&:hover": { borderColor: "primary.main", bgcolor: "action.hover" },
             }}
