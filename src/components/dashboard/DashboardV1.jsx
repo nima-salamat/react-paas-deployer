@@ -385,9 +385,11 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
     <Box
       component="header"
       sx={{
-        position: "sticky", top: 0, zIndex: theme.zIndex.appBar,
+        position: "relative",
+        zIndex: theme.zIndex.appBar,
         display: "flex", alignItems: "center", gap: 1.5,
         minHeight: { xs: 62, sm: 70 },
+        flexShrink: 0,
         px: { xs: 1.5, sm: 2.5, lg: 3.25 },
         borderBottom: "1px solid", borderColor: "divider",
         bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.9 : 0.88),
@@ -466,7 +468,19 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
 
   return (
     <ThemeProvider theme={v1Theme}>
-      <Box data-dashboard-version="v1" sx={{ display: "flex", minHeight: "100vh", width: "100%", bgcolor: "background.default", color: "text.primary", overflowX: "clip" }}>
+      <Box
+        data-dashboard-version="v1"
+        sx={{
+          display: "flex",
+          width: "100%",
+          height: "100dvh",
+          minHeight: 0,
+          maxHeight: "100dvh",
+          overflow: "hidden",
+          bgcolor: "background.default",
+          color: "text.primary",
+        }}
+      >
       <Drawer
         variant="temporary"
         anchor={theme.direction === "rtl" ? "right" : "left"}
@@ -485,9 +499,10 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
         component="aside"
         sx={{
           display: { xs: "none", md: "block" },
-          position: "sticky", top: 0, alignSelf: "flex-start",
+          position: "relative",
+          alignSelf: "stretch",
           width: SIDEBAR_WIDTH, minWidth: SIDEBAR_WIDTH, flex: "0 0 " + SIDEBAR_WIDTH + "px",
-          height: "100dvh", maxHeight: "100dvh", overflow: "hidden",
+          height: "100%", minHeight: 0, maxHeight: "100%", overflow: "hidden",
           borderInlineEnd: "1px solid", borderColor: "divider",
           bgcolor: theme.palette.mode === "dark" ? alpha(theme.palette.background.paper, 0.96) : "#fbfcff",
         }}
@@ -495,12 +510,20 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
         <SidebarContent />
       </Box>
 
-      <Box sx={{ minWidth: 0, flex: 1, display: "flex", flexDirection: "column" }}>
+      <Box sx={{ minWidth: 0, minHeight: 0, height: "100%", maxHeight: "100%", flex: "1 1 auto", display: "flex", flexDirection: "column", overflow: "hidden" }}>
         {header}
         <Box
           component="main"
+          data-dashboard-v1-scroll="content"
           sx={{
-            width: "100%", minWidth: 0, flex: 1,
+            width: "100%",
+            minWidth: 0,
+            minHeight: 0,
+            flex: "1 1 auto",
+            overflowY: "auto",
+            overflowX: "hidden",
+            overscrollBehaviorY: "contain",
+            WebkitOverflowScrolling: "touch",
             px: { xs: 1.25, sm: 2, lg: 2.5 }, py: { xs: 1.5, sm: 2, lg: 2.5 },
             boxSizing: "border-box",
             "& .MuiContainer-root": { width: "100%", maxWidth: "none", px: "0 !important" },
@@ -547,7 +570,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             <Outlet />
           </Box>
         </Box>
-        <Box component="footer" sx={{ px: { xs: 2, sm: 3 }, py: 1.5, borderTop: "1px solid", borderColor: "divider", color: "text.disabled" }}>
+        <Box component="footer" sx={{ px: { xs: 2, sm: 3 }, py: 1.5, flexShrink: 0, borderTop: "1px solid", borderColor: "divider", color: "text.disabled" }}>
           <Typography variant="caption" sx={{ fontSize: 10.5 }}>
             PaaS Deployer · {t("Control plane")}
           </Typography>
