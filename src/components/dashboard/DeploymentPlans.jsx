@@ -672,4 +672,3 @@ export default function DeploymentPlans() {
     </Stack>
   );
 }
-}
