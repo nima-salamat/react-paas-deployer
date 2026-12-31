@@ -110,6 +110,7 @@ function ServiceItem({
       platformLabel={isCatalogManaged ? catalogLabel : platformLabel || "Unknown platform"}
       isDatabase={isDb}
       isReadyApp={isCatalogManaged}
+      iconSize={layout === "card" ? 28 : 20}
     />
   );
 
