@@ -17,10 +17,7 @@ import DeveloperBoardRoundedIcon from "@mui/icons-material/DeveloperBoardRounded
 import apiRequest from "../customHooks/apiRequest";
 import PlatformIcon from "../plans/PlatformIcon.jsx";
 import ReadyAppBrandMark from "../ready_apps/ReadyAppBrandMark.jsx";
-import AccountTreeRoundedIcon from "@mui/icons-material/AccountTreeRounded";
-import TerminalRoundedIcon from "@mui/icons-material/TerminalRounded";
-import WidgetsRoundedIcon from "@mui/icons-material/WidgetsRounded";
-import CloudDownloadRoundedIcon from "@mui/icons-material/CloudDownloadRounded";
+import { ServiceChoiceMark, ReadyAppsChoiceMark } from "./DeploymentChoiceMarks.jsx";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
 import DeploymentWorkspaceBar from "./DeploymentWorkspaceBar.jsx";
 import {
@@ -181,8 +178,6 @@ const READY_APP_STACK = [
 
 function ChoiceIllustration({ kind, compact = false }) {
   const isService = kind === "service";
-  const MainIcon = isService ? AccountTreeRoundedIcon : WidgetsRoundedIcon;
-  const BadgeIcon = isService ? TerminalRoundedIcon : CloudDownloadRoundedIcon;
   const items = isService ? SERVICE_TECH_STACK : READY_APP_STACK;
   const accent = isService ? "#ff914d" : "#8b7cff";
   const accentAlt = isService ? "#f6bd60" : "#42d6c7";
@@ -239,47 +234,21 @@ function ChoiceIllustration({ kind, compact = false }) {
       }}
     >
       <Box
-        sx={(theme) => ({
+        sx={{
           position: "relative",
           flexShrink: 0,
-          width: { xs: 60, sm: 78 },
-          height: { xs: 60, sm: 78 },
+          width: { xs: 76, sm: 100 },
+          height: { xs: 76, sm: 100 },
           display: "grid",
           placeItems: "center",
-          borderRadius: { xs: "16px", sm: "20px" },
-          border: "1px solid",
-          borderColor: isService ? "rgba(255,145,77,.38)" : "rgba(139,124,255,.38)",
-          color: accent,
-          background: isService
-            ? "linear-gradient(145deg, rgba(255,255,255,.97), rgba(255,237,222,.91))"
-            : "linear-gradient(145deg, rgba(255,255,255,.97), rgba(237,233,255,.93))",
-          boxShadow: isService
-            ? "0 10px 26px rgba(255,145,77,.16), inset 0 1px 0 rgba(255,255,255,.95)"
-            : "0 10px 26px rgba(139,124,255,.18), inset 0 1px 0 rgba(255,255,255,.95)",
-          "& > svg": { fontSize: { xs: 34, sm: 45 } },
-        })}
+          filter: isService
+            ? "drop-shadow(0 8px 14px rgba(231,112,54,.12))"
+            : "drop-shadow(0 8px 14px rgba(112,93,220,.14))",
+        }}
       >
-        <MainIcon />
-        <Box
-          sx={{
-            position: "absolute",
-            right: -7,
-            top: -7,
-            width: { xs: 25, sm: 29 },
-            height: { xs: 25, sm: 29 },
-            display: "grid",
-            placeItems: "center",
-            borderRadius: "9px",
-            color: "#fff",
-            bgcolor: accent,
-            border: "2px solid",
-            borderColor: "background.paper",
-            boxShadow: "0 4px 12px rgba(15,23,42,.2)",
-            "& svg": { fontSize: { xs: 14, sm: 16 } },
-          }}
-        >
-          <BadgeIcon />
-        </Box>
+        {isService
+          ? <ServiceChoiceMark size={compact ? 76 : 100} />
+          : <ReadyAppsChoiceMark size={compact ? 76 : 100} />}
       </Box>
 
       <Box
