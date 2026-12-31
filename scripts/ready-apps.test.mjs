@@ -133,7 +133,7 @@ testFn("Ready App detail shows child plans and statuses without a duplicate aggr
 });
 
 
-testFn("Dashboard V1 uses one plan-first deployment flow for blank services and Ready Apps", () => {
+testFn("Dashboard V1 requires the deployment path before showing compatible plans", () => {
   const app = read("src/App.jsx");
   const shell = read("src/components/dashboard/DashboardV1.jsx");
   const studio = read("src/components/dashboard/DeploymentStudio.jsx");
@@ -146,21 +146,27 @@ testFn("Dashboard V1 uses one plan-first deployment flow for blank services and 
   assert.ok(app.includes('path="catalog" element={<ReadyApps />}'));
   assert.ok(app.includes('path="catalog/:id" element={<ReadyAppDetail />}'));
   assert.ok(studio.includes("<Outlet />"));
-  assert.ok(studio.includes("Resource plans"));
-  assert.ok(studio.includes("Ready App catalog"));
+  assert.doesNotMatch(studio, /<Tabs|<Tab/);
 
   assert.ok(shell.includes('label: "Plans & deploy", path: "/dashboard/v1/plans"'));
   assert.equal((shell.match(/path: "\/dashboard\/v1\/plans"/g) || []).length, 1);
   assert.ok(!shell.includes('label: "App catalog"'));
   assert.ok(shell.includes('navigate("/dashboard/v1/plans")'));
 
+  assert.ok(plans.includes('value="project"'));
+  assert.ok(plans.includes('value="ready"'));
+  assert.ok(plans.includes('const chooseMode = (_, nextMode)'));
+  assert.ok(plans.includes("Choose one of these paths first."));
+  assert.ok(plans.includes('{mode ? ('));
   assert.ok(plans.includes("Search plans by name, platform or resources"));
   assert.ok(plans.includes("params: { page, page_size: 100 }"));
-  assert.ok(plans.includes("plan_id: id"));
-  assert.ok(plans.includes("Start with a blank service"));
-  assert.ok(plans.includes("Use a Ready App"));
-  assert.ok(plans.includes('navigate("/dashboard/v1/plans/catalog?plan="'));
-  assert.ok(plans.includes('String(plan?.plan_type || "").toUpperCase() === "DB"'));
+  assert.ok(plans.includes("plan_id: planId(selectedPlan)"));
+  assert.ok(plans.includes('type === "APP" && !isDatabasePlatform(platformKey)'));
+  assert.ok(plans.includes('type === "DB" && isDatabasePlatform(platformKey)'));
+  assert.ok(plans.includes('platformKey === "docker" && (type === "APP" || type === "READY")'));
+  assert.ok(plans.includes('next.set("plan", planId(selectedPlan))'));
+  assert.ok(plans.includes("createProjectService(selectedPlan)"));
+  assert.doesNotMatch(plans, /<Dialog|DeploymentChoice|What do you want to deploy/);
 
   assert.ok(catalog.includes("params: { id: selectedPlanId }"));
   assert.ok(catalog.includes("location.search"));
