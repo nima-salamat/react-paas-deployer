@@ -31,6 +31,7 @@ const SIDEBAR_WIDTH = 264;
 // when the application theme uses a 16px base shape radius.
 const V1_RADIUS = Object.freeze({
   surface: "14px",
+  nested: "10px",
   table: "12px",
   dialog: "16px",
   field: "9px",
@@ -549,6 +550,9 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             "& .MuiContainer-root": { width: "100%", maxWidth: "none", px: "0 !important" },
             "& .MuiPaper-root": {
               borderRadius: V1_RADIUS.surface,
+            },
+            "& .MuiPaper-root .MuiPaper-root": {
+              borderRadius: V1_RADIUS.nested,
             },
             "& .MuiPaper-outlined": {
               borderColor: "divider",
