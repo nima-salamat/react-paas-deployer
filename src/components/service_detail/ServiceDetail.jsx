@@ -1962,15 +1962,19 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
         "& .MuiPaper-root[data-service-detail-glass-variant='success']": {
           background: (t) => `${t.palette.background.paper} !important`,
           borderColor: (t) => `${alpha(t.palette.success.main, 0.46)} !important`,
+        },
         "& .MuiPaper-root[data-service-detail-glass-variant='primary']": {
           background: (t) => `${t.palette.background.paper} !important`,
           borderColor: (t) => `${alpha(t.palette.primary.main, 0.46)} !important`,
+        },
         "& .MuiPaper-root[data-service-detail-glass-variant='info']": {
           background: (t) => `${t.palette.background.paper} !important`,
           borderColor: (t) => `${alpha(t.palette.info.main, 0.46)} !important`,
+        },
         "& .MuiPaper-root[data-service-detail-glass-variant='danger']": {
           background: (t) => `${t.palette.background.paper} !important`,
           borderColor: (t) => `${alpha(t.palette.error.main, 0.46)} !important`,
+        },
         "& .MuiPaper-root .MuiPaper-root:not([data-service-detail-glass-exempt='true'])": {
           borderRadius: `max(8px, calc(${detailGlass.radius} * 0.72)) !important`,
           backgroundClip: "padding-box",
