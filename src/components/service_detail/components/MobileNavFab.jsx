@@ -54,6 +54,7 @@ export default function MobileNavFab({
   volumeCount = 0,
   networkName,
   serviceRunning,
+  glassTokens = null,
   // keep in sync with FloatingNav anchorOffset
   anchorOffset = { bottom: 24, left: 24 },
 }) {
@@ -135,6 +136,13 @@ export default function MobileNavFab({
                   ? "0 8px 28px rgba(0,0,0,0.5)"
                   : "0 8px 28px rgba(37,99,235,0.35)",
               borderRadius: 3,
+              background: glassTokens?.background || undefined,
+              border: glassTokens?.border ? `1px solid ${glassTokens.border}` : undefined,
+              backdropFilter: glassTokens?.blur ? `blur(${glassTokens.blur}) saturate(${glassTokens.saturation})` : undefined,
+              WebkitBackdropFilter: glassTokens?.blur ? `blur(${glassTokens.blur}) saturate(${glassTokens.saturation})` : undefined,
+              boxShadow: glassTokens?.shadow || (theme.palette.mode === "dark"
+                ? "0 8px 28px rgba(0,0,0,0.5)"
+                : "0 8px 28px rgba(37,99,235,0.35)"),
               width: fabSize,
               height: fabSize,
             }}
@@ -155,6 +163,11 @@ export default function MobileNavFab({
           sx: {
             borderTopLeftRadius: 16,
             borderTopRightRadius: 16,
+            background: glassTokens?.background || undefined,
+            borderTop: glassTokens?.border ? `1px solid ${glassTokens.border}` : undefined,
+            backdropFilter: glassTokens?.blur ? `blur(${glassTokens.blur}) saturate(${glassTokens.saturation})` : undefined,
+            WebkitBackdropFilter: glassTokens?.blur ? `blur(${glassTokens.blur}) saturate(${glassTokens.saturation})` : undefined,
+            boxShadow: glassTokens?.shadow || undefined,
             maxHeight: "78vh",
             transform: sheetOffset ? `translateY(${sheetOffset}px)` : undefined,
             transition: sheetDragging.current ? "none" : "transform 0.2s ease",
