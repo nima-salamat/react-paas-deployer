@@ -153,8 +153,8 @@ export default function AccountMenu({
           paper: {
             sx: {
               mt: 0.75,
-              minWidth: preferences ? 258 : 210,
-              maxWidth: "min(300px, calc(100vw - 24px))",
+              minWidth: preferences ? 306 : 270,
+              maxWidth: "min(340px, calc(100vw - 24px))",
               borderRadius: "14px",
               py: 0.6,
               border: "1px solid",
@@ -163,49 +163,57 @@ export default function AccountMenu({
           },
         }}
       >
-        <MenuItem disabled sx={{ opacity: 1, py: 1.25 }}>
-          <Stack spacing={0.15} sx={{ minWidth: 0, width: "100%" }}>
-            <Typography sx={{ fontWeight: 800, fontSize: 13 }}>
+        <MenuItem disabled sx={{ opacity: 1, py: 1.2, px: 1.5 }}>
+          <Stack spacing={0.65} sx={{ minWidth: 0, width: "100%" }}>
+            <Typography sx={{ fontWeight: 850, fontSize: 13, lineHeight: 1.25 }}>
               {profileName}
             </Typography>
-            <Typography sx={{ color: "text.secondary", fontSize: 11 }}>
-              {currentProfile?.email || t("Account")}
-            </Typography>
-            {balance !== undefined ? (
-              <Stack
-                direction="row"
-                alignItems="center"
-                spacing={0.65}
-                sx={{
-                  mt: 0.65,
-                  pt: 0.7,
-                  borderTop: "1px solid",
-                  borderColor: "divider",
-                  color: "text.secondary",
-                  minWidth: 0,
-                }}
+            <Stack
+              direction="row"
+              alignItems="center"
+              justifyContent="space-between"
+              spacing={1}
+              sx={{ minWidth: 0, width: "100%" }}
+            >
+              <Typography
+                noWrap
+                sx={{ minWidth: 0, flex: 1, color: "text.secondary", fontSize: 11 }}
               >
-                <WalletRoundedIcon sx={{ fontSize: 15, color: "primary.main", flexShrink: 0 }} />
-                <Typography sx={{ fontSize: 10.5, fontWeight: 750, whiteSpace: "nowrap" }}>
-                  {t("Account credit")}
-                </Typography>
-                <Typography
+                {currentProfile?.email || t("Account")}
+              </Typography>
+              {balance !== undefined ? (
+                <Box
+                  component="span"
+                  aria-label={t("Account credit")}
+                  title={balance == null
+                    ? t("V1 preview")
+                    : Number(balance).toLocaleString(undefined, { maximumFractionDigits: 3 }) + " " + t("Toman")}
                   sx={{
-                    ml: "auto !important",
-                    fontSize: 11,
-                    fontWeight: 900,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 0.55,
+                    flexShrink: 0,
+                    px: 0.9,
+                    py: 0.55,
+                    border: "1px solid",
+                    borderColor: "divider",
+                    borderRadius: "8px",
+                    bgcolor: "background.paper",
                     color: "text.primary",
-                    textAlign: "end",
-                    whiteSpace: "nowrap",
+                    direction: "ltr",
                     fontVariantNumeric: "tabular-nums",
                   }}
                 >
-                  {balance == null
-                    ? t("V1 preview")
-                    : Number(balance).toLocaleString(undefined, { maximumFractionDigits: 3 }) + " " + t("Toman")}
-                </Typography>
-              </Stack>
-            ) : null}
+                  <WalletRoundedIcon sx={{ fontSize: 15, color: "primary.main" }} />
+                  <Typography component="span" sx={{ fontSize: 10.5, fontWeight: 900, whiteSpace: "nowrap", lineHeight: 1 }}>
+                    {balance == null
+                      ? t("V1 preview")
+                      : Number(balance).toLocaleString(undefined, { maximumFractionDigits: 3 }) + " " + t("Toman")}
+                  </Typography>
+                </Box>
+              ) : null}
+            </Stack>
           </Stack>
         </MenuItem>
 
