@@ -71,23 +71,6 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
 
-  useEffect(() => {
-    if (location.pathname.startsWith("/dashboard/v1")) return;
-    let dashboardVersion = "";
-    try {
-      dashboardVersion = window.localStorage.getItem("paas-dashboard-version") || "";
-    } catch {
-      dashboardVersion = "";
-    }
-    if (dashboardVersion === "v1") {
-      const suffix = location.pathname.slice("/dashboard".length);
-      navigate("/dashboard/v1" + suffix + location.search + location.hash, {
-        replace: true,
-        state: location.state,
-      });
-    }
-  }, [location.pathname, location.search, location.hash, location.state, navigate]);
-
   // Seed from list navigation so the page paints immediately without waiting for network.
   const serviceSeed = useMemo(() => {
     const seed = location.state?.serviceSeed;
