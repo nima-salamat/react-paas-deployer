@@ -13,11 +13,26 @@ import { useLocale } from "../../i18n/LocaleProvider.jsx";
 import { TICKETS_API, unwrapData, unwrapList } from "./api";
 import SimpleHtmlEditor, { htmlToPlain } from "./SimpleHtmlEditor";
 import PendingFilesBar from "./PendingFilesBar";
-import NoGlowGlass from "../NoGlowGlass.jsx";
+import TicketLiquidGlass from "./TicketLiquidGlass.jsx";
 
-const fieldSx = {
-  "& .MuiOutlinedInput-root": { borderRadius: "12px" },
-};
+const fieldSx = (theme) => ({
+  "& .MuiOutlinedInput-root": {
+    borderRadius: "12px",
+    backgroundColor: theme.palette.mode === "dark"
+      ? "rgba(255,255,255,0.035)"
+      : "rgba(255,255,255,0.34)",
+    transition: "background-color 160ms ease, border-color 160ms ease",
+    "& fieldset": {
+      borderColor: alpha(theme.palette.text.primary, 0.13),
+    },
+    "&:hover fieldset": {
+      borderColor: alpha(theme.palette.primary.main, 0.34),
+    },
+    "&.Mui-focused fieldset": {
+      borderColor: alpha(theme.palette.primary.main, 0.72),
+    },
+  },
+});
 
 export default function CreateTicket() {
   const { t: tr } = useLocale();
@@ -167,7 +182,7 @@ export default function CreateTicket() {
         </Box>
       </Stack>
 
-      <NoGlowGlass data-ticket-glass="create" style={{ borderRadius: 18 }}>
+      <TicketLiquidGlass data-ticket-glass="create" style={{ borderRadius: 22, border: 0 }}>
         <Box
           component="form"
           onSubmit={submit}
@@ -257,7 +272,17 @@ export default function CreateTicket() {
               <Typography variant="body2" fontWeight={800}>{tr("Message")}</Typography>
               <Typography variant="caption" color="text.secondary">{tr("You can format text and attach files.")}</Typography>
             </Stack>
-            <Box sx={{ border: 1, borderColor: "divider", borderRadius: "14px", overflow: "hidden", bgcolor: "transparent" }}>
+            <Box sx={{
+              border: 1,
+              borderColor: (theme) => alpha(theme.palette.text.primary, 0.11),
+              borderRadius: "14px",
+              overflow: "hidden",
+              bgcolor: (theme) => theme.palette.mode === "dark"
+                ? "rgba(255,255,255,0.025)"
+                : "rgba(255,255,255,0.24)",
+              backdropFilter: "blur(12px) saturate(145%)",
+              WebkitBackdropFilter: "blur(12px) saturate(145%)",
+            }}>
               <SimpleHtmlEditor
                 value={body}
                 onChange={setBody}
@@ -267,6 +292,7 @@ export default function CreateTicket() {
                 maxHeight={360}
                 compact={false}
                 showToolbarToggle
+                glass
               />
             </Box>
           </Box>
@@ -298,6 +324,7 @@ export default function CreateTicket() {
               </Button>
             </Stack>
             <PendingFilesBar
+              glass
               files={files}
               onRemove={(index) => setFiles((current) => current.filter((_, i) => i !== index))}
               onClear={() => setFiles([])}
@@ -311,7 +338,7 @@ export default function CreateTicket() {
             alignItems={{ xs: "stretch", sm: "center" }}
             justifyContent="space-between"
             gap={1.25}
-            sx={{ pt: 1.25, borderTop: 1, borderColor: "divider" }}
+            sx={{ pt: 1.25, borderTop: 1, borderColor: (theme) => alpha(theme.palette.text.primary, 0.1) }}
           >
             <Button onClick={() => navigate(ticketsPath)} color="inherit" disabled={loading}>
               {tr("Cancel")}
@@ -328,7 +355,7 @@ export default function CreateTicket() {
           </Stack>
         </Stack>
         </Box>
-      </NoGlowGlass>
+      </TicketLiquidGlass>
     </Box>
   );
 }

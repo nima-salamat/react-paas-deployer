@@ -15,7 +15,7 @@ function formatSize(n) {
 /**
  * Shows selected files before send: name, size, image thumb, remove.
  */
-export default function PendingFilesBar({ files = [], onRemove, onClear }) {
+export default function PendingFilesBar({ files = [], onRemove, onClear, glass = false }) {
   const [urls, setUrls] = useState([]);
 
   useEffect(() => {
@@ -41,12 +41,18 @@ export default function PendingFilesBar({ files = [], onRemove, onClear }) {
               alignItems: "center",
               gap: 0.75,
               border: 1,
-              borderColor: "divider",
+              borderColor: glass ? "rgba(148,163,184,0.2)" : "divider",
               borderRadius: 1.5,
               px: 0.75,
               py: 0.5,
               maxWidth: 240,
-              bgcolor: "background.paper",
+              background: glass
+                ? "linear-gradient(135deg, rgba(255,255,255,0.1), rgba(120,150,205,0.055))"
+                : undefined,
+              backdropFilter: glass ? "blur(12px) saturate(150%)" : "none",
+              WebkitBackdropFilter: glass ? "blur(12px) saturate(150%)" : "none",
+              bgcolor: glass ? "transparent" : "background.paper",
+              boxShadow: glass ? "inset 0 1px 0 rgba(255,255,255,0.09)" : "none",
             }}
           >
             {isImg && urls[i] ? (
@@ -78,7 +84,13 @@ export default function PendingFilesBar({ files = [], onRemove, onClear }) {
         );
       })}
       {files.length > 1 && onClear && (
-        <Chip size="small" label="Clear all" onClick={onClear} variant="outlined" />
+        <Chip
+          size="small"
+          label="Clear all"
+          onClick={onClear}
+          variant="outlined"
+          sx={glass ? { borderColor: "rgba(148,163,184,0.24)", bgcolor: "rgba(148,163,184,0.06)" } : undefined}
+        />
       )}
     </Stack>
   );

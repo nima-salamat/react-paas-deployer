@@ -645,16 +645,39 @@ function MessageBubble({
           boxSizing: "border-box",
           overflow: "hidden",
           borderRadius: mine ? "16px 16px 5px 16px" : "16px 16px 16px 5px",
-          bgcolor: mine ? "primary.main" : "background.paper",
-          color: mine ? "primary.contrastText" : "text.primary",
-          boxShadow: mine
-            ? (theme) => `0 6px 20px ${alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.13 : 0.15)}`
-            : (theme) => `0 4px 18px ${alpha(theme.palette.common.black, theme.palette.mode === "dark" ? 0.15 : 0.045)}`,
+          background: (theme) => {
+            const dark = theme.palette.mode === "dark";
+            return mine
+              ? dark
+                ? "linear-gradient(140deg, rgba(80,132,220,0.48), rgba(43,83,151,0.34) 58%, rgba(71,62,139,0.3))"
+                : "linear-gradient(140deg, rgba(75,132,232,0.84), rgba(66,112,206,0.76) 58%, rgba(91,91,204,0.7))"
+              : dark
+                ? "linear-gradient(145deg, rgba(255,255,255,0.105), rgba(33,52,80,0.48) 58%, rgba(81,103,147,0.16))"
+                : "linear-gradient(145deg, rgba(255,255,255,0.62), rgba(232,242,255,0.44) 58%, rgba(213,227,250,0.3))";
+          },
+          color: mine ? "rgba(255,255,255,0.97)" : "text.primary",
+          backdropFilter: "blur(16px) saturate(165%)",
+          WebkitBackdropFilter: "blur(16px) saturate(165%)",
+          boxShadow: (theme) => theme.palette.mode === "dark"
+            ? "inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -1px 0 rgba(0,0,0,0.16), inset 0 0 20px rgba(120,160,235,0.045)"
+            : "inset 0 1px 0 rgba(255,255,255,0.78), inset 0 -1px 0 rgba(40,70,120,0.06), inset 0 0 20px rgba(75,125,220,0.035)",
           border: "1px solid",
           borderColor: mine
-            ? (theme) => alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.45 : 0.25)
-            : "divider",
+            ? (theme) => alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.38 : 0.34)
+            : (theme) => alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.12 : 0.15),
+          isolation: "isolate",
           position: "relative",
+          "&::before": {
+            content: '""',
+            position: "absolute",
+            inset: 0,
+            borderRadius: "inherit",
+            pointerEvents: "none",
+            background: mine
+              ? "linear-gradient(115deg, rgba(255,255,255,0.17), transparent 48%)"
+              : "linear-gradient(115deg, rgba(255,255,255,0.12), transparent 48%)",
+          },
+          "& > *": { position: "relative", zIndex: 1 },
         }}
       >
         {/* header */}

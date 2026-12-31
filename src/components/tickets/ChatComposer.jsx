@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef } from "react";
-import { Box, IconButton, Stack, Tooltip } from "@mui/material";
+import { Box, IconButton, Stack, Tooltip, alpha } from "@mui/material";
 import AttachFileIcon from "@mui/icons-material/AttachFile";
 import SendIcon from "@mui/icons-material/Send";
 import SimpleHtmlEditor, { htmlToPlain } from "./SimpleHtmlEditor";
@@ -70,21 +70,27 @@ export default function ChatComposer({
         overflow: "hidden",
         backgroundClip: "padding-box",
         border: 1,
-        borderColor: "divider",
-        borderRadius: "18px",
-        bgcolor: "transparent",
-        backgroundImage: "none",
-        transition: "border-color 150ms ease",
+        borderColor: (theme) => alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.13 : 0.12),
+        borderRadius: "15px",
+        background: (theme) => theme.palette.mode === "dark"
+          ? "linear-gradient(135deg, rgba(255,255,255,0.075), rgba(32,52,82,0.4))"
+          : "linear-gradient(135deg, rgba(255,255,255,0.52), rgba(222,237,255,0.38))",
+        backdropFilter: "blur(18px) saturate(160%)",
+        WebkitBackdropFilter: "blur(18px) saturate(160%)",
+        transition: "border-color 160ms ease, background 160ms ease",
         "&:focus-within": {
-          borderColor: "primary.main",
-          boxShadow: (theme) => `inset 0 0 0 1px ${theme.palette.primary.main}`,
+          borderColor: (theme) => alpha(theme.palette.primary.main, 0.48),
+          boxShadow: (theme) => `inset 0 0 0 1px ${alpha(theme.palette.primary.main, 0.32)}, inset 0 1px 0 rgba(255,255,255,0.12)`,
         },
-        boxShadow: "none",
+        boxShadow: (theme) => theme.palette.mode === "dark"
+          ? "inset 0 1px 0 rgba(255,255,255,0.1), inset 0 -1px 0 rgba(0,0,0,0.12)"
+          : "inset 0 1px 0 rgba(255,255,255,0.62), inset 0 -1px 0 rgba(36,66,110,0.045)",
         px: { xs: 0.75, sm: 1 },
         py: { xs: 0.6, sm: 0.8 },
       }}
     >
       <PendingFilesBar
+        glass
         files={files}
         onRemove={(i) => onFilesChange?.((files || []).filter((_, idx) => idx !== i))}
         onClear={() => onFilesChange?.([])}
@@ -112,6 +118,7 @@ export default function ChatComposer({
           disabled={disabled || sending}
           compact
           unstyled
+          glass
           showToolbarToggle
         />
 

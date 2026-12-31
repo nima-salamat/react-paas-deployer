@@ -815,3 +815,30 @@ test("V1 ticket detail bounds the Outlet shell so the composer cannot be pushed 
   assert.match(detail, /flex: "1 1 0%",[\s\S]*?minHeight: 0/);
   assert.match(detail, /flex: 1,[\s\S]*minHeight: 0,[\s\S]*overflowY: "auto"/);
 });
+
+test("ticket create and conversation surfaces use liquid glass without a white outer stroke", () => {
+  const create = read("src/components/tickets/CreateTicket.jsx");
+  const detail = read("src/components/tickets/TicketDetail.jsx");
+  const bubble = read("src/components/tickets/MessageBubble.jsx");
+  const composer = read("src/components/tickets/ChatComposer.jsx");
+  const editor = read("src/components/tickets/SimpleHtmlEditor.jsx");
+  const glass = read("src/components/tickets/TicketLiquidGlass.jsx");
+
+  assert.match(create, /<TicketLiquidGlass data-ticket-glass="create"/);
+  assert.match(create, /border: 0/);
+  assert.match(create, /<SimpleHtmlEditor[\s\S]*?glass/);
+  assert.match(detail, /<TicketLiquidGlass[\s\S]*?borderRadius: 0/);
+  assert.match(bubble, /backdropFilter: "blur\(16px\) saturate\(165%\)"/);
+  assert.match(bubble, /inset 0 1px 0/);
+  assert.doesNotMatch(bubble, /0 6px 20px|0 4px 18px/);
+  assert.match(composer, /data-ticket-composer="true"/);
+  assert.match(composer, /backdropFilter: "blur\(18px\) saturate\(160%\)"/);
+  assert.match(composer, /<SimpleHtmlEditor[\s\S]*?glass/);
+  assert.match(editor, /data-ticket-editor-glass=\{glass \? "true" : undefined\}/);
+  assert.match(glass, /from "@samasante\/liquid-glass"/);
+  assert.match(glass, /strength: 0\.12/);
+  assert.match(glass, /bend: 0\.22/);
+  assert.match(glass, /border: 0/);
+  assert.doesNotMatch(create, /NoGlowGlass/);
+  assert.doesNotMatch(detail, /NoGlowGlass/);
+});

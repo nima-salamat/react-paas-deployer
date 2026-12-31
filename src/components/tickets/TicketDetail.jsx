@@ -11,7 +11,7 @@ import { useTicketNotify } from "./TicketNotifyContext";
 import MessageBubble from "./MessageBubble";
 import ChatComposer from "./ChatComposer";
 import { htmlToPlain } from "./SimpleHtmlEditor";
-import NoGlowGlass from "../NoGlowGlass.jsx";
+import TicketLiquidGlass from "./TicketLiquidGlass.jsx";
 
 const STATUS_COLOR = {
   open: "info", in_progress: "warning", waiting_user: "secondary",
@@ -219,13 +219,14 @@ export default function TicketDetail() {
         width: "100%",
         maxWidth: 1120,
         mx: "auto",
+        borderRadius: 0,
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
         boxSizing: "border-box",
       }}
     >
-      <NoGlowGlass
+      <TicketLiquidGlass
         data-ticket-glass="detail"
         style={{
           flex: "1 1 0%",
@@ -233,8 +234,10 @@ export default function TicketDetail() {
           maxHeight: "100%",
           minHeight: 0,
           boxSizing: "border-box",
-          border: "none",
-          borderRadius: 16,
+          border: 0,
+          // Keep the long vertical edges square so the conversation feels like
+          // a full-height glass workspace instead of a rounded floating card.
+          borderRadius: 0,
         }}
       >
         <Box sx={{
@@ -254,9 +257,13 @@ export default function TicketDetail() {
         sx={{
           px: 1.5,
           py: 1,
-          borderBottom: 1,
-          borderColor: "divider",
-          bgcolor: (theme) => alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.38 : 0.58),
+          borderBottom: "1px solid",
+          borderColor: (theme) => alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.12 : 0.1),
+          background: (theme) => theme.palette.mode === "dark"
+            ? "linear-gradient(120deg, rgba(255,255,255,0.055), rgba(27,45,72,0.24))"
+            : "linear-gradient(120deg, rgba(255,255,255,0.42), rgba(218,233,252,0.24))",
+          backdropFilter: "blur(16px) saturate(155%)",
+          WebkitBackdropFilter: "blur(16px) saturate(155%)",
           flexShrink: 0,
           minHeight: 60,
         }}
@@ -293,8 +300,8 @@ export default function TicketDetail() {
           flexDirection: "column",
           gap: 1,
           background: (theme) => theme.palette.mode === "dark"
-            ? `linear-gradient(180deg, ${alpha(theme.palette.primary.main, 0.035)}, ${theme.palette.background.default} 38%, ${alpha(theme.palette.background.paper, 0.96)})`
-            : `linear-gradient(180deg, ${alpha(theme.palette.primary.main, 0.045)}, ${theme.palette.background.default} 48%, ${theme.palette.background.paper})`,
+            ? "linear-gradient(180deg, rgba(9,18,34,0.16), rgba(28,47,76,0.11) 52%, rgba(10,22,42,0.22))"
+            : "linear-gradient(180deg, rgba(255,255,255,0.19), rgba(222,237,255,0.13) 52%, rgba(235,244,255,0.2))",
         }}
       >
         {(ticket.messages || []).map((m) => {
@@ -309,9 +316,13 @@ export default function TicketDetail() {
           flexShrink: 0,
           p: { xs: 1, sm: 1.25 },
           pb: "calc(10px + env(safe-area-inset-bottom, 0px))",
-          borderTop: 1,
-          borderColor: "divider",
-          bgcolor: (theme) => alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.28 : 0.44),
+          borderTop: "1px solid",
+          borderColor: (theme) => alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.12 : 0.1),
+          background: (theme) => theme.palette.mode === "dark"
+            ? "linear-gradient(135deg, rgba(24,39,64,0.36), rgba(10,20,37,0.3))"
+            : "linear-gradient(135deg, rgba(255,255,255,0.34), rgba(223,237,255,0.25))",
+          backdropFilter: "blur(16px) saturate(155%)",
+          WebkitBackdropFilter: "blur(16px) saturate(155%)",
         }}
       >
         {ticket.status === "closed" ? (
@@ -328,7 +339,7 @@ export default function TicketDetail() {
         )}
       </Box>
         </Box>
-      </NoGlowGlass>
+      </TicketLiquidGlass>
     </Box>
   );
 }

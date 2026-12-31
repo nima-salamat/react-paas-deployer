@@ -143,6 +143,7 @@ export default function SimpleHtmlEditor({
   showToolbarToggle = true,
   defaultExpanded = false,
   unstyled = false,
+  glass = false,
 }) {
   const ref = useRef(null);
   const lastHtml = useRef(value || "");
@@ -1293,29 +1294,45 @@ export default function SimpleHtmlEditor({
     <Paper
       variant={unstyled ? undefined : "outlined"}
       elevation={0}
+      data-ticket-editor-glass={glass ? "true" : undefined}
       sx={{
         opacity: disabled ? 0.6 : 1,
         flex: 1,
         minWidth: 0,
-        border: unstyled ? 0 : undefined,
+        border: unstyled || glass ? 0 : undefined,
         borderRadius: compact ? "10px" : "12px",
-        bgcolor: unstyled ? "transparent" : "background.paper",
+        background: glass && !unstyled
+          ? "linear-gradient(145deg, rgba(255,255,255,0.12), rgba(110,150,210,0.055))"
+          : unstyled ? "transparent" : "background.paper",
         backgroundImage: "none",
-        boxShadow: "none",
+        backdropFilter: glass && !unstyled ? "blur(14px) saturate(155%)" : "none",
+        WebkitBackdropFilter: glass && !unstyled ? "blur(14px) saturate(155%)" : "none",
+        boxShadow: glass && !unstyled
+          ? "inset 0 1px 0 rgba(255,255,255,0.12)"
+          : "none",
         overflow: "hidden",
-        "&:focus-within": unstyled ? undefined : {
+        "&:focus-within": unstyled || glass ? undefined : {
           borderColor: "primary.main",
           boxShadow: "0 0 0 2px rgba(47,102,255,0.08)",
         },
       }}
     >
       {showToolbarToggle && (
-        <Box sx={{ borderBottom: 1, borderColor: "divider" }}>
+        <Box sx={{
+          borderBottom: 1,
+          borderColor: glass ? "rgba(148,163,184,0.16)" : "divider",
+        }}>
           <Stack
             direction="row"
             alignItems="center"
             spacing={0.75}
-            sx={{ px: 0.75, py: 0.35, bgcolor: "action.hover", minWidth: 0 }}
+            sx={{
+              px: 0.75,
+              py: 0.35,
+              bgcolor: glass ? "rgba(148,163,184,0.075)" : "action.hover",
+              backgroundImage: glass ? "linear-gradient(120deg, rgba(255,255,255,0.06), transparent 70%)" : "none",
+              minWidth: 0,
+            }}
           >
             <Box
               sx={{
@@ -1352,7 +1369,8 @@ export default function SimpleHtmlEditor({
               sx={{
                 px: 0.5,
                 py: 0.35,
-                bgcolor: "background.paper",
+                bgcolor: glass ? "rgba(148,163,184,0.045)" : "background.paper",
+                backgroundImage: glass ? "linear-gradient(120deg, rgba(255,255,255,0.045), transparent 72%)" : "none",
                 overflowX: "auto",
                 overflowY: "hidden",
                 WebkitOverflowScrolling: "touch",
