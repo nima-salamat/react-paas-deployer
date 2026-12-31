@@ -175,6 +175,16 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(plans.includes('onClick={() => navigate("/dashboard/v1/plans/catalog")}'));
   assert.ok(plans.includes('<DeploymentWorkspaceBar value="project">'));
   assert.ok(workspaceBar.includes('<DeploymentPathSwitcher value={value} fullWidth />'));
+  assert.ok(workspaceBar.includes('borderRadius: { xs: 3.5, sm: 2.75 }'));
+  assert.ok(pathSwitcher.includes('borderRadius: { xs: "13px !important", sm: "10px !important" }'));
+  assert.ok(pathSwitcher.includes('t("New app")'));
+  assert.doesNotMatch(pathSwitcher, /t\("My project"\)/);
+  assert.ok(plans.includes('const isMobile = useMediaQuery((theme) => theme.breakpoints.down("sm"));'));
+  assert.ok(plans.includes('placeholder={isMobile ? t("Search plans…") : t("Search plans by name, platform or resources…")}'));
+  assert.ok(plans.includes('direction="row"'));
+  assert.ok(plans.includes('startIcon={<TuneRoundedIcon />}'));
+  assert.ok(plans.includes('flexWrap="nowrap"'));
+  assert.ok(plans.includes('display: { xs: "none", sm: "inline" }'));
   assert.ok(plans.includes('filteredPlans.length === 2'));
   assert.ok(plans.includes('maxWidth: filteredPlans.length === 1 ? 760 : filteredPlans.length === 2 ? 1120 : "none"'));
   assert.doesNotMatch(plans, /t\("matching plans"\)/);
@@ -191,6 +201,8 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(plans.includes('type === "DB" && isDatabasePlatform(platformKey)'));
   assert.ok(plans.includes("createProjectService(selectedPlan)"));
   assert.doesNotMatch(plans, /<Dialog|DeploymentChoice|What do you want to deploy/);
+  assert.doesNotMatch(plans, /t\("My project"\)/);
+  assert.ok(plans.includes('{t("New app")}'));
 
   assert.ok(catalog.includes('const isPlanCatalog = location.pathname.startsWith("/dashboard/v1/plans/catalog")'));
   assert.ok(catalog.includes("const CATALOG_ROOT"));
