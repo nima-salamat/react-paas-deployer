@@ -474,29 +474,13 @@ export default function DeploymentPlans() {
         </Box>
       ) : (
         <>
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            alignItems={{ xs: "stretch", sm: "center" }}
-            justifyContent="space-between"
-            gap={1}
-          >
-            <Box sx={{ minWidth: 0 }}>
-              <Typography variant="overline" color="primary.main" fontWeight={900} letterSpacing="0.1em">
-                {t("DEPLOYMENT")}
-              </Typography>
-              <Typography component="h1" sx={{ fontSize: { xs: 22, sm: 25 }, lineHeight: 1.2, fontWeight: 950, letterSpacing: "-0.035em" }}>
-                {t("Application plans")}
-              </Typography>
-            </Box>
-            <Stack direction="row" alignItems="center" gap={0.7}>
+          <DeploymentWorkspaceBar value="project">
+            <Stack direction="row" alignItems="center" justifyContent="flex-end" gap={0.7} flexWrap="wrap" sx={{ width: { xs: "100%", sm: "auto" } }}>
               <Chip size="small" variant="outlined" label={filteredPlans.length.toLocaleString(locale) + " " + t("plans")} />
-              <IconButton onClick={() => loadPlans(true)} disabled={loading || refreshing} aria-label={t("Refresh plans")} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
+              <IconButton onClick={() => loadPlans(true)} disabled={loading || refreshing} aria-label={t("Refresh plans")} sx={{ width: 36, height: 36, border: "1px solid", borderColor: "divider", borderRadius: 1.8 }}>
                 {refreshing ? <CircularProgress size={18} /> : <RefreshRoundedIcon fontSize="small" />}
               </IconButton>
-            </Stack>
-          </Stack>
 
-          <DeploymentWorkspaceBar value="project">
             <Stack direction="row" alignItems="center" justifyContent="flex-end" gap={0.75} flexWrap="wrap" sx={{ width: { xs: "100%", sm: "auto" } }}>
               <Typography variant="caption" color="text.secondary" fontWeight={800}>
                 {t("Resource type")}:
