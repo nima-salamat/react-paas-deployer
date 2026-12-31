@@ -189,7 +189,7 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(catalog.includes("startIcon={<RefreshRoundedIcon />}"));
   assert.doesNotMatch(catalog, /Choose a resource plan first/);
   assert.ok(catalog.includes("const { t } = useLocale();"));
-  assert.ok(catalog.includes("Ready Apps"));
+  assert.ok(shell.includes('return t("Ready Apps")'));
   assert.ok(catalog.includes('<DeploymentWorkspaceBar value="ready">'));
   assert.doesNotMatch(catalog, /Browse ready-to-run applications, configure their services and deploy/);
   assert.doesNotMatch(catalog, /component="h1"/);
