@@ -889,6 +889,17 @@ test("Service Detail stays inside the V1 dashboard shell and transitions the exi
 });
 
 
+
+test("Services opens Service Detail directly inside the active dashboard route", () => {
+  const services = read("src/components/service/Services.jsx");
+
+  assert.match(services, /import \{ useLocation, useNavigate \} from "react-router-dom"/);
+  assert.match(services, /const dashboardBase = location\.pathname\.startsWith\("\/dashboard\/v1"\) \? "\/dashboard\/v1" : "\/dashboard"/);
+  assert.match(services, /navigate\(\x60\$\{dashboardBase\}\/services\/\$\{id\}\x60/);
+  assert.doesNotMatch(services, /navigate\(\x60\/dashboard\/services\/\$\{id\}\x60/);
+  assert.match(services, /\[dashboardBase, navigate, onOpen\]/);
+});
+
 test("Service Detail keeps the navbar compact and moves credit, language and theme into the account menu", () => {
   const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
   const accountMenu = read("src/components/layout/AccountMenu.jsx");

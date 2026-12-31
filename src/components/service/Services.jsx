@@ -22,7 +22,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import apiRequest from "../customHooks/apiRequest";
 
 import ServiceItem from "./services/ServiceItem";
@@ -85,6 +85,8 @@ export default function ServicesListMui({
 }) {
   const { t } = useLocale();
   const navigate = useNavigate();
+  const location = useLocation();
+  const dashboardBase = location.pathname.startsWith("/dashboard/v1") ? "/dashboard/v1" : "/dashboard";
 
   const extraQueryParamsStr = JSON.stringify(extraQueryParams);
 
@@ -720,11 +722,11 @@ export default function ServicesListMui({
       const id = s.id ?? s.pk;
       // Warm the ServiceDetail chunk before navigation so the route opens faster.
       import("../service_detail/ServiceDetail.jsx").catch(() => {});
-      navigate(`/dashboard/services/${id}`, {
+      navigate(`${dashboardBase}/services/${id}`, {
         state: { serviceSeed: s },
       });
     },
-    [navigate, onOpen]
+    [dashboardBase, navigate, onOpen]
   );
 
   const handlePrefetchService = useCallback((s) => {
