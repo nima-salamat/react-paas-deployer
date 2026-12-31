@@ -116,8 +116,7 @@ export default function AccountMenu({
       size="small"
       onClick={(event) => setMenuAnchor(event.currentTarget)}
       sx={{
-        p: 0.25,
-        borderRadius: 99,
+        p: 0,
         border: 0,
         borderColor: "transparent",
         bgcolor: "transparent",
@@ -125,6 +124,22 @@ export default function AccountMenu({
           bgcolor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.1 : 0.055),
         },
         ...buttonSx,
+        // Re-assert the circular hit area after caller styles so responsive
+        // navbar sizing can never turn the avatar control into a rounded box.
+        width: buttonSx.width || size + 4,
+        height: buttonSx.width || size + 4,
+        minWidth: buttonSx.width || size + 4,
+        minHeight: buttonSx.width || size + 4,
+        maxWidth: buttonSx.width || size + 4,
+        maxHeight: buttonSx.width || size + 4,
+        aspectRatio: "1 / 1",
+        padding: 0,
+        borderRadius: "50% !important",
+        overflow: "hidden",
+        flexShrink: 0,
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
       }}
       aria-label={ariaLabel}
     >

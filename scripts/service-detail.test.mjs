@@ -989,6 +989,22 @@ test("Dashboard navbar uses borderless glass controls for profile and credit", (
   assert.ok(profileTrigger.includes('borderColor: "transparent"'));
 });
 
+test("Account menu avatar trigger stays perfectly circular after navbar sizing styles", () => {
+  const accountMenu = read("src/components/layout/AccountMenu.jsx");
+  const start = accountMenu.indexOf("const trigger = (");
+  const end = accountMenu.indexOf("</IconButton>", start);
+  const trigger = accountMenu.slice(start, end);
+
+  assert.ok(start >= 0 && end > start);
+  assert.ok(trigger.includes("...buttonSx"));
+  assert.ok(trigger.includes("width: buttonSx.width || size + 4"));
+  assert.ok(trigger.includes("height: buttonSx.width || size + 4"));
+  assert.ok(trigger.includes('aspectRatio: "1 / 1"'));
+  assert.ok(trigger.includes('borderRadius: "50% !important"'));
+  assert.ok(trigger.includes('overflow: "hidden"'));
+  assert.ok(trigger.includes("padding: 0"));
+});
+
 test("Dashboard and Service Detail share one account menu with Home and preferences", () => {
   const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
   const dashboard = read("src/components/dashboard/DashboardV1.jsx");
