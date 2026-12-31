@@ -194,10 +194,9 @@ export default function AccountMenu({
                   type="button"
                   onClick={handleUsage}
                   aria-label={t("Account credit")}
-                  title={t("Open usage and billing")}
-                  title={balance == null
+                  title={`${t("Open usage and billing")} · ${balance == null
                     ? t("V1 preview")
-                    : Number(balance).toLocaleString(undefined, { maximumFractionDigits: 3 }) + " " + t("Toman")}
+                    : Number(balance).toLocaleString(undefined, { maximumFractionDigits: 3 }) + " " + t("Toman")}`}
                   sx={{
                     display: "inline-flex",
                     alignItems: "center",
