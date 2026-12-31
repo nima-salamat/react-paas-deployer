@@ -35,9 +35,10 @@ export default function DeploymentPathSwitcher({ value, fullWidth = false }) {
           minWidth: 0,
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: "10px !important",
-          px: { xs: 1.1, sm: 1.5 },
-          py: 0.8,
+          borderRadius: { xs: "13px !important", sm: "10px !important" },
+          px: { xs: 1.05, sm: 1.5 },
+          py: { xs: 0.95, sm: 0.8 },
+          minHeight: { xs: 44, sm: 40 },
           textTransform: "none",
           fontSize: 12,
           fontWeight: 850,
@@ -62,7 +63,7 @@ export default function DeploymentPathSwitcher({ value, fullWidth = false }) {
     >
       <ToggleButton value="project">
         <TerminalRoundedIcon sx={{ fontSize: 17, mr: 0.7 }} />
-        {t("My project")}
+        {t("New app")}
       </ToggleButton>
       <ToggleButton value="ready">
         <AppsRoundedIcon sx={{ fontSize: 17, mr: 0.7 }} />
