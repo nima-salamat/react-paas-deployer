@@ -108,10 +108,13 @@ function PlanCard({ plan, mode, onSelect, t, locale }) {
         },
       }}
     >
-      <Stack direction="row" alignItems="center" spacing={1.05}>
-        <Box sx={{ width: 38, height: 38, flexShrink: 0, borderRadius: "9px", display: "grid", placeItems: "center", bgcolor: "action.hover", border: "1px solid", borderColor: "divider" }}>
-          <PlatformIcon platformKey={plan.platform} label={plan.platform} size={23} />
-        </Box>
+      <Stack direction="row" alignItems="center" spacing={1.35}>
+        <PlatformIcon
+          platformKey={plan.platform}
+          label={plan.platform}
+          size={32}
+          variant="catalog"
+        />
         <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography variant="subtitle1" fontWeight={900} noWrap>{title}</Typography>
           <Typography variant="caption" color="text.secondary" noWrap sx={{ display: "block" }}>
