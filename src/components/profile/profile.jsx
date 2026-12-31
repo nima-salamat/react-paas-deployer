@@ -440,6 +440,7 @@ const Profile = ({ embedded = false }) => {
   const [deletePasswordDialogOpen, setDeletePasswordDialogOpen] = useState(false);
   const [previewImageSrc, setPreviewImageSrc] = useState(null);
   const [activeProfileSection, setActiveProfileSection] = useState("profile-account");
+  const profileNavigationRef = useRef(null);
 
   // Email changes are handled by the verified contact-change flow.
   const [emailChangeOpen, setEmailChangeOpen] = useState(false);
@@ -585,6 +586,23 @@ const Profile = ({ embedded = false }) => {
       window.removeEventListener("hashchange", syncFromHash);
     };
   }, [isV1DashboardProfile, loadingUser, loadingProfiles]);
+
+  useEffect(() => {
+    if (!isV1DashboardProfile || typeof window === "undefined") return undefined;
+
+    const frame = window.requestAnimationFrame(() => {
+      const selected = profileNavigationRef.current?.querySelector(
+        `[data-profile-nav-id="${activeProfileSection}"]`
+      );
+      selected?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "center",
+      });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [activeProfileSection, isV1DashboardProfile]);
 
   // Keep latest blob URLs for unmount cleanup
   const originalPreviewUrlRef = useRef(originalPreviewUrl);
@@ -1380,12 +1398,18 @@ const Profile = ({ embedded = false }) => {
                   {t("Profile settings")}
                 </Typography>
                 <Stack
+                  ref={profileNavigationRef}
+                  data-profile-nav-list="true"
                   direction={{ xs: "row", md: "column" }}
                   spacing={0.45}
                   sx={{
                     minWidth: 0,
                     overflowX: { xs: "auto", md: "visible" },
                     overflowY: "hidden",
+                    overscrollBehaviorX: "contain",
+                    scrollBehavior: "smooth",
+                    scrollPaddingInline: "12px",
+                    scrollSnapType: { xs: "x proximity", md: "none" },
                     scrollbarWidth: "none",
                     WebkitOverflowScrolling: "touch",
                     "&::-webkit-scrollbar": { display: "none" },
@@ -1398,11 +1422,15 @@ const Profile = ({ embedded = false }) => {
                         key={id}
                         component="a"
                         href={`#${id}`}
+                        data-profile-nav-id={id}
+                        onClick={() => setActiveProfileSection(id)}
                         aria-current={selected ? "location" : undefined}
                         color="inherit"
                         startIcon={<Icon sx={{ fontSize: 18 }} />}
                         sx={{
                           flexShrink: 0,
+                          scrollSnapAlign: "center",
+                          scrollMarginInline: "14px",
                           width: { xs: "auto", md: "100%" },
                           minWidth: { xs: "max-content", md: 0 },
                           minHeight: { xs: 42, md: 54 },
