@@ -765,7 +765,25 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
         ModalProps={{ keepMounted: true }}
         sx={{
           display: { xs: "block", md: "none" },
-          "& .MuiDrawer-paper": { width: SIDEBAR_WIDTH, maxWidth: "86vw", height: "100dvh", maxHeight: "100dvh", overflow: "hidden", boxSizing: "border-box", border: 0, borderInlineEnd: "1px solid", borderColor: "divider" },
+          "& .MuiDrawer-paper": {
+            width: SIDEBAR_WIDTH,
+            maxWidth: "86vw",
+            height: "100dvh",
+            maxHeight: "100dvh",
+            overflow: "hidden",
+            boxSizing: "border-box",
+            border: 0,
+            borderInlineEnd: "1px solid",
+            borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.08 : 0.06),
+            bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.78 : 0.84),
+            backgroundImage: `url("${theme.palette.mode === "dark" ? "/dashboard-ambient-dark.svg" : "/dashboard-ambient-light.svg"}")`,
+            backgroundSize: "cover",
+            backdropFilter: "blur(28px) saturate(165%)",
+            WebkitBackdropFilter: "blur(28px) saturate(165%)",
+            boxShadow: theme.palette.mode === "dark"
+              ? "18px 0 50px rgba(0,0,0,0.32)"
+              : "18px 0 50px rgba(34,54,88,0.14)",
+          },
         }}
       >
         <SidebarContent onNavigate={() => setMobileOpen(false)} />
