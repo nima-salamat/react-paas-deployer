@@ -825,3 +825,27 @@ test("all share removal entrypoints guard duplicate requests and reconcile uncer
   assert.match(groupPanel, /const refreshed = await loadShares\(\)/);
   assert.match(groupPanel, /refreshed\.some\(\(item\) => String\(item\.id\) === shareId\)/);
 });
+
+
+test("Service Detail shares the dashboard glass background and surface preferences", () => {
+  const detail = read("src/components/service_detail/ServiceDetail.jsx");
+  const settings = read("src/components/service_detail/components/SettingsPanel.jsx");
+  const shell = read("src/components/service_detail/components/ShellPanel.jsx");
+
+  assert.match(detail, /DASHBOARD_APPEARANCE_EVENT/);
+  assert.match(detail, /readDashboardAppearance/);
+  assert.match(detail, /getDashboardBackgroundAsset\(theme\.palette\.mode, dashboardAppearance\.background\)/);
+  assert.match(detail, /data-service-detail-page="true"/);
+  assert.match(detail, /getServiceDetailGlassTokens\(dashboardAppearance, "card", theme\)/);
+  assert.match(detail, /getServiceDetailGlassTokens\(dashboardAppearance, "navbar", theme\)/);
+  assert.match(detail, /\.MuiPaper-root:not\(\[data-service-detail-glass-exempt='true'\]\)/);
+  assert.match(detail, /backdropFilter: `blur\(\$\{detailGlass\.blur\}\) saturate\(\$\{detailGlass\.saturation\}\) !important`/);
+  assert.match(detail, /data-service-detail-glass-variant='success'/);
+  assert.match(detail, /data-service-detail-glass-variant='primary'/);
+  assert.match(detail, /data-service-detail-glass-variant='info'/);
+  assert.match(detail, /data-service-detail-glass-variant='danger'/);
+  assert.match(settings, /data-service-detail-glass-variant=\{isCurrent \? "success" : selected \? "primary" : undefined\}/);
+  assert.match(settings, /data-service-detail-glass-variant=\{isAttached \? "info" : undefined\}/);
+  assert.match(settings, /data-service-detail-glass-variant="danger"/);
+  assert.match(shell, /data-service-detail-glass-exempt="true"/);
+});
