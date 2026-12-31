@@ -286,7 +286,8 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(catalog.includes('<DeploymentWorkspaceBar value="ready">'));
   assert.doesNotMatch(catalog, /Browse ready-to-run applications, configure their services and deploy/);
   assert.doesNotMatch(catalog, /component="h1"/);
-  assert.ok(catalog.includes('width: "100%"'));
+  assert.ok(catalog.includes("fullWidth"));
+  assert.ok(catalogStyles.includes('width: "100%"'));
   assert.ok(!catalog.includes('maxWidth: 560'));
   assert.ok(pathSwitcher.includes("value === \"ready\" ? \"secondary\" : \"primary\""));
   assert.ok(pathSwitcher.includes('"/dashboard/v1/plans/catalog"'));
