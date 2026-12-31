@@ -51,10 +51,6 @@ testFn("Ready Apps lists expose manual refresh and retry failed catalog requests
   }
 
   const wizard = read("src/components/ready_apps/ReadyAppWizard.jsx");
-  const overview = read("src/components/dashboard/DashboardV1Overview.jsx");
-  const networks = read("src/components/networks/Networks.jsx");
-  const volumes = read("src/components/volumes/Volumes.jsx");
-  const usage = read("src/components/dashboard/UsagePage.jsx");
   assert.match(wizard, /VisibilityRoundedIcon/);
   assert.match(wizard, /VisibilityOffRoundedIcon/);
   assert.match(wizard, /Show password/);
@@ -172,6 +168,10 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   const catalog = read("src/components/ready_apps/ReadyApps.jsx");
   const detail = read("src/components/ready_apps/ReadyAppDetail.jsx");
   const wizard = read("src/components/ready_apps/ReadyAppWizard.jsx");
+  const overview = read("src/components/dashboard/DashboardV1Overview.jsx");
+  const networks = read("src/components/networks/Networks.jsx");
+  const volumes = read("src/components/volumes/Volumes.jsx");
+  const usage = read("src/components/dashboard/UsagePage.jsx");
 
   assert.ok(app.includes('path="plans" element={<DeploymentStudio />}>'));
   assert.ok(app.includes('path="catalog" element={<ReadyApps />}'));
