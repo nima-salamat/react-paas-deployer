@@ -216,7 +216,7 @@ const SortablePhoto = ({ id, profile, index, handleDeleteProfile, onPreview }) =
       {...mergedListeners}
       sx={{
         p: 1.25,
-        borderRadius: 2.5,
+        borderRadius: "14px",
         border: "1px solid",
         borderColor: isDragging
           ? "primary.main"
@@ -307,7 +307,7 @@ const SortablePhoto = ({ id, profile, index, handleDeleteProfile, onPreview }) =
         onClick={handlePreviewClick}
         sx={{
           cursor: isDragging ? "grabbing" : "grab",
-          borderRadius: 2,
+          borderRadius: "9px",
           overflow: "hidden",
           mt: 1.5,
           position: "relative",
@@ -321,7 +321,7 @@ const SortablePhoto = ({ id, profile, index, handleDeleteProfile, onPreview }) =
             width: 108,
             height: 108,
             mx: "auto",
-            borderRadius: 2,
+            borderRadius: "9px",
             pointerEvents: "none",
             bgcolor: "action.hover",
           }}
@@ -1141,7 +1141,7 @@ const Profile = ({ embedded = false }) => {
 
   const sectionPaper = {
     p: { xs: 2.5, sm: 3.5 },
-    borderRadius: 3,
+    borderRadius: "14px",
     border: "1px solid",
     borderColor: "divider",
     backgroundImage: (t) =>
@@ -1221,17 +1221,17 @@ const Profile = ({ embedded = false }) => {
         {(error || profileError || success) && (
           <Stack spacing={1} sx={{ mb: 2 }}>
             {error && (
-              <Alert severity="error" onClose={() => setError("")} sx={{ borderRadius: 2 }}>
+              <Alert severity="error" onClose={() => setError("")} sx={{ borderRadius: "12px" }}>
                 {t(error)}
               </Alert>
             )}
             {profileError && (
-              <Alert severity="error" sx={{ borderRadius: 2 }}>
+              <Alert severity="error" sx={{ borderRadius: "12px" }}>
                 {t(profileError)}
               </Alert>
             )}
             {success && (
-              <Alert severity="success" onClose={() => setSuccess("")} sx={{ borderRadius: 2 }}>
+              <Alert severity="success" onClose={() => setSuccess("")} sx={{ borderRadius: "12px" }}>
                 {t(success)}
               </Alert>
             )}
@@ -1365,7 +1365,7 @@ const Profile = ({ embedded = false }) => {
                 <Button
                   variant="contained"
                   onClick={handleUpdateUser}
-                  sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                  sx={{ textTransform: "none", fontWeight: 700, borderRadius: "9px" }}
                 >
                   Save changes
                 </Button>
@@ -1375,7 +1375,7 @@ const Profile = ({ embedded = false }) => {
                     setEditMode(false);
                     fetchUserData();
                   }}
-                  sx={{ textTransform: "none", borderRadius: 2 }}
+                  sx={{ textTransform: "none", borderRadius: "9px" }}
                 >
                   Cancel
                 </Button>
@@ -1385,7 +1385,7 @@ const Profile = ({ embedded = false }) => {
                 variant="contained"
                 startIcon={<EditIcon />}
                 onClick={() => setEditMode(true)}
-                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                sx={{ textTransform: "none", fontWeight: 700, borderRadius: "9px" }}
               >
                 Edit profile
               </Button>
@@ -1471,7 +1471,7 @@ const Profile = ({ embedded = false }) => {
               sx={{
                 mb: 2,
                 p: 3,
-                borderRadius: 3,
+                borderRadius: "14px",
                 border: "2px dashed",
                 borderColor: isDragOver ? "primary.main" : "divider",
                 bgcolor: isDragOver
@@ -1509,7 +1509,7 @@ const Profile = ({ embedded = false }) => {
                 sx={{
                   width: 64,
                   height: 64,
-                  borderRadius: 2,
+                  borderRadius: "9px",
                   border: hasAppliedEdit ? "2px solid" : "1px dashed",
                   borderColor: hasAppliedEdit ? "primary.main" : "divider",
                 }}
@@ -1520,7 +1520,7 @@ const Profile = ({ embedded = false }) => {
               variant="outlined"
               component="label"
               startIcon={<AddPhotoAlternateIcon />}
-              sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+              sx={{ textTransform: "none", fontWeight: 700, borderRadius: "9px" }}
             >
               {t("Choose photo")}
               <input
@@ -1536,7 +1536,7 @@ const Profile = ({ embedded = false }) => {
                 variant="outlined"
                 startIcon={<EditIcon />}
                 onClick={openEditor}
-                sx={{ textTransform: "none", borderRadius: 2 }}
+                sx={{ textTransform: "none", borderRadius: "9px" }}
               >
                 {t("Adjust & Decorate")}
               </Button>
@@ -1545,7 +1545,7 @@ const Profile = ({ embedded = false }) => {
               variant="contained"
               onClick={handleAddProfile}
               disabled={!canUpload || uploadingImage}
-              sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+              sx={{ textTransform: "none", fontWeight: 700, borderRadius: "9px" }}
             >
               {t(uploadingImage ? "Uploading…" : "Upload photo")}
             </Button>
@@ -1554,7 +1554,7 @@ const Profile = ({ embedded = false }) => {
                 variant="text"
                 color="inherit"
                 onClick={clearPendingImage}
-                sx={{ textTransform: "none", borderRadius: 2 }}
+                sx={{ textTransform: "none", borderRadius: "9px" }}
               >
                 {t("Clear")}
               </Button>
@@ -1588,7 +1588,7 @@ const Profile = ({ embedded = false }) => {
                 <Button
                   variant="contained"
                   onClick={() => setPasswordDialogOpen(true)}
-                  sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                  sx={{ textTransform: "none", fontWeight: 700, borderRadius: "9px" }}
                 >
                   Change password
                 </Button>
@@ -1596,7 +1596,7 @@ const Profile = ({ embedded = false }) => {
                   variant="outlined"
                   color="error"
                   onClick={() => setDeletePasswordDialogOpen(true)}
-                  sx={{ textTransform: "none", borderRadius: 2 }}
+                  sx={{ textTransform: "none", borderRadius: "9px" }}
                 >
                   Remove password
                 </Button>
@@ -1606,7 +1606,7 @@ const Profile = ({ embedded = false }) => {
                 variant="contained"
                 onClick={() => setPasswordDialogOpen(true)}
                 disabled={passwordStatusLoading}
-                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+                sx={{ textTransform: "none", fontWeight: 700, borderRadius: "9px" }}
               >
                 Set password
               </Button>
@@ -1624,7 +1624,7 @@ const Profile = ({ embedded = false }) => {
           onClose={() => setPreviewImageSrc(null)}
           maxWidth="md"
           fullWidth
-          PaperProps={{ sx: { borderRadius: 3, maxHeight: "92vh" } }}
+          PaperProps={{ sx: { borderRadius: "16px", maxHeight: "92vh" } }}
         >
           <DialogTitle
             sx={{
@@ -1657,7 +1657,7 @@ const Profile = ({ embedded = false }) => {
                 sx={{
                   maxWidth: "100%",
                   maxHeight: "78vh",
-                  borderRadius: 2,
+                  borderRadius: "9px",
                   objectFit: "contain",
                   boxShadow: 4,
                 }}
@@ -1680,7 +1680,7 @@ const Profile = ({ embedded = false }) => {
           fullScreen={isMobileViewport}
           PaperProps={{
             sx: {
-              borderRadius: isMobileViewport ? 0 : 3,
+              borderRadius: isMobileViewport ? 0 : "16px",
               m: isMobileViewport ? 0 : undefined,
               maxHeight: isMobileViewport ? "100%" : undefined,
             },
@@ -1718,7 +1718,7 @@ const Profile = ({ embedded = false }) => {
                 maxWidth: "100%",
                 mx: "auto",
                 overflow: "hidden",
-                borderRadius: circularCrop ? "50%" : 3,
+                borderRadius: circularCrop ? "50%" : "14px",
                 boxShadow: 4,
                 border: "2px solid",
                 borderColor: "divider",
@@ -1797,7 +1797,7 @@ const Profile = ({ embedded = false }) => {
                 variant="outlined"
                 startIcon={<InsertEmoticonIcon />}
                 onClick={(e) => setEmojiAnchorEl(e.currentTarget)}
-                sx={{ textTransform: "none", borderRadius: 2 }}
+                sx={{ textTransform: "none", borderRadius: "9px" }}
               >
                 {t("Add Emoji / Icon")}
               </Button>
@@ -1924,7 +1924,7 @@ const Profile = ({ embedded = false }) => {
             <Button
               onClick={handleApplyEdit}
               variant="contained"
-              sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+              sx={{ textTransform: "none", fontWeight: 700, borderRadius: "9px" }}
             >
               Apply
             </Button>
@@ -1937,7 +1937,7 @@ const Profile = ({ embedded = false }) => {
           onClose={closeEmailChangeDialog}
           maxWidth="sm"
           fullWidth
-          PaperProps={{ sx: { borderRadius: 3 } }}
+          PaperProps={{ sx: { borderRadius: "16px" } }}
         >
           <DialogTitle sx={{ fontWeight: 800 }}>
             {emailChangeStep === "request" ? "Change email address" : "Verify new email"}
@@ -1945,7 +1945,7 @@ const Profile = ({ embedded = false }) => {
           <DialogContent>
             {emailChangeStep === "request" ? (
               <Stack spacing={1.5} sx={{ mt: 1 }}>
-                <Alert severity="info" sx={{ borderRadius: 2 }}>
+                <Alert severity="info" sx={{ borderRadius: "12px" }}>
                   {t("Your current email stays unchanged until the new address is verified.")}
                 </Alert>
                 <TextField
@@ -1965,14 +1965,14 @@ const Profile = ({ embedded = false }) => {
                   error={Boolean(emailChangeError)}
                 />
                 {emailChangeError && (
-                  <Alert severity="error" sx={{ borderRadius: 2 }}>
+                  <Alert severity="error" sx={{ borderRadius: "12px" }}>
                     {emailChangeError}
                   </Alert>
                 )}
               </Stack>
             ) : (
               <Stack spacing={1.5} sx={{ mt: 1 }}>
-                <Alert severity="success" icon={<EmailOutlinedIcon />} sx={{ borderRadius: 2 }}>
+                <Alert severity="success" icon={<EmailOutlinedIcon />} sx={{ borderRadius: "12px" }}>
                   {t("We sent a verification code to")} <strong>{emailChangeDestination}</strong>.
                 </Alert>
                 <TextField
@@ -1993,7 +1993,7 @@ const Profile = ({ embedded = false }) => {
                   helperText={t("Enter the code sent to the new email address.")}
                 />
                 {emailChangeError && (
-                  <Alert severity="error" sx={{ borderRadius: 2 }}>
+                  <Alert severity="error" sx={{ borderRadius: "12px" }}>
                     {emailChangeError}
                   </Alert>
                 )}
@@ -2027,7 +2027,7 @@ const Profile = ({ embedded = false }) => {
               variant="contained"
               onClick={emailChangeStep === "request" ? requestEmailChange : confirmEmailChange}
               disabled={emailChangeLoading}
-              sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+              sx={{ textTransform: "none", fontWeight: 700, borderRadius: "9px" }}
             >
               {emailChangeLoading
                 ? "Working…"
@@ -2043,7 +2043,7 @@ const Profile = ({ embedded = false }) => {
           onClose={() => setPasswordDialogOpen(false)}
           maxWidth="sm"
           fullWidth
-          PaperProps={{ sx: { borderRadius: 3 } }}
+          PaperProps={{ sx: { borderRadius: "16px" } }}
         >
           <DialogTitle sx={{ fontWeight: 800 }}>
             {hasPassword ? "Change password" : "Set password"}
@@ -2131,7 +2131,7 @@ const Profile = ({ embedded = false }) => {
               variant="contained"
               disabled={passwordOperationLoading}
               onClick={hasPassword ? handleChangePassword : handleSetPassword}
-              sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+              sx={{ textTransform: "none", fontWeight: 700, borderRadius: "9px" }}
             >
               {passwordOperationLoading
                 ? "Saving…"
@@ -2148,7 +2148,7 @@ const Profile = ({ embedded = false }) => {
           onClose={() => setDeletePasswordDialogOpen(false)}
           maxWidth="sm"
           fullWidth
-          PaperProps={{ sx: { borderRadius: 3 } }}
+          PaperProps={{ sx: { borderRadius: "16px" } }}
         >
           <DialogTitle sx={{ fontWeight: 800 }}>{t("Remove password")}</DialogTitle>
           <DialogContent>
@@ -2193,7 +2193,7 @@ const Profile = ({ embedded = false }) => {
               variant="contained"
               disabled={passwordOperationLoading}
               onClick={handleRemovePassword}
-              sx={{ textTransform: "none", fontWeight: 700, borderRadius: 2 }}
+              sx={{ textTransform: "none", fontWeight: 700, borderRadius: "9px" }}
             >
               {passwordOperationLoading ? "Removing…" : "Remove password"}
             </Button>
