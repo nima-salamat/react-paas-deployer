@@ -485,7 +485,7 @@ export function App({ prerender = false }) {
               <Route path="dashboard/v1" element={<DashboardV1 themeMode={themeMode} onThemeModeChange={handleThemeModeChange} />}>
                 <Route index element={<DashboardV1Overview />} />
                 <Route path="usage" element={<UsagePage />} />
-                <Route path="ready-apps" element={<Navigate to="/dashboard/v1/plans?mode=ready" replace />} />
+                <Route path="ready-apps" element={<Navigate to="/dashboard/v1/plans/catalog" replace />} />
                 <Route path="ready-apps/installations" element={<ReadyAppInstallations />} />
                 <Route path="ready-apps/installations/:id" element={<ReadyAppInstallation />} />
                 <Route path="ready-apps/:id" element={<DashboardV1ReadyAppRedirect />} />
