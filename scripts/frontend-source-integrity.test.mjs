@@ -195,7 +195,7 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.doesNotMatch(overview, /Workspace health and recent activity/);
   assert.doesNotMatch(overview, /variant="h4"[^>]*>Overview/);
   const appearance = read("src/components/dashboard/dashboardAppearance.js");
-  const appearancePanel = read("src/components/dashboard/DashboardAppearanceSettings.jsx");
+  const personalization = read("src/components/dashboard/DashboardPersonalization.jsx");
   const profile = read("src/components/profile/profile.jsx");
   const accountMenu = read("src/components/layout/AccountMenu.jsx");
   const planCards = read("src/components/plans/plans.jsx");
@@ -233,12 +233,35 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.ok(dashboard.includes("MuiPopover:"));
   assert.ok(dashboard.includes("MuiDrawer:"));
   assert.ok(appearance.includes("localStorage.setItem(DASHBOARD_APPEARANCE_KEY"));
-  assert.ok(appearancePanel.includes("value={appearance.blur}"));
-  assert.ok(appearancePanel.includes("DASHBOARD_BACKGROUNDS.map"));
-  assert.ok(profile.includes("<DashboardAppearanceSettings />"));
+  assert.ok(personalization.includes("DASHBOARD_SURFACES.filter"));
+  assert.ok(personalization.includes("DASHBOARD_GLASS_STYLES.map"));
+  assert.ok(personalization.includes("saveDashboardAppearance"));
+  assert.ok(personalization.includes("value={appearance.blur}"));
+  assert.ok(personalization.includes("Math.round(config.opacity * 100)"));
+  assert.ok(personalization.includes("value={config.radius}"));
+  assert.ok(personalization.includes("DASHBOARD_BACKGROUNDS.map"));
+  assert.ok(!profile.includes("DashboardAppearanceSettings"));
   assert.ok(profile.includes("profile-interface"));
+  assert.ok(!fs.existsSync(path.join(root, "src/components/dashboard/DashboardAppearanceSettings.jsx")));
+  const app = read("src/App.jsx");
+  assert.ok(app.includes('import("./components/dashboard/DashboardPersonalization.jsx")'));
+  assert.ok(app.includes('path="personalization" element={<DashboardPersonalization />}'));
+  for (const surfaceId of ["navbar", "menu-bar", "nav-item", "card", "plan-card", "ready-app-card", "service-card", "service-toolbar", "new-service-card", "installed-app-card", "installed-app-toolbar"]) {
+    assert.ok(appearance.includes(`id: "${surfaceId}"`), `Missing appearance surface: ${surfaceId}`);
+  }
+  assert.ok(dashboard.includes('data-dashboard-surface="navbar"'));
+  assert.ok(dashboard.includes('data-dashboard-surface-host="menu-bar"'));
+  assert.ok(dashboard.includes('data-dashboard-surface="nav-item"'));
+  assert.ok(dashboard.includes("appearanceSurfaceVariables"));
+  assert.ok(dashboard.includes("GlobalStyles"));
   assert.ok(accountMenu.includes("blur(var(--dashboard-glass-blur, 18px)) saturate(170%)"));
-  assert.ok(planCards.includes('className="dashboard-interactive-card"'));
+  assert.ok(planCards.includes('data-dashboard-surface="plan-card"'));
+  assert.ok(read("src/components/service/services/ServiceItem.jsx").includes('data-dashboard-surface="service-card"'));
+  assert.ok(read("src/components/service/services/ServicesToolbar.jsx").includes('data-dashboard-surface="service-toolbar"'));
+  assert.ok(read("src/components/ready_apps/ReadyApps.jsx").includes('data-dashboard-surface="ready-app-card"'));
+  assert.ok(read("src/components/ready_apps/ReadyAppInstallations.jsx").includes('data-dashboard-surface="installed-app-card"'));
+  assert.ok(read("src/components/ready_apps/ReadyAppInstallations.jsx").includes('data-dashboard-surface="installed-app-toolbar"'));
+  assert.ok(read("src/components/dashboard/DeploymentPlans.jsx").includes('data-dashboard-surface="new-service-card"'));
   assert.ok(overviewV1.includes('className="dashboard-glass-card"'));
   for (const background of ["aurora", "orbit", "mesh", "contour"]) {
     for (const mode of ["dark", "light"]) {
