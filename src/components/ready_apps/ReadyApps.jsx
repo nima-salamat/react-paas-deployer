@@ -17,12 +17,12 @@ import {
   Typography,
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
+import DeploymentPathSwitcher from "../dashboard/DeploymentPathSwitcher.jsx";
 import { Link as RouterLink, useLocation } from "react-router-dom";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
-import TerminalRoundedIcon from "@mui/icons-material/TerminalRounded";
 import ReadyAppBrandMark from "./ReadyAppBrandMark.jsx";
 import PlatformIcon from "../plans/PlatformIcon.jsx";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
@@ -258,8 +258,36 @@ export default function ReadyApps() {
 
   return (    <TranslatedTextTree>
 
-    <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4.5 } }}>
-      <Stack spacing={3.25}>
+    <Container maxWidth="lg" sx={{ py: { xs: 1.75, md: 2.5 } }}>
+      <Stack spacing={2.15}>
+        {isPlanCatalog ? (
+          <Paper
+            variant="outlined"
+            sx={{ p: { xs: 1.15, sm: 1.35 }, borderRadius: 2.75, minWidth: 0 }}
+          >
+            <Stack
+              direction={{ xs: "column", sm: "row" }}
+              alignItems={{ xs: "stretch", sm: "center" }}
+              justifyContent="space-between"
+              gap={1}
+            >
+              <Box sx={{ minWidth: 0 }}>
+                <Typography
+                  variant="caption"
+                  color="text.secondary"
+                  fontWeight={850}
+                  letterSpacing="0.055em"
+                >
+                  {t("Deployment type")}
+                </Typography>
+                <Typography variant="body2" fontWeight={800} sx={{ mt: 0.15 }}>
+                  {t("Choose how you want to deploy")}
+                </Typography>
+              </Box>
+              <DeploymentPathSwitcher value="ready" fullWidth />
+            </Stack>
+          </Paper>
+        ) : null}
         {isPlanCatalog && selectedPlanId ? (
           <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 3, bgcolor: "background.paper" }}>
             {selectedPlanLoading ? (
@@ -298,27 +326,16 @@ export default function ReadyApps() {
           <Box>
             <Typography
               component="h1"
-              sx={{ fontSize: { xs: 30, md: 42 }, lineHeight: 1.05, fontWeight: 950, letterSpacing: "-.045em" }}
+              sx={{ fontSize: { xs: 23, md: 28 }, lineHeight: 1.15, fontWeight: 950, letterSpacing: "-.035em" }}
             >
-              {isPlanCatalog ? "Ready App catalog" : "App Library"}
+              {isPlanCatalog ? "Ready Apps" : "App Library"}
             </Typography>
-            <Typography color="text.secondary" sx={{ mt: 1, maxWidth: 520 }}>
-              {isPlanCatalog ? "Choose a ready-to-run application. Configure its service plans, then deploy it." : "Pick an app. Configure it. Ship it."}
+            <Typography color="text.secondary" sx={{ mt: 0.45, maxWidth: 520, fontSize: 13, lineHeight: 1.6 }}>
+              {isPlanCatalog ? "Browse ready-to-run applications, configure their services and deploy." : "Pick an app. Configure it. Ship it."}
             </Typography>
           </Box>
 
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems="stretch">
-            {isPlanCatalog ? (
-              <Button
-                component={RouterLink}
-                to="/dashboard/v1/plans?mode=project"
-                variant="outlined"
-                startIcon={<TerminalRoundedIcon />}
-                sx={{ borderRadius: 2, px: 1.7, py: 1, fontWeight: 850 }}
-              >
-                My project
-              </Button>
-            ) : null}
             <Button
               variant="outlined"
               startIcon={<RefreshRoundedIcon />}
