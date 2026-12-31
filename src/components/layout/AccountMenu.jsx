@@ -280,13 +280,11 @@ export default function AccountMenu({
           </Stack>
         </Box>
 
-        {preferences ? (
-          <>
-            <Divider sx={{ my: 0.7, borderColor: "divider" }} />
-            <Box sx={{ px: 0.35 }}>{preferences}</Box>
-            <Divider sx={{ my: 0.7, borderColor: "divider" }} />
-          </>
-        ) : null}
+        {preferences ? [
+          <Divider key="preferences-top" sx={{ my: 0.7, borderColor: "divider" }} />,
+          <Box key="preferences-content" sx={{ px: 0.35 }}>{preferences}</Box>,
+          <Divider key="preferences-bottom" sx={{ my: 0.7, borderColor: "divider" }} />,
+        ] : null}
 
         {homePath ? (
           <MenuItem onClick={handleHome}>

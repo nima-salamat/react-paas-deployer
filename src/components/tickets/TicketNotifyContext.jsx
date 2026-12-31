@@ -210,6 +210,10 @@ export function TicketNotifyProvider({ children }) {
         // Token wasn't a JWT — fall through and let the server reject it.
       }
 
+      // React StrictMode replays effects in development. If this effect was
+      // cleaned up while token refresh was pending, do not open a stale socket.
+      if (closed) return;
+
       const uid = token ? decodeJwtUserId(token) : null;
       setUserId(uid);
       userIdRef.current = uid;
@@ -342,7 +346,10 @@ export function TicketNotifyProvider({ children }) {
       };
     };
 
-    connect();
+    // Defer the first attempt by one task. React StrictMode runs an extra
+    // setup/cleanup cycle in development; this lets that probe cancel before
+    // a WebSocket handshake starts, avoiding a noisy close-while-connecting.
+    timer = setTimeout(connect, 0);
 
     // Reconnect only the notification transport. Keeping this in the provider
     // means the current route, local state and unsaved UI remain untouched.

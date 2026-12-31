@@ -309,3 +309,23 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
     }
   }
 });
+
+
+test("AccountMenu does not pass a Fragment directly to MUI Menu", () => {
+  const source = read("src/components/layout/AccountMenu.jsx");
+  const menuStart = source.indexOf("<Menu");
+  const menuEnd = source.indexOf("</Menu>", menuStart);
+  assert.ok(menuStart >= 0 && menuEnd > menuStart, "AccountMenu Menu should exist");
+  const menu = source.slice(menuStart, menuEnd);
+  assert.match(menu, /\{preferences\s*\?\s*\[/);
+  assert.match(menu, /key="preferences-top"/);
+  assert.match(menu, /key="preferences-content"/);
+  assert.match(menu, /key="preferences-bottom"/);
+  assert.doesNotMatch(menu, /\{preferences\s*\?\s*\(\s*<>/);
+});
+
+test("ticket notification socket starts after StrictMode's development cleanup probe", () => {
+  const source = read("src/components/tickets/TicketNotifyContext.jsx");
+  assert.match(source, /timer = setTimeout\(connect, 0\);/);
+  assert.match(source, /if \(closed\) return;[\s\S]{0,260}const uid = token \? decodeJwtUserId\(token\) : null;/);
+});
