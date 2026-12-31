@@ -63,7 +63,7 @@ const fa = {
   "A lighter tint with minimal elevation.": "رنگ‌گرفتگی کمتر با برجستگی ملایم.",
   "Liquid Glass appearance": "ظاهر Liquid Glass",
   "Choose an ambient SVG background and tune how strongly glass surfaces blur what is behind them. These preferences are saved in this browser.": "پس‌زمینهٔ SVG موردنظر را انتخاب کنید و شدت محوشدگی سطوح شیشه‌ای را تنظیم کنید. این تنظیمات در همین مرورگر ذخیره می‌شوند.",
-  "Cursor, glass and background preferences": "تنظیمات نشانگر، شیشه و پس‌زمینه",
+  "Cursor display preferences": "تنظیمات نمایش نشانگر ماوس",
   "Glass blur": "میزان محوشدگی شیشه",
   "Controls blur across the dashboard glass surfaces.": "شدت محوشدگی تمام سطوح شیشه‌ای داشبورد را کنترل می‌کند.",
   "Reset appearance": "بازنشانی ظاهر",
