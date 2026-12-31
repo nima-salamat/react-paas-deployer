@@ -545,29 +545,62 @@ export default function DeploymentPlans() {
           }}
         >
           <Stack spacing={{ xs: 1.5, sm: 2.8 }} sx={{ width: "100%", maxWidth: 1060, mx: "auto" }}>
-            <Stack spacing={0.65} alignItems="center" textAlign="center">
-              <Typography
-                variant="overline"
-                color="primary.main"
-                fontWeight={900}
-                letterSpacing="0.13em"
-                sx={{ display: { xs: "none", sm: "block" } }}
-              >
-                {t("DEPLOYMENT WORKSPACE")}
-              </Typography>
+            <Stack
+              spacing={{ xs: 0.8, sm: 1 }}
+              alignItems={{ xs: "flex-start", sm: "center" }}
+              textAlign={{ xs: "left", sm: "center" }}
+              sx={{ width: "100%", position: "relative", pb: { xs: 0.2, sm: 0.5 } }}
+            >
+              <Stack direction="row" alignItems="center" spacing={0.65}>
+                <Typography
+                  variant="overline"
+                  fontWeight={950}
+                  letterSpacing="0.14em"
+                  sx={{
+                    color: "text.secondary",
+                    fontSize: { xs: 9.5, sm: 10.5 },
+                    lineHeight: 1.3,
+                  }}
+                >
+                  {t("DEPLOYMENT WORKSPACE")}
+                </Typography>
+                <Box sx={{ width: 5, height: 5, borderRadius: "50%", bgcolor: "#ff914d", boxShadow: "0 0 0 3px rgba(255,145,77,.13)" }} />
+                <Box sx={{ width: 20, height: 2, borderRadius: 2, bgcolor: "#8b7cff" }} />
+                <Box sx={{ width: 9, height: 2, borderRadius: 2, bgcolor: "#42d6c7" }} />
+              </Stack>
               <Typography
                 component="h1"
-                sx={{ fontSize: { xs: 22, sm: 32, md: 36 }, lineHeight: 1.16, fontWeight: 950, letterSpacing: "-0.045em" }}
+                sx={{
+                  fontSize: { xs: 23, sm: 32, md: 36 },
+                  lineHeight: 1.16,
+                  fontWeight: 950,
+                  letterSpacing: "-0.045em",
+                }}
               >
                 {t("What would you like to deploy?")}
               </Typography>
               <Typography
                 color="text.secondary"
                 variant="body2"
-                sx={{ maxWidth: 590, lineHeight: 1.65, display: { xs: "none", sm: "block" } }}
+                sx={{
+                  maxWidth: 590,
+                  lineHeight: 1.65,
+                  fontSize: { xs: 12, sm: 13.5 },
+                }}
               >
                 {t("Choose a deployment path. You will see the relevant catalog or resource plans next.")}
               </Typography>
+              <Box
+                sx={{
+                  mt: { xs: 0.25, sm: 0.4 },
+                  width: { xs: 54, sm: 70 },
+                  height: 3,
+                  borderRadius: 4,
+                  background: "linear-gradient(90deg, #ff914d 0 42%, #8b7cff 42% 78%, #42d6c7 78% 100%)",
+                  opacity: 0.9,
+                  alignSelf: { xs: "flex-start", sm: "center" },
+                }}
+              />
             </Stack>
             <Box
               sx={{
