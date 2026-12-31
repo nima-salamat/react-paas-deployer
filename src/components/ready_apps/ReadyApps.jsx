@@ -321,7 +321,7 @@ export default function ReadyApps() {
             ) : null}
             <Button
               variant="outlined"
-              startIcon={<RefreshRoundedIcon />
+              startIcon={<RefreshRoundedIcon />}
               onClick={() => load(true)}
               disabled={loading || refreshing}
               sx={{ borderRadius: 2, px: 1.7, py: 1, fontWeight: 800 }}
