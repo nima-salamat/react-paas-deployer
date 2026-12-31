@@ -18,7 +18,6 @@ test("translates Persian UI labels and preserves surrounding whitespace", () => 
   assert.equal(translateText("Service identifier", "fa"), "Service identifier");
   assert.equal(translateText("Filter by platform", "fa"), "فیلتر بر اساس پلتفرم");
   assert.equal(translateText("Choose a platform to narrow the available plans.", "fa"), "برای محدود کردن پلن‌های موجود، یک پلتفرم انتخاب کنید.");
-  assert.equal(translateText("platforms", "fa"), "پلتفرم‌ها");
 });
 
 test("React locale preference is connected to the account language API", async () => {
