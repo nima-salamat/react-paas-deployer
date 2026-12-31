@@ -337,7 +337,7 @@ export default function Networks() {
       {success && (
         <Alert
           severity="success"
-          sx={{ mb: 2, borderRadius: 1 }}
+          sx={{ mb: 2, borderRadius: "12px" }}
           onClose={() => setSuccess(null)}
         >
           {tr(success)}
