@@ -383,7 +383,30 @@ function SidebarContent({ onNavigate }) {
         />
       </Stack>
 
-      <Box component="nav" aria-label={t("Main navigation")} sx={{ px: 1.2, py: 1.35, flex: "1 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", scrollbarWidth: "thin", scrollbarColor: "rgba(127,127,127,.35) transparent", "&::-webkit-scrollbar": { width: 5 }, "&::-webkit-scrollbar-thumb": { borderRadius: "4px", bgcolor: "action.disabledBackground" } }}>
+      <Box
+        component="nav"
+        aria-label={t("Main navigation")}
+        sx={{
+          px: 1.2,
+          py: 1.35,
+          // Keep the native scrollbar inset from the island's outer edge.
+          // Match the header/footer outer gutter so it no longer sits on the
+          // sidebar's visible right boundary (also works in RTL).
+          marginInlineEnd: "10px",
+          flex: "1 1 auto",
+          minHeight: 0,
+          overflowY: "auto",
+          overflowX: "hidden",
+          overscrollBehavior: "contain",
+          scrollbarWidth: "thin",
+          scrollbarColor: "rgba(127,127,127,.35) transparent",
+          "&::-webkit-scrollbar": { width: 5 },
+          "&::-webkit-scrollbar-thumb": {
+            borderRadius: "4px",
+            bgcolor: "action.disabledBackground",
+          },
+        }}
+      >
         <List disablePadding>
           <SidebarNavItem
             selected={activePath === "/dashboard/v1"}
