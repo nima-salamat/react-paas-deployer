@@ -220,6 +220,8 @@ export default function TicketDetail() {
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
+        isolation: "isolate",
+        backgroundClip: "padding-box",
         boxSizing: "border-box",
         border: "1px solid",
         borderColor: "divider",
@@ -228,7 +230,7 @@ export default function TicketDetail() {
         backgroundImage: "none",
         backdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
         WebkitBackdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
-        boxShadow: "0 12px 34px rgba(15,23,42,0.07)",
+        boxShadow: "0 4px 12px rgba(15,23,42,0.045)",
       }}
     >
       {/* Header */}

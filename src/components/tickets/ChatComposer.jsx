@@ -65,6 +65,10 @@ export default function ChatComposer({
       data-dashboard-surface="ticket-composer"
       sx={{
         minWidth: 0,
+        position: "relative",
+        isolation: "isolate",
+        overflow: "hidden",
+        backgroundClip: "padding-box",
         border: 1,
         borderColor: "divider",
         borderRadius: "18px",
@@ -78,8 +82,8 @@ export default function ChatComposer({
           boxShadow: (theme) => `0 0 0 3px ${theme.palette.mode === "dark" ? "rgba(138,180,255,0.16)" : "rgba(47,102,255,0.12)"}`,
         },
         boxShadow: (theme) => theme.palette.mode === "dark"
-          ? "0 8px 28px rgba(0,0,0,.24)"
-          : "0 8px 28px rgba(15,23,42,.08)",
+          ? "0 3px 10px rgba(0,0,0,.16)"
+          : "0 3px 10px rgba(15,23,42,.04)",
         px: { xs: 0.75, sm: 1 },
         py: { xs: 0.6, sm: 0.8 },
       }}

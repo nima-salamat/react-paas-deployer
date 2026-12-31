@@ -386,3 +386,36 @@ test("dashboard Liquid Glass surfaces isolate their lighting and avoid stacked o
   assert.match(profile, /backgroundClip: "padding-box",[\s\S]*?position: "relative",[\s\S]*?isolation: "isolate"/);
   assert.match(personalization, /inset 0 1px 0/);
 });
+
+
+test("remaining frosted page surfaces keep their lighting isolated and local", () => {
+  const legacySidebar = read("src/components/dashboard/DashboardSidebar.jsx");
+  const navbar = read("src/components/layout/Navbar.jsx");
+  const home = read("src/components/home/home.jsx");
+  const plansPreview = read("src/components/home/PlansPreview.jsx");
+  const docsWorkspace = read("src/components/docs/DocumentationWorkspace.jsx");
+  const volumes = read("src/components/volumes/Volumes.jsx");
+  const networks = read("src/components/networks/Networks.jsx");
+  const ticketList = read("src/components/tickets/TicketList.jsx");
+  const ticketDetail = read("src/components/tickets/TicketDetail.jsx");
+  const createTicket = read("src/components/tickets/CreateTicket.jsx");
+  const composer = read("src/components/tickets/ChatComposer.jsx");
+
+  assert.match(legacySidebar, /position: "relative",[\s\S]*?isolation: "isolate",[\s\S]*?overflow: "hidden"/);
+  assert.match(navbar, /position: "relative",[\s\S]*?isolation: "isolate"/);
+  assert.doesNotMatch(navbar, /24px 0 48px/);
+  assert.match(home, /isolation: "isolate"/);
+  assert.doesNotMatch(home, /0 20px 50px|0 28px 64px|0 16px 48px/);
+  assert.match(plansPreview, /isolation: "isolate"/);
+  assert.doesNotMatch(plansPreview, /0 18px 42px|0 24px 60px/);
+  assert.match(docsWorkspace, /isolation: "isolate"/);
+  assert.match(volumes, /boxShadow: "none"/);
+  assert.match(networks, /boxShadow: "none"/);
+  assert.match(ticketList, /isolation: "isolate"/);
+  assert.match(ticketDetail, /isolation: "isolate"/);
+  assert.match(ticketDetail, /0 4px 12px rgba\(15,23,42,0\.045\)/);
+  assert.match(createTicket, /isolation: "isolate"/);
+  assert.match(createTicket, /0 4px 12px rgba\(15,23,42,0\.045\)/);
+  assert.match(composer, /isolation: "isolate"/);
+  assert.match(composer, /0 3px 10px/);
+});

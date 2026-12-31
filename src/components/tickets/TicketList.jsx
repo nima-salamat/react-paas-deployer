@@ -137,6 +137,10 @@ export default function TicketList() {
         sx={{
           p: { xs: 1.25, sm: 1.5 },
           mb: 2,
+          position: "relative",
+          isolation: "isolate",
+          overflow: "hidden",
+          backgroundClip: "padding-box",
           backdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
           WebkitBackdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
         }}
@@ -170,6 +174,8 @@ export default function TicketList() {
           variant="outlined"
           sx={{
             position: "relative",
+            isolation: "isolate",
+            backgroundClip: "padding-box",
             opacity: refreshing ? 0.85 : 1,
             transition: "opacity .2s",
             overflow: "hidden",

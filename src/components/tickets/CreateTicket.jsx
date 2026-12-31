@@ -174,10 +174,14 @@ export default function CreateTicket() {
         sx={{
           p: { xs: 1.75, sm: 2.5, md: 3 },
           borderRadius: "18px",
+          position: "relative",
+          isolation: "isolate",
+          overflow: "hidden",
+          backgroundClip: "padding-box",
           backgroundImage: "none",
           backdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
           WebkitBackdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
-          boxShadow: "0 14px 36px rgba(15,23,42,0.07)",
+          boxShadow: "0 4px 12px rgba(15,23,42,0.045)",
         }}
       >
         <Stack spacing={{ xs: 2.25, sm: 2.75 }}>
