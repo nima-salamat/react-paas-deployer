@@ -26,6 +26,23 @@ const API_ROOT = ("https://" + String(import.meta.env.VITE_API_BASE || "").repla
 const PLANS_ROOT = API_ROOT + "/plans/";
 const DATABASE_PLATFORMS = new Set(["mysql", "postgresql", "mariadb", "mongodb", "redis", "oracle"]);
 
+// Keep plan cards at a consistent size while letting the available content
+// width decide whether the layout has one, two, or three columns.
+const PLAN_GRID_SX = {
+  display: "grid",
+  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
+  width: "100%",
+  maxWidth: 1120,
+  mx: "auto",
+  gap: 1.5,
+  alignItems: "stretch",
+  "& > *": {
+    width: "100%",
+    maxWidth: 360,
+    justifySelf: "center",
+  },
+};
+
 function listFrom(payload) {
   if (Array.isArray(payload)) return payload;
   if (Array.isArray(payload?.results)) return payload.results;
@@ -635,25 +652,11 @@ export default function DeploymentPlans() {
           ) : null}
 
           {loading ? (
-            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))", xl: "repeat(3,minmax(0,1fr))" }, gap: 1.35 }}>
+            <Box sx={PLAN_GRID_SX}>
               {[0,1,2,3,4,5].map((key) => <Skeleton key={key} variant="rounded" height={242} />)}
             </Box>
           ) : filteredPlans.length ? (
-            <Box
-              sx={{
-                display: "grid",
-                gridTemplateColumns: filteredPlans.length === 1
-                  ? { xs: "1fr", md: "minmax(0, 760px)" }
-                  : filteredPlans.length === 2
-                    ? { xs: "1fr", sm: "repeat(2,minmax(0,1fr))" }
-                    : { xs: "1fr", sm: "repeat(2,minmax(0,1fr))", xl: "repeat(3,minmax(0,1fr))" },
-                maxWidth: filteredPlans.length === 1 ? 760 : filteredPlans.length === 2 ? 1120 : "none",
-                width: "100%",
-                mx: "auto",
-                gap: 1.5,
-                alignItems: "stretch",
-              }}
-            >
+            <Box sx={PLAN_GRID_SX}>
               {filteredPlans.map((plan) => (
                 <PlanCard key={planId(plan)} plan={plan} mode="project" onSelect={selectPlan} t={t} locale={locale} />
               ))}
