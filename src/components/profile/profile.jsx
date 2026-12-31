@@ -568,7 +568,7 @@ const Profile = ({ embedded = false }) => {
     sections.forEach((section) => observer.observe(section));
 
     const syncFromHash = () => {
-      const hash = decodeURIComponent(window.location.hash.slice(1));
+      const hash = window.location.hash.slice(1);
       if (PROFILE_SECTION_IDS.includes(hash)) {
         setActiveProfileSection(hash);
         window.requestAnimationFrame(() => {
@@ -1251,7 +1251,7 @@ const Profile = ({ embedded = false }) => {
       {fromDashboard && !embedded && (
         <DashboardNavbar profileMode onBack={handleBackToDashboard} />
       )}
-      <Container maxWidth={isV1DashboardProfile ? "xl" : "md"} sx={{ py: { xs: 1.5, sm: 2.5, lg: 3 } }}>
+      <Container maxWidth={isV1DashboardProfile ? "xl" : "md"} sx={{ py: isV1DashboardProfile ? { xs: 1.5, sm: 2.5, lg: 3 } : { xs: 2, sm: 4 } }}>
         {/* Hero Section */}
         <Paper elevation={0} sx={{ ...sectionPaper, mb: 3 }}>
           <Stack
@@ -1463,13 +1463,13 @@ const Profile = ({ embedded = false }) => {
             </Box>
           )}
 
-          <Box sx={{ minWidth: 0, display: "grid", gap: { xs: 1.5, sm: 1.8 } }}>
+          <Box sx={{ minWidth: 0, display: "grid", gap: isV1DashboardProfile ? { xs: 1.5, sm: 1.8 } : 0 }}>
         {/* User Info Form */}
         <Box
           id="profile-account"
           sx={{ minWidth: 0, scrollMarginTop: { xs: "82px", md: "24px" } }}
         >
-          <Paper elevation={0} sx={{ ...sectionPaper, mb: 0 }}>
+          <Paper elevation={0} sx={{ ...sectionPaper, mb: isV1DashboardProfile ? 0 : 3 }}>
           <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
             <PersonIcon color="primary" />
             <Typography variant="h6" fontWeight={800}>
@@ -1628,7 +1628,7 @@ const Profile = ({ embedded = false }) => {
           id="profile-interface"
           sx={{ minWidth: 0, scrollMarginTop: { xs: "82px", md: "24px" } }}
         >
-          <Paper elevation={0} sx={{ ...sectionPaper, mb: 0 }}>
+          <Paper elevation={0} sx={{ ...sectionPaper, mb: isV1DashboardProfile ? 0 : 3 }}>
             <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
               <TuneRoundedIcon color="primary" />
               <Typography variant="h6" fontWeight={800}>
@@ -1647,7 +1647,7 @@ const Profile = ({ embedded = false }) => {
           id="profile-photos"
           sx={{ minWidth: 0, scrollMarginTop: { xs: "82px", md: "24px" } }}
         >
-          <Paper elevation={0} sx={{ ...sectionPaper, mb: 0 }}>
+          <Paper elevation={0} sx={{ ...sectionPaper, mb: isV1DashboardProfile ? 0 : 3 }}>
           <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
             <PhotoLibraryIcon color="primary" />
             <Typography variant="h6" fontWeight={800}>
@@ -1863,17 +1863,25 @@ const Profile = ({ embedded = false }) => {
 
         <Box
           id="profile-sessions"
-          sx={{ minWidth: 0, scrollMarginTop: { xs: "82px", md: "24px" } }}
+          sx={{
+            minWidth: 0,
+            mt: isV1DashboardProfile ? 0 : 2,
+            scrollMarginTop: { xs: "82px", md: "24px" },
+          }}
         >
-          <Paper elevation={0} sx={{ ...sectionPaper, mb: 0 }}>
-            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.5 }}>
-              <DevicesRoundedIcon color="primary" />
-              <Typography variant="h6" fontWeight={800}>
-                {t("Active sessions")}
-              </Typography>
-            </Stack>
+          {isV1DashboardProfile ? (
+            <Paper elevation={0} sx={{ ...sectionPaper, mb: 0 }}>
+              <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.5 }}>
+                <DevicesRoundedIcon color="primary" />
+                <Typography variant="h6" fontWeight={800}>
+                  {t("Active sessions")}
+                </Typography>
+              </Stack>
+              <SessionManager />
+            </Paper>
+          ) : (
             <SessionManager />
-          </Paper>
+          )}
         </Box>
           </Box>
         </Box>
