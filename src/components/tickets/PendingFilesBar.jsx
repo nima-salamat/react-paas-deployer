@@ -37,7 +37,10 @@ export default function PendingFilesBar({ files = [], onRemove, onClear, glass =
         return (
           <Box
             component={glass ? TicketLiquidGlass : "div"}
-            {...(glass ? { tone: "attachment" } : {})}
+            {...(glass ? {
+              tone: "attachment",
+              style: { display: "flex", alignItems: "center", gap: "6px" },
+            } : {})}
             key={`${f.name}-${f.size}-${i}`}
             sx={{
               display: "flex",

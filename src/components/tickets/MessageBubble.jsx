@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Avatar, Box, Button, Dialog, DialogActions, DialogContent, Divider,
-  IconButton, Menu, MenuItem, Stack, Tooltip, Typography, alpha,
+  IconButton, Menu, MenuItem, Stack, Tooltip, Typography,
 } from "@mui/material";
 import CodeIcon from "@mui/icons-material/Code";
 import DoneIcon from "@mui/icons-material/Done";

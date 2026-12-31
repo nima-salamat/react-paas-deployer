@@ -128,7 +128,6 @@ export const TICKET_LIQUID_GLASS_TONES = Object.freeze(TONES);
 
 const TicketLiquidGlass = forwardRef(function TicketLiquidGlass(
   { children, className, style, tone = "panel", optics, ...props },
-  _ref,
 ) {
   const theme = useTheme();
   const dark = theme.palette.mode === "dark";

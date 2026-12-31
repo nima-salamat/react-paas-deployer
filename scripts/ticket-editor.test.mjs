@@ -869,6 +869,7 @@ test("ticket visual surfaces use the package material optics instead of CSS-only
   assert.match(composer, /tone="composer"/);
   assert.match(editor, /component=\{glass \? TicketLiquidGlass : "div"\}/);
   assert.match(pending, /component=\{glass \? TicketLiquidGlass : "div"\}/);
+  assert.match(pending, /display: "flex", alignItems: "center"/);
   assert.match(glass, /data-ticket-glass-tone=\{tone\}/);
   assert.match(glass, /Object\.freeze\(\{[\s\S]*?messageReceived[\s\S]*?messageSent/);
 });
