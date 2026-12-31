@@ -1945,7 +1945,6 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
           isolation: "isolate",
           overflow: "hidden",
           contain: "paint",
-          backgroundClip: "padding-box",
           transition: "border-color 180ms ease, background-color 180ms ease",
         },
         "& .MuiPaper-root[data-service-detail-glass-variant='success']": {

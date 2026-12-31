@@ -103,12 +103,14 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     position: "relative !important",
     isolation: "isolate !important",
     overflow: "hidden !important",
+    contain: "paint",
     backgroundClip: "padding-box",
   },
   '[data-dashboard-surface-host="menu-bar"], .MuiDrawer-paper[data-dashboard-surface-host="menu-bar"]': {
     position: "relative !important",
     isolation: "isolate !important",
     overflow: "hidden !important",
+    contain: "paint",
     "& > *": { position: "relative", zIndex: 1 },
   },
   '[data-dashboard-surface="navbar"]': {
