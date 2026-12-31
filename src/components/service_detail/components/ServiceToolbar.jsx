@@ -31,6 +31,7 @@ export default function ServiceToolbar({
   onRefresh,
   refreshing = false,
   navigate,
+  dashboardBase = "/dashboard",
   glassTokens = null,
 }) {
   const { t } = useLocale();
@@ -44,7 +45,7 @@ export default function ServiceToolbar({
     handleCloseMenu();
   };
 
-  const handleBack = () => navigate("/dashboard/services");
+  const handleBack = () => navigate(`${dashboardBase}/services`);
 
   const isOff = refreshIntervalMs == null || refreshIntervalMs < 1000;
   const currentLabel = isOff

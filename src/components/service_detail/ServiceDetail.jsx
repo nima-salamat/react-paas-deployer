@@ -1943,6 +1943,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
       />
       <Box sx={{ p: { xs: 1, sm: 1.5, md: 2 }, pt: { xs: 1, md: 2 } }}>
       <ServiceToolbar
+          dashboardBase={dashboardBase}
           refreshIntervalMs={refreshIntervalMs}
           setRefreshIntervalMs={setRefreshIntervalMs}
           intervalMenuAnchor={intervalMenuAnchor}
