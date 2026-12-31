@@ -582,11 +582,21 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
     };
   }, []);
 
-  useEffect(() => {
-    document.documentElement.style.setProperty("--dashboard-glass-blur", `${appearance.blur}px`);
-    return () => document.documentElement.style.removeProperty("--dashboard-glass-blur");
-  }, [appearance.blur]);
   const appearanceSurfaceVariables = useMemo(() => getDashboardAppearanceCssVariables(appearance, theme), [appearance, theme]);
+
+  useEffect(() => {
+    const rootStyle = document.documentElement.style;
+    // Drawer content is portaled to document.body, so publish the appearance
+    // variables at document scope as well as on the dashboard root.
+    for (const [property, value] of Object.entries(appearanceSurfaceVariables)) {
+      rootStyle.setProperty(property, value);
+    }
+    return () => {
+      for (const property of Object.keys(appearanceSurfaceVariables)) {
+        rootStyle.removeProperty(property);
+      }
+    };
+  }, [appearanceSurfaceVariables]);
   const title = useMemo(() => pageTitle(location.pathname, location.search, t), [location.pathname, location.search, t]);
   const PageIcon = pageIcon(location.pathname, location.search);
   const isDeploymentArea = location.pathname.startsWith("/dashboard/v1/plans");
