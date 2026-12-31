@@ -1,6 +1,7 @@
 import React from "react";
 import {
   Box,
+  Button,
   Drawer,
   List,
   ListItemButton,
@@ -25,6 +26,7 @@ import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import AppsOutlinedIcon from "@mui/icons-material/AppsOutlined";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
+import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
 
 export const SIDEBAR_WIDTH = 232;
@@ -170,6 +172,18 @@ function SidebarContent({ onNavigate }) {
           )}
         </Box>
       ))}
+      <Box sx={{ mt: "auto", px: 0.4, pt: 1.4 }}>
+        <Button
+          fullWidth
+          size="small"
+          variant="outlined"
+          startIcon={<AutoAwesomeOutlinedIcon />}
+          onClick={() => go("/dashboard/v1")}
+          sx={{ minHeight: 38, borderRadius: 2, fontWeight: 800, fontSize: 11.5 }}
+        >
+          {t("Explore V1 workspace")}
+        </Button>
+      </Box>
     </Box>
   );
 }
