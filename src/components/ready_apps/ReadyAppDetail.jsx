@@ -143,7 +143,7 @@ export default function ReadyAppDetail() {
           startIcon={<ArrowBackRoundedIcon />}
           onClick={() => navigate(catalogReturn)}
         >
-          App Library
+          {isPlanCatalog ? "Ready App catalog" : "App Library"}
         </Button>
         <Alert severity="error" sx={{ mt: 2, borderRadius: 2.5 }}>
           {error || "Application not found."}
@@ -167,7 +167,7 @@ export default function ReadyAppDetail() {
             onClick={() => navigate(catalogReturn)}
             sx={{ alignSelf: "flex-start", px: 0, fontWeight: 800 }}
           >
-            App Library
+              {isPlanCatalog ? "Ready App catalog" : "App Library"}
           </Button>
 
           <Card
