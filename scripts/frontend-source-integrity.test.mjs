@@ -288,7 +288,7 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
     assert.ok(routePrefetch.includes(routeChunk), `Missing route prefetch target: ${routeChunk}`);
   }
   assert.ok(accountMenu.includes("blur(var(--dashboard-glass-blur, 18px)) saturate(170%)"));
-  assert.ok(navbar.includes('homePath={serviceDetail ? "/" : null}'));
+  assert.ok(navbar.includes('homePath="/"'));
   assert.ok(navbar.includes("new ResizeObserver"));
   assert.ok(navbar.includes('balance={serviceDetail && !showInlineCredit ? balance : undefined}'));
   assert.ok(!navbar.includes('<Tooltip title={t("Home")}>'));
