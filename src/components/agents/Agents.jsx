@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Box, Button, Chip, CircularProgress, Container, Dialog, DialogActions, DialogContent, DialogTitle, Divider, IconButton, Pagination, Paper, Stack, TextField, Tooltip, Typography } from "@mui/material";
+import { Alert, Box, Button, Chip, CircularProgress, Container, Dialog, DialogActions, DialogContent, DialogTitle, Divider, IconButton, InputAdornment, Pagination, Paper, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import AddRoundedIcon from "@mui/icons-material/AddRounded";
 import SmartToyOutlinedIcon from "@mui/icons-material/SmartToyOutlined";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import DeleteOutlineRoundedIcon from "@mui/icons-material/DeleteOutlineRounded";
 import { createAgent, deleteAgent, listAgents, listScopes } from "./agentApi";
@@ -33,6 +35,8 @@ export default function Agents() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [saving, setSaving] = useState(false);
   const [draft, setDraft] = useState({ name: "", description: "", scopes: [] });
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchedQuery, setSearchedQuery] = useState("");
 
   const refresh = useCallback(async (pageNumber = 1) => {
     setLoading(true);
@@ -56,6 +60,61 @@ export default function Agents() {
   }, []);
 
   useEffect(() => { refresh(1); }, [refresh]);
+
+  const searchAgents = async (event) => {
+    event?.preventDefault();
+    const normalized = searchQuery.trim();
+    if (!normalized) {
+      setSearchedQuery("");
+      await refresh(1);
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    try {
+      // The Agent API caps page_size at five and does not expose a search
+      // parameter. Load every page before filtering so search covers the full
+      // account list rather than only the currently visible page.
+      const firstPage = await listAgents({ page: 1, page_size: 5 });
+      const firstResults = Array.isArray(firstPage.results)
+        ? firstPage.results
+        : Array.isArray(firstPage)
+          ? firstPage
+          : [];
+      const totalCount = Number(firstPage.count) || firstResults.length;
+      const totalPages = Math.max(1, Math.ceil(totalCount / 5));
+      const remainingPages = await Promise.all(
+        Array.from({ length: totalPages - 1 }, (_, index) =>
+          listAgents({ page: index + 2, page_size: 5 })
+        )
+      );
+      const allAgents = [
+        ...firstResults,
+        ...remainingPages.flatMap((page) =>
+          Array.isArray(page.results)
+            ? page.results
+            : Array.isArray(page)
+              ? page
+              : []
+        ),
+      ];
+
+      setAgents(allAgents);
+      setAgentCount(totalCount);
+      setAgentPage(1);
+      setSearchedQuery(normalized);
+    } catch (e) {
+      setError(getApiErrorMessage(e, "Failed to search Agents."));
+    } finally {
+      setLoading(false);
+      setCatalogLoading(false);
+    }
+  };
+
+  const handleRefresh = () => (
+    searchedQuery ? searchAgents() : refresh(agentPage)
+  );
 
   const groupedScopes = useMemo(() => (scopeCatalog.scopes || []).reduce((acc, scope) => {
     (acc[scope.category] ||= []).push(scope);
@@ -101,6 +160,7 @@ export default function Agents() {
       const result = await createAgent({ name: draft.name.trim(), description: draft.description, scopes: draft.scopes });
       setDialogOpen(false);
       if (result.agent?.id) navigate("/dashboard/agents/" + result.agent.id);
+      else if (searchedQuery) await searchAgents();
       else await refresh();
     } catch (e) {
       setError(getApiErrorMessage(e, "Failed to create Agent."));
@@ -120,7 +180,8 @@ export default function Agents() {
     try {
       await deleteAgent(agent.id);
       const targetPage = agents.length === 1 && agentPage > 1 ? agentPage - 1 : agentPage;
-      await refresh(targetPage);
+      if (searchedQuery) await searchAgents();
+      else await refresh(targetPage);
     } catch (e) {
       setError(getApiErrorMessage(e, "Failed to delete Agent."));
     } finally {
@@ -128,49 +189,144 @@ export default function Agents() {
     }
   };
 
+  const filteredAgents = searchedQuery
+    ? agents.filter((agent) =>
+      [agent.name, agent.description, agent.status, provisioningLabel(agent.provisioning_source)]
+        .some((value) => String(value || "").toLocaleLowerCase().includes(searchedQuery.toLocaleLowerCase()))
+    )
+    : agents;
+  const visibleAgentCount = searchedQuery ? filteredAgents.length : agentCount;
+  const pageCount = Math.max(1, Math.ceil(visibleAgentCount / 5));
+  const visibleAgents = searchedQuery
+    ? filteredAgents.slice((agentPage - 1) * 5, agentPage * 5)
+    : agents;
+
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 3.5 } }}>
-      <Stack spacing={2.5}>
-        <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between" gap={1.5}>
-          <Box>
-            <Stack direction="row" spacing={1} alignItems="center">
-              <SmartToyOutlinedIcon color="primary" />
-              <Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: "-0.03em" }}>{tr("Agents")}</Typography>
-            </Stack>
-            <Typography color="text.secondary" sx={{ mt: 0.75, maxWidth: 720 }}>
-              {tr("Manage scoped machine access to your PaaSDeployer control plane for automation clients and AI agents.")}
-            </Typography>
-          </Box>
-          <Stack direction="row" spacing={1}>
+    <Container maxWidth="lg" sx={{ py: { xs: 1, sm: 1.5 } }}>
+      <Stack spacing={1.75}>
+        <Paper
+          elevation={0}
+          sx={{
+            p: { xs: 0.75, sm: 0.9 },
+            border: "1px solid",
+            borderColor: "divider",
+            borderRadius: "12px",
+            bgcolor: "background.paper",
+          }}
+        >
+          <Stack direction="row" spacing={0.75} alignItems="center">
+            <Box component="form" onSubmit={searchAgents} sx={{ flex: 1, minWidth: 0 }}>
+              <TextField
+                fullWidth
+                size="small"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                placeholder={tr("Search agents by name, description or status…")}
+                inputProps={{ "aria-label": tr("Search agents") }}
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SearchRoundedIcon fontSize="small" color="action" />
+                    </InputAdornment>
+                  ),
+                  endAdornment: (
+                    <Stack direction="row" alignItems="center" spacing={0.2}>
+                      {searchQuery ? (
+                        <IconButton
+                          size="small"
+                          type="button"
+                          aria-label={tr("Clear search")}
+                          onClick={() => {
+                            setSearchQuery("");
+                            setSearchedQuery("");
+                            void refresh(1);
+                          }}
+                        >
+                          <CloseRoundedIcon fontSize="small" />
+                        </IconButton>
+                      ) : null}
+                      <Tooltip title={tr("Search")}>
+                        <IconButton
+                          size="small"
+                          type="submit"
+                          aria-label={tr("Search agents")}
+                          sx={{ width: 30, height: 30, borderRadius: "8px", color: "primary.main", bgcolor: "action.hover" }}
+                        >
+                          <SearchRoundedIcon sx={{ fontSize: 18 }} />
+                        </IconButton>
+                      </Tooltip>
+                    </Stack>
+                  ),
+                }}
+                sx={{
+                  "& .MuiOutlinedInput-root": { minHeight: 38, borderRadius: "9px", bgcolor: "action.hover" },
+                  "& .MuiOutlinedInput-input": { py: 0.85, fontSize: 12.5 },
+                }}
+              />
+            </Box>
             <Tooltip title={tr("Refresh")}>
-              <IconButton onClick={() => refresh(agentPage)} disabled={loading} sx={{ border: "1px solid", borderColor: "divider", borderRadius: "9px" }}>
-                <RefreshRoundedIcon />
+              <span>
+                <IconButton
+                  onClick={handleRefresh}
+                  disabled={loading}
+                  aria-label={tr("Refresh agents")}
+                  sx={{ width: 36, height: 36, border: "1px solid", borderColor: "divider", borderRadius: "9px", flexShrink: 0 }}
+                >
+                  <RefreshRoundedIcon fontSize="small" />
+                </IconButton>
+              </span>
+            </Tooltip>
+            <Tooltip title={tr("Create agent")}>
+              <IconButton
+                onClick={openCreate}
+                disabled={saving}
+                aria-label={tr("Create agent")}
+                sx={{ display: { xs: "inline-flex", sm: "none" }, width: 36, height: 36, border: "1px solid", borderColor: "divider", borderRadius: "9px", color: "primary.main", flexShrink: 0 }}
+              >
+                <AddRoundedIcon fontSize="small" />
               </IconButton>
             </Tooltip>
-            <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={openCreate} sx={{ borderRadius: "9px", fontWeight: 800 }}>
+            <Button
+              variant="contained"
+              size="small"
+              startIcon={<AddRoundedIcon />}
+              onClick={openCreate}
+              disabled={saving}
+              sx={{ display: { xs: "none", sm: "inline-flex" }, minHeight: 36, px: 1.5, borderRadius: "9px", fontWeight: 800, whiteSpace: "nowrap" }}
+            >
               {tr("Create agent")}
             </Button>
           </Stack>
-        </Stack>
+        </Paper>
 
         {serviceContext ? <Alert severity="info" sx={{ borderRadius: "12px" }}>
           {tr("You arrived here from a service. Agents remain account-level resources; the service is only navigation context.")}
         </Alert> : null}
 
-        {error ? <Alert severity="error" sx={{ borderRadius: "12px" }} action={<IconButton color="inherit" onClick={() => refresh(agentPage)}><RefreshRoundedIcon /></IconButton>}>{tr(error)}</Alert> : null}
+        {error ? <Alert severity="error" sx={{ borderRadius: "12px" }} action={<IconButton color="inherit" onClick={handleRefresh}><RefreshRoundedIcon /></IconButton>}>{tr(error)}</Alert> : null}
 
-        {loading ? <Box sx={{ py: 10, display: "flex", justifyContent: "center" }}><CircularProgress /></Box> : agents.length === 0 ? (
+        {loading ? <Box sx={{ py: 10, display: "flex", justifyContent: "center" }}><CircularProgress /></Box> : visibleAgentCount === 0 ? (
           <Paper variant="outlined" sx={{ p: { xs: 3, md: 5 }, borderRadius: "14px", textAlign: "center" }}>
             <SmartToyOutlinedIcon sx={{ fontSize: 42, color: "primary.main" }} />
-            <Typography variant="h6" sx={{ mt: 1.2, fontWeight: 850 }}>{tr("No Agents yet")}</Typography>
-            <Typography color="text.secondary" sx={{ mt: 0.5, maxWidth: 560, mx: "auto" }}>
-              {tr("Create an Agent, grant only the scopes it needs, then issue a short-lived credential for your automation client.")}
+            <Typography variant="h6" sx={{ mt: 1.2, fontWeight: 850 }}>
+              {searchedQuery ? tr("No Agents match your search.") : tr("No Agents yet")}
             </Typography>
-            <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={openCreate} sx={{ mt: 2, borderRadius: "9px" }}>{tr("Create your first agent")}</Button>
+            {!searchedQuery ? (
+              <>
+                <Typography color="text.secondary" sx={{ mt: 0.5, maxWidth: 560, mx: "auto" }}>
+                  {tr("Create an Agent, grant only the scopes it needs, then issue a short-lived credential for your automation client.")}
+                </Typography>
+                <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={openCreate} sx={{ mt: 2, borderRadius: "9px" }}>{tr("Create your first agent")}</Button>
+              </>
+            ) : (
+              <Button size="small" onClick={() => { setSearchQuery(""); setSearchedQuery(""); void refresh(1); }} sx={{ mt: 1 }}>
+                {tr("Clear search")}
+              </Button>
+            )}
           </Paper>
         ) : (
           <Stack spacing={1.25}>
-            {agents.map((agent) => (
+            {visibleAgents.map((agent) => (
               <Paper key={agent.id} variant="outlined" sx={{ p: { xs: 1.75, sm: 2 }, borderRadius: "14px" }}>
                 <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ xs: "stretch", md: "center" }}>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -209,18 +365,18 @@ export default function Agents() {
           </Stack>
         )}
 
-        {agentCount > 5 ? (
+        {pageCount > 1 ? (
           <Stack spacing={0.75} alignItems="center" sx={{ pt: 0.5 }}>
             <Pagination
-              count={Math.max(1, Math.ceil(agentCount / 5))}
+              count={pageCount}
               page={agentPage}
-              onChange={(_, value) => refresh(value)}
+              onChange={(_, value) => searchedQuery ? setAgentPage(value) : refresh(value)}
               disabled={loading}
               shape="rounded"
               color="primary"
             />
             <Typography variant="caption" color="text.secondary">
-              {tr("Page")} {agentPage} {tr("of")} {Math.max(1, Math.ceil(agentCount / 5))} · {agentCount} {tr("Agents")}
+              {tr("Page")} {agentPage} {tr("of")} {pageCount} · {visibleAgentCount} {tr("Agents")}
             </Typography>
           </Stack>
         ) : null}
