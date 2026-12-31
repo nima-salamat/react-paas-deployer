@@ -114,9 +114,13 @@ function getServiceDetailGlassTokens(appearance, surfaceId, theme) {
     isContentSurface ? 0.95 : (dark ? preset.highlightDark : preset.highlightLight),
   );
   const colorWash = alpha(theme.palette.primary.main, isContentSurface ? 0.018 : preset.wash);
-  const background = config.style === "smoked"
-    ? "linear-gradient(145deg, " + alpha(dark ? "#060d19" : "#dfe7f2", Math.min(0.9, opacity)) + ", " + paperFill + " 72%)"
-    : "linear-gradient(145deg, " + highlight + " 0%, " + paperFill + " 54%, " + colorWash + " 100%)";
+  const background = isContentSurface
+    // A fully opaque material prevents the page's ambient artwork from showing
+    // through cards and visually joining neighbouring surfaces.
+    ? theme.palette.background.paper
+    : config.style === "smoked"
+      ? "linear-gradient(145deg, " + alpha(dark ? "#060d19" : "#dfe7f2", Math.min(0.9, opacity)) + ", " + paperFill + " 72%)"
+      : "linear-gradient(145deg, " + highlight + " 0%, " + paperFill + " 54%, " + colorWash + " 100%)";
 
   return {
     blur: (config.blur == null ? appearance.blur : config.blur) + "px",
@@ -124,12 +128,13 @@ function getServiceDetailGlassTokens(appearance, surfaceId, theme) {
     saturation: preset.saturation + "%",
     background,
     border: alpha(config.style === "edge-lit" ? theme.palette.primary.main : theme.palette.text.primary, preset.border),
-    shadow: SERVICE_DETAIL_GLASS_SHADOWS(dark)[preset.shadow],
+    // No exterior or inset lighting on Service Detail content cards.
+    shadow: isContentSurface ? "none" : SERVICE_DETAIL_GLASS_SHADOWS(dark)[preset.shadow],
   };
 }
 import ServiceErrorAlert from "./components/ServiceErrorAlert";
 import { alpha } from "@mui/material/styles";
-import { DASHBOARD_APPEARANCE_EVENT, getDashboardBackgroundAsset, readDashboardAppearance } from "../dashboard/dashboardAppearance.js";
+import { DASHBOARD_APPEARANCE_EVENT, readDashboardAppearance } from "../dashboard/dashboardAppearance.js";
 
 export default function ServiceDetail({ themeMode = "system", onThemeModeChange }) {
   const { t } = useLocale();
@@ -1946,33 +1951,32 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
           // light appear to spill from one widget into its neighbours.
           backdropFilter: "none !important",
           WebkitBackdropFilter: "none !important",
+          // A hard visual boundary: no CSS filters, blur, outer shadow, or
+          // semi-transparent material can paint a halo into the next widget.
+          filter: "none !important",
+          boxShadow: "none !important",
+          backgroundImage: "none !important",
           isolation: "isolate",
-          boxShadow: `${detailGlass.shadow} !important`,
-          transition: "border-color 180ms ease, box-shadow 180ms ease, background 180ms ease",
+          transition: "border-color 180ms ease, background-color 180ms ease",
         },
         "& .MuiPaper-root[data-service-detail-glass-variant='success']": {
-          background: (t) => `linear-gradient(145deg, ${alpha(t.palette.success.main, t.palette.mode === "dark" ? 0.16 : 0.1)}, ${detailGlass.background}) !important`,
+          background: (t) => `${t.palette.background.paper} !important`,
           borderColor: (t) => `${alpha(t.palette.success.main, 0.46)} !important`,
-        },
         "& .MuiPaper-root[data-service-detail-glass-variant='primary']": {
-          background: (t) => `linear-gradient(145deg, ${alpha(t.palette.primary.main, t.palette.mode === "dark" ? 0.18 : 0.12)}, ${detailGlass.background}) !important`,
-          borderColor: (t) => `${alpha(t.palette.primary.main, 0.48)} !important`,
-        },
+          background: (t) => `${t.palette.background.paper} !important`,
+          borderColor: (t) => `${alpha(t.palette.primary.main, 0.46)} !important`,
         "& .MuiPaper-root[data-service-detail-glass-variant='info']": {
-          background: (t) => `linear-gradient(145deg, ${alpha(t.palette.info.main, t.palette.mode === "dark" ? 0.16 : 0.1)}, ${detailGlass.background}) !important`,
-          borderColor: (t) => `${alpha(t.palette.info.main, 0.42)} !important`,
-        },
+          background: (t) => `${t.palette.background.paper} !important`,
+          borderColor: (t) => `${alpha(t.palette.info.main, 0.46)} !important`,
         "& .MuiPaper-root[data-service-detail-glass-variant='danger']": {
-          background: (t) => `linear-gradient(145deg, ${alpha(t.palette.error.main, t.palette.mode === "dark" ? 0.14 : 0.08)}, ${detailGlass.background}) !important`,
+          background: (t) => `${t.palette.background.paper} !important`,
           borderColor: (t) => `${alpha(t.palette.error.main, 0.46)} !important`,
-        },
         "& .MuiPaper-root .MuiPaper-root:not([data-service-detail-glass-exempt='true'])": {
           borderRadius: `max(8px, calc(${detailGlass.radius} * 0.72)) !important`,
           backgroundClip: "padding-box",
           isolation: "isolate",
-          boxShadow: (t) => t.palette.mode === "dark"
-            ? "inset 0 1px 0 rgba(255,255,255,0.055), inset 0 -1px 0 rgba(0,0,0,0.12) !important"
-            : "inset 0 1px 0 rgba(255,255,255,0.72), inset 0 -1px 0 rgba(34,54,88,0.035) !important",
+          boxShadow: "none !important",
+          backgroundImage: "none !important",
         },
       }}
     >
@@ -1985,7 +1989,8 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
           zIndex: -1,
           pointerEvents: "none",
           bgcolor: "background.default",
-          backgroundImage: `url("${getDashboardBackgroundAsset(theme.palette.mode, dashboardAppearance.background)}")`,
+          // Disable the large blurred SVG light fields on Service Detail.
+          backgroundImage: "none",
           backgroundSize: "cover",
           backgroundPosition: "center top",
           backgroundRepeat: "no-repeat",
