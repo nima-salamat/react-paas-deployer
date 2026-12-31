@@ -100,7 +100,9 @@ export default function DashboardNavbar({
   const sectionTitle = useMemo(() => {
     if (serviceDetail) return serviceName || "Service";
     if (profileMode) return "Profile";
-    const p = location.pathname.replace(/^\\/dashboard\\/v1(?=\\/|$)/, "/dashboard");
+    const p = location.pathname.startsWith("/dashboard/v1")
+      ? "/dashboard" + location.pathname.slice("/dashboard/v1".length)
+      : location.pathname;
     if (p.startsWith("/dashboard/ready-apps/installations")) return "Deployed Apps";
     if (p.startsWith("/dashboard/ready-apps")) return "App Library";
     if (p.startsWith("/dashboard/agents")) return "Agents";
