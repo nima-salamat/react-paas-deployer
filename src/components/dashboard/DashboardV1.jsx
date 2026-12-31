@@ -275,6 +275,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
     ? "/dashboard/v1/" + legacyTab
     : null;
   const v1Theme = useMemo(() => createTheme(theme, {
+    shape: { borderRadius: 8 },
     components: {
       MuiPaper: {
         styleOverrides: {
