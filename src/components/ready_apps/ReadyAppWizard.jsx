@@ -3,6 +3,7 @@ import TranslatedTextTree from "../../i18n/TranslatedTextTree.jsx";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
 import {
   Alert,
+  Autocomplete,
   Box,
   Button,
   Chip,
@@ -218,7 +219,7 @@ function DynamicField({ field, value, onChange, config }) {
   );
 }
 
-export default function ReadyAppWizard({ open, app, onClose, onOpenInstallation }) {
+export default function ReadyAppWizard({ open, app, onClose, onOpenInstallation, initialPlanId = "" }) {
   const { t } = useLocale();
   const variants = app?.variants || [];
   const defaultVariant = variants.find((item) => item.availability === "supported") || variants[0];
@@ -285,6 +286,17 @@ export default function ReadyAppWizard({ open, app, onClose, onOpenInstallation 
     );
   });
 
+  const preferredPlanKey = useMemo(() => {
+    const preferredId = String(initialPlanId || "");
+    if (!preferredId) return "";
+    const matchingSpec = serviceSpecs.find((spec) =>
+      (planOptionsByKey[String(spec.key)] || []).some(
+        (plan) => String(plan.id ?? plan.pk ?? plan.uuid) === preferredId
+      )
+    );
+    return matchingSpec ? String(matchingSpec.key) : "";
+  }, [initialPlanId, serviceSpecs, planOptionsByKey]);
+
   useEffect(() => {
     if (!open || !app) return;
     const nextVariant = variants.find((item) => item.availability === "supported") || variants[0];
@@ -306,7 +318,7 @@ export default function ReadyAppWizard({ open, app, onClose, onOpenInstallation 
     setExistingInstallationId("");
     setInstallation(null);
     setPolling(false);
-  }, [open, app]);
+  }, [open, app, initialPlanId]);
 
   useEffect(() => {
     if (!open) return;
@@ -315,12 +327,30 @@ export default function ReadyAppWizard({ open, app, onClose, onOpenInstallation 
     setPlansError("");
     (async () => {
       try {
-        const response = await apiRequest({
-          method: "GET",
-          url: PLANS_ROOT + "/?page_size=100",
-        });
+        const allPlans = [];
+        const seen = new Set();
+        let page = 1;
+        while (page <= 100) {
+          const response = await apiRequest({
+            method: "GET",
+            url: PLANS_ROOT + "/",
+            params: { page, page_size: 100 },
+          });
+          if (!mounted) return;
+          const payload = response?.data?.data || response?.data || {};
+          const batch = listFrom(payload);
+          batch.forEach((plan) => {
+            const id = String(plan.id ?? plan.pk ?? plan.uuid ?? "");
+            if (!seen.has(id)) {
+              seen.add(id);
+              allPlans.push(plan);
+            }
+          });
+          if (!batch.length || !(payload.next || payload.has_next)) break;
+          page += 1;
+        }
         if (!mounted) return;
-        setPlans(listFrom(response.data));
+        setPlans(allPlans);
       } catch (err) {
         if (!mounted) return;
         setPlansError(errorText(err, "Resource plans could not be loaded."));
@@ -345,16 +375,22 @@ export default function ReadyAppWizard({ open, app, onClose, onOpenInstallation 
           (plan) => String(plan.id ?? plan.pk ?? plan.uuid) === existing
         );
         const first = options[0];
+        const preferredId = String(initialPlanId || "");
+        const applyPreferred = key === preferredPlanKey && preferredId && options.some(
+          (plan) => String(plan.id ?? plan.pk ?? plan.uuid) === preferredId
+        );
         next[key] = stillAvailable
           ? existing
-          : first
-            ? String(first.id ?? first.pk ?? first.uuid)
-            : "";
+          : applyPreferred
+            ? preferredId
+            : first
+              ? String(first.id ?? first.pk ?? first.uuid)
+              : "";
       }
       return next;
     });
     setResolved(null);
-  }, [open, serviceSpecs, planOptionsByKey, plans.length]);
+  }, [open, serviceSpecs, planOptionsByKey, plans.length, initialPlanId, preferredPlanKey]);
 
   const updateField = (id, value) => {
     setConfig((current) => ({ ...current, [id]: value }));
@@ -718,6 +754,16 @@ export default function ReadyAppWizard({ open, app, onClose, onOpenInstallation 
                 Each component has its own resource needs. Select its plan separately.
               </Typography>
             </Box>
+            {initialPlanId && preferredPlanKey ? (
+              <Alert severity="info" sx={{ borderRadius: 2.5 }}>
+                The plan you chose earlier has been preselected for the compatible component. Search and adjust any component below; the remaining services still need their own resource plans.
+              </Alert>
+            ) : null}
+            {initialPlanId && !plansLoading && plans.length && !preferredPlanKey ? (
+              <Alert severity="warning" sx={{ borderRadius: 2.5 }}>
+                The plan selected earlier does not match any component in this Ready App. Choose compatible plans for each component below.
+              </Alert>
+            ) : null}
 
             {plansLoading ? (
               <Box sx={{ py: 6, display: "grid", placeItems: "center" }}>
@@ -747,38 +793,60 @@ export default function ReadyAppWizard({ open, app, onClose, onOpenInstallation 
                               {Number(spec.replicas || 1) > 1 ? " · " + spec.replicas + " replicas" : ""}
                             </Typography>
                           </Box>
-                          <Chip size="small" variant="outlined" label={options.length + " available plans"} sx={{ alignSelf: { xs: "flex-start", sm: "center" } }} />
+                          <Stack direction="row" gap={0.7} alignItems="center" flexWrap="wrap"><Chip size="small" variant="outlined" label={options.length + " available plans"} sx={{ alignSelf: { xs: "flex-start", sm: "center" } }} />{key === preferredPlanKey && selectedId === String(initialPlanId) ? <Chip size="small" color="success" icon={<CheckCircleRoundedIcon />} label="From selected plan" sx={{ fontWeight: 800 }} /> : null}</Stack>
                         </Stack>
 
                         {options.length ? (
-                          <TextField
-                            select
+                          <Autocomplete
                             fullWidth
-                            label="Resource plan"
-                            value={selectedId}
-                            onChange={(event) => {
-                              setServicePlanIds((current) => ({ ...current, [key]: event.target.value }));
+                            options={options}
+                            value={selectedPlan || null}
+                            onChange={(_, nextPlan) => {
+                              setServicePlanIds((current) => ({
+                                ...current,
+                                [key]: nextPlan ? String(nextPlan.id ?? nextPlan.pk ?? nextPlan.uuid) : "",
+                              }));
                               setResolved(null);
                               setError("");
                             }}
-                          >
-                            {options.map((plan) => {
-                              const id = String(plan.id ?? plan.pk ?? plan.uuid);
-                              return (
-                                <MenuItem key={id} value={id}>
-                                  <Box sx={{ py: .25 }}>
-                                    <Typography variant="body2" sx={{ fontWeight: 800 }}>
-                                      {plan.name || plan.title || "Plan"}
-                                    </Typography>
-                                    <Typography variant="caption" color="text.secondary">
-                                      {plan.max_cpu} vCPU · {plan.max_ram} MB RAM · {plan.max_storage} GB storage
-                                      {plan.price_per_hour != null ? " · " + plan.price_per_hour + "/hr" : ""}
-                                    </Typography>
-                                  </Box>
-                                </MenuItem>
-                              );
-                            })}
-                          </TextField>
+                            getOptionLabel={(plan) =>
+                              String(plan.name || plan.title || "Plan") + " · " + String(plan.platform || "")
+                            }
+                            isOptionEqualToValue={(option, value) =>
+                              String(option.id ?? option.pk ?? option.uuid) === String(value.id ?? value.pk ?? value.uuid)
+                            }
+                            filterOptions={(items, state) => {
+                              const needle = state.inputValue.trim().toLowerCase();
+                              if (!needle) return items;
+                              return items.filter((plan) => [
+                                plan.name, plan.title, plan.platform, plan.plan_type,
+                                plan.max_cpu, plan.max_ram, plan.max_storage,
+                                plan.price_per_hour, plan.storage_type,
+                              ].join(" ").toLowerCase().includes(needle));
+                            }}
+                            noOptionsText="No compatible plans found"
+                            renderOption={(optionProps, plan) => (
+                              <Box component="li" {...optionProps} key={String(plan.id ?? plan.pk ?? plan.uuid)}>
+                                <Box sx={{ minWidth: 0, py: .2 }}>
+                                  <Typography variant="body2" sx={{ fontWeight: 850 }}>
+                                    {plan.name || plan.title || "Plan"}
+                                  </Typography>
+                                  <Typography variant="caption" color="text.secondary">
+                                    {String(plan.platform || "").toUpperCase()} · {plan.max_cpu} vCPU · {plan.max_ram} MB RAM · {plan.max_storage} GB storage
+                                    {plan.price_per_hour != null ? " · " + plan.price_per_hour + "/hr" : ""}
+                                  </Typography>
+                                </Box>
+                              </Box>
+                            )}
+                            renderInput={(params) => (
+                              <TextField
+                                {...params}
+                                label="Search resource plans"
+                                placeholder="Name, platform, CPU, RAM…"
+                                size="small"
+                              />
+                            )}
+                          />
                         ) : (
                           <Alert severity="warning" sx={{ borderRadius: 2 }}>
                             No {String(spec.platform || "").toUpperCase()} {String(spec.plan_type || "").toUpperCase()} plans are available for this service.
