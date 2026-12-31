@@ -226,8 +226,9 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(plans.includes('startIcon={<TuneRoundedIcon />}'));
   assert.ok(plans.includes('flexWrap="nowrap"'));
   assert.ok(plans.includes('display: { xs: "none", sm: "inline" }'));
-  assert.ok(plans.includes('filteredPlans.length === 2'));
-  assert.ok(plans.includes('maxWidth: filteredPlans.length === 1 ? 760 : filteredPlans.length === 2 ? 1120 : "none"'));
+  assert.ok(plans.includes("const PLAN_GRID_SX = {"));
+  assert.ok(plans.includes('gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))"'));
+  assert.ok(plans.includes("maxWidth: 1120"));
   assert.doesNotMatch(plans, /t\("matching plans"\)/);
   assert.doesNotMatch(plans, /<Typography variant="overline" color="primary.main"[^>]*>\s*\{t\("DEPLOYMENT"\)\}/);
   assert.ok(plans.includes('t("Clear filters")'));
