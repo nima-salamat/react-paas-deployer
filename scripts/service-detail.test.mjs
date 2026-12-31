@@ -844,6 +844,8 @@ test("Service Detail shares the dashboard glass background and surface preferenc
   assert.match(detail, /getServiceDetailGlassTokens\(dashboardAppearance, "card", theme\)/);
   assert.match(detail, /getServiceDetailGlassTokens\(dashboardAppearance, "navbar", theme\)/);
   assert.match(detail, /\.MuiPaper-root:not\(\[data-service-detail-glass-exempt='true'\]\)/);
+  assert.ok(detail.includes('"&&& .MuiPaper-root:not([data-service-detail-glass-exempt='));
+  assert.ok(detail.includes('"&&& .MuiPaper-root[data-service-detail-glass-visible='));
   assert.match(detail, /backdropFilter: "none !important"/);
   assert.ok(detail.includes("data-service-detail-glass-visible"));
   assert.ok(detail.includes("backdropFilter: `blur(${detailGlass.blur}) saturate(${detailGlass.saturation}) !important`"));

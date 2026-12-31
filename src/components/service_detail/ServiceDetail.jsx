@@ -1978,7 +1978,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
           WebkitBackdropFilter: `blur(${navbarGlass.blur}) saturate(${navbarGlass.saturation}) !important`,
           boxShadow: navbarGlass.shadow,
         },
-        "& .MuiPaper-root:not([data-service-detail-glass-exempt='true'])": {
+        "&&& .MuiPaper-root:not([data-service-detail-glass-exempt='true'])": {
           borderRadius: `${detailGlass.radius} !important`,
           background: `${detailGlass.background} !important`,
           borderColor: `${detailGlass.border} !important`,
@@ -1987,7 +1987,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
           boxShadow: `${detailGlass.shadow} !important`,
           transition: "border-color 180ms ease, box-shadow 180ms ease, background 180ms ease",
         },
-        "& .MuiPaper-root[data-service-detail-glass-visible='true']:not([data-service-detail-glass-exempt='true']), &[data-service-detail-glass-fallback='true'] .MuiPaper-root:not([data-service-detail-glass-exempt='true'])": {
+        "&&& .MuiPaper-root[data-service-detail-glass-visible='true']:not([data-service-detail-glass-exempt='true']), &[data-service-detail-glass-fallback='true'] .MuiPaper-root:not([data-service-detail-glass-exempt='true'])": {
           backdropFilter: `blur(${detailGlass.blur}) saturate(${detailGlass.saturation}) !important`,
           WebkitBackdropFilter: `blur(${detailGlass.blur}) saturate(${detailGlass.saturation}) !important`,
         },
