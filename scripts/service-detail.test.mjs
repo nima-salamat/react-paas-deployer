@@ -949,10 +949,10 @@ test("Dashboard and Service Detail share one account menu with Home and preferen
   const rightControls = navbar.slice(controlsStart, accountStart);
 
   assert.ok(controlsStart >= 0 && accountStart > controlsStart);
-  assert.match(rightControls, /!\\s*serviceDetail\\s*&&\\s*\\(/);
-  assert.match(rightControls, /<LanguageSwitcher buttonSx=\\{navButtonSx\\} \\/>/);
-  assert.match(rightControls, /<ThemeMenuButton/);
-  assert.match(rightControls, /<WalletOutlinedIcon/);
+  assert.ok(rightControls.includes("!serviceDetail && ("));
+  assert.ok(rightControls.includes('<LanguageSwitcher buttonSx={navButtonSx} />'));
+  assert.ok(rightControls.includes("<ThemeMenuButton"));
+  assert.ok(rightControls.includes("<WalletOutlinedIcon"));
   assert.ok(navbar.includes('profilePath={dashboardBase + "/profile"}'));
   assert.ok(navbar.includes('usagePath={dashboardBase + "/usage"}'));
   assert.ok(navbar.includes('homePath="/"'));
@@ -960,13 +960,13 @@ test("Dashboard and Service Detail share one account menu with Home and preferen
   assert.ok(navbar.includes('<AccountPreferences'));
   assert.ok(dashboard.includes('<AccountPreferences'));
   assert.ok(navbar.includes('import AccountPreferences from "../layout/AccountPreferences.jsx"'));
+  assert.ok(navbar.includes('position: serviceDetail ? "fixed" : "sticky"'));
+  assert.ok(navbar.includes('left: serviceDetail ? 0 : "auto"'));
   assert.ok(detail.includes('pt: { xs: "76px", sm: "94px", md: "94px" }'));
-  assert.match(navbar, /position: serviceDetail \\? "fixed" : "sticky"/);
-  assert.match(navbar, /left: serviceDetail \\? 0 : "auto"/);
-  assert.match(accountMenu, /{homePath \\? \\(/);
-  assert.match(accountMenu, /navigate\\(homePath \\|\\| "\/"\\)/);
-  assert.match(accountPreferences, /export default function AccountPreferences/);
-  assert.match(accountPreferences, /ToggleButtonGroup/);
+  assert.ok(accountMenu.includes("{homePath ? ("));
+  assert.ok(accountMenu.includes('navigate(homePath || "/")'));
+  assert.ok(accountPreferences.includes("export default function AccountPreferences"));
+  assert.ok(accountPreferences.includes("ToggleButtonGroup"));
 });
 test("Service Detail has no sidebar menu and does not mount a second sidebar", () => {
   const detail = read("src/components/service_detail/ServiceDetail.jsx");
