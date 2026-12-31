@@ -189,7 +189,9 @@ export default function AccountMenu({
               minWidth: preferences ? "min(306px, calc(100vw - 24px))" : "min(270px, calc(100vw - 24px))",
               maxWidth: "min(340px, calc(100vw - 24px))",
               position: "relative",
+              isolation: "isolate",
               overflow: "hidden",
+              backgroundClip: "padding-box",
               borderRadius: "16px",
               py: 0.6,
               border: "1px solid",
@@ -201,8 +203,8 @@ export default function AccountMenu({
               backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
               WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
               boxShadow: theme.palette.mode === "dark"
-                ? "0 20px 54px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.055)"
-                : "0 20px 54px rgba(23,42,72,0.16), inset 0 1px 0 rgba(255,255,255,0.72)",
+                ? "0 7px 18px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.055)"
+                : "0 7px 18px rgba(23,42,72,0.065), inset 0 1px 0 rgba(255,255,255,0.72)",
               "& .MuiMenuItem-root": {
                 borderRadius: "9px",
                 mx: 0.65,
