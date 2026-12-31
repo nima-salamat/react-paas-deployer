@@ -264,7 +264,7 @@ export default function Networks() {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 3 }, px: { xs: 1.5, sm: 3 } }}>
+    <Container maxWidth="lg" sx={{ py: { xs: 1, sm: 1.5 }, px: { xs: 1.5, sm: 3 } }}>
       <Paper
         elevation={0}
         sx={{
