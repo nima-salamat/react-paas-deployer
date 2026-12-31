@@ -324,6 +324,12 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
           contained: { boxShadow: "none", "&:hover": { boxShadow: "none" } },
         },
       },
+      MuiIconButton: {
+        styleOverrides: { root: { borderRadius: V1_RADIUS.control } },
+      },
+      MuiToggleButton: {
+        styleOverrides: { root: { borderRadius: V1_RADIUS.control } },
+      },
       MuiAlert: {
         styleOverrides: { root: { borderRadius: V1_RADIUS.alert, alignItems: "center" } },
       },
@@ -578,9 +584,10 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
               transition: "box-shadow 140ms ease, border-color 140ms ease",
               "&.Mui-focused": { boxShadow: (theme) => "0 0 0 3px " + alpha(theme.palette.primary.main, 0.12) },
             },
-            "& .MuiButton-root": { fontWeight: 750 },
-            "& .MuiButton-contained": { boxShadow: "none", "&:hover": { boxShadow: "none" } },
             "& .MuiButton-root": { borderRadius: V1_RADIUS.control, fontWeight: 750 },
+            "& .MuiIconButton-root": { borderRadius: V1_RADIUS.control },
+            "& .MuiToggleButton-root": { borderRadius: V1_RADIUS.control },
+            "& .MuiButton-contained": { boxShadow: "none", "&:hover": { boxShadow: "none" } },
             "& .MuiAlert-root": { borderRadius: V1_RADIUS.alert, alignItems: "center" },
             "& .MuiChip-root": { borderRadius: V1_RADIUS.chip, fontWeight: 750 },
             "& .MuiToggleButton-root": { borderRadius: V1_RADIUS.control },
