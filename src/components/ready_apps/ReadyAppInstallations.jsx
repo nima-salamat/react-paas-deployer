@@ -310,7 +310,7 @@ export default function ReadyAppInstallations() {
               startIcon={<ArrowBackRoundedIcon />}
               sx={{ px: 0, mb: 1, fontWeight: 800 }}
             >
-              App Library
+              {dashboardBase === "/dashboard/v1" ? "Plans & deploy" : "App Library"}
             </Button>
             <Typography
               component="h1"
@@ -342,7 +342,7 @@ export default function ReadyAppInstallations() {
               startIcon={<AddRoundedIcon />}
               sx={{ borderRadius: 2, px: 1.7, py: 1, fontWeight: 850 }}
             >
-              Install app
+              {dashboardBase === "/dashboard/v1" ? "Plans & deploy" : "Install app"}
             </Button>
           </Stack>
         </Stack>
@@ -410,7 +410,7 @@ export default function ReadyAppInstallations() {
               variant="contained"
               sx={{ mt: 2, borderRadius: 2, fontWeight: 850 }}
             >
-              Browse apps
+              {dashboardBase === "/dashboard/v1" ? "Plans & deploy" : "Browse apps"}
             </Button>
           </Card>
         ) : (
