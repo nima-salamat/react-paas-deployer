@@ -12,7 +12,6 @@ import LayersRoundedIcon from "@mui/icons-material/LayersRounded";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import MiscellaneousServicesRoundedIcon from "@mui/icons-material/MiscellaneousServicesRounded";
 import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
-import SellRoundedIcon from "@mui/icons-material/SellRounded";
 import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
 import SmartToyRoundedIcon from "@mui/icons-material/SmartToyRounded";
 import SupportAgentRoundedIcon from "@mui/icons-material/SupportAgentRounded";
