@@ -131,10 +131,6 @@ export default function MobileNavFab({
             aria-label="Open service sections"
             sx={{
               pointerEvents: "auto",
-              boxShadow:
-                theme.palette.mode === "dark"
-                  ? "0 8px 28px rgba(0,0,0,0.5)"
-                  : "0 8px 28px rgba(37,99,235,0.35)",
               borderRadius: 3,
               background: glassTokens?.background || undefined,
               border: glassTokens?.border ? `1px solid ${glassTokens.border}` : undefined,
