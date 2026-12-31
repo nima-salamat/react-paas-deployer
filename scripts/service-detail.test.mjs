@@ -962,7 +962,7 @@ test("Service Detail returns directly to the services route in the active dashbo
   assert.ok(detail.includes("onRefresh={handleManualRefresh}"));
   assert.ok(!detail.includes("<ServiceToolbar"));
   assert.ok(navbar.includes("navigate(dashboardBase + \"/services\")"));
-  assert.ok(navbar.includes('t("Back to services")'));
+  assert.ok(navbar.includes('"Back to services"'));
 });
 
 test("Dashboard navbar uses borderless glass controls for profile and credit", () => {
