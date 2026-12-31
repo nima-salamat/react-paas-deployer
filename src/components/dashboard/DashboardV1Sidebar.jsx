@@ -442,7 +442,12 @@ export function DashboardV1SidebarContent({ onNavigate }) {
 
 
 
-const menuPaperSx = (theme) => ({
+const menuPaperSx = (theme) => {
+  const fallbackBackground = theme.palette.mode === "dark"
+    ? "linear-gradient(145deg, rgba(30,43,68,0.96), rgba(15,24,41,0.94))"
+    : "linear-gradient(145deg, rgba(255,255,255,0.97), rgba(230,239,253,0.95))";
+
+  return ({
   width: SIDEBAR_WIDTH,
   maxWidth: "86vw",
   height: "100dvh",
@@ -461,7 +466,7 @@ const menuPaperSx = (theme) => ({
     inset: 0,
     zIndex: 0,
     pointerEvents: "none",
-    bgcolor: "var(--dashboard-menu-bar-background)",
+    background: `var(--dashboard-menu-bar-background, ${fallbackBackground})`,
     backdropFilter: "blur(var(--dashboard-menu-bar-blur, 18px)) saturate(var(--dashboard-menu-bar-saturation, 155%))",
     WebkitBackdropFilter: "blur(var(--dashboard-menu-bar-blur, 18px)) saturate(var(--dashboard-menu-bar-saturation, 155%))",
   },
@@ -469,7 +474,8 @@ const menuPaperSx = (theme) => ({
   boxShadow: theme.palette.mode === "dark"
     ? "18px 0 50px rgba(0,0,0,0.32)"
     : "18px 0 50px rgba(34,54,88,0.14)",
-});
+  });
+};
 
 export default function DashboardV1Sidebar({
   mobileOpen = false,

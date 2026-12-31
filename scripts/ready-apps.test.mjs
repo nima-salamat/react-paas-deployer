@@ -140,6 +140,7 @@ testFn("Ready App detail shows child plans and statuses without a duplicate aggr
 testFn("Dashboard V1 asks for deployment type first and opens the Ready App catalog directly", () => {
   const app = read("src/App.jsx");
   const shell = read("src/components/dashboard/DashboardV1.jsx");
+  const sidebar = read("src/components/dashboard/DashboardV1Sidebar.jsx");
   const accountMenu = read("src/components/layout/AccountMenu.jsx");
   const accountPreferences = read("src/components/layout/AccountPreferences.jsx");
   assert.doesNotMatch(shell, /headerSectionLabel|t\("Control plane"\)/);
@@ -156,9 +157,9 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(accountMenu.includes("<ButtonBase"));
   assert.ok(accountMenu.includes("onClick={handleUsage}"));
   assert.ok(accountMenu.includes("navigate(usagePath)"));
-  assert.ok(shell.includes('label: "Installed Apps", path: "/dashboard/v1/ready-apps/installations"'));
+  assert.ok(sidebar.includes('label: "Installed Apps", path: "/dashboard/v1/ready-apps/installations"'));
   assert.ok(shell.includes('return t("Installed Apps")'));
-  assert.doesNotMatch(shell, /label: "Deployments"/);
+  assert.doesNotMatch(sidebar, /label: "Deployments"/);
   assert.ok(accountMenu.includes("balance = undefined"));
   assert.ok(accountMenu.includes('aria-label={t("Account credit")}'));
   assert.ok(accountMenu.includes('justifyContent="space-between"'));
