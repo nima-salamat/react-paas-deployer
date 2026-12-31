@@ -4,7 +4,6 @@ import { useLocale } from "../../../i18n/LocaleProvider.jsx";
 import { Link as RouterLink } from "react-router-dom";
 import {
   Box,
-  Button,
   Chip,
   FormControl,
   FormControlLabel,
@@ -26,6 +25,7 @@ import FilterListIcon from "@mui/icons-material/FilterList";
 import AppsOutlinedIcon from "@mui/icons-material/AppsOutlined";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import StorageOutlinedIcon from "@mui/icons-material/StorageOutlined";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 
 export default function ServicesToolbar({
   query,
@@ -51,264 +51,296 @@ export default function ServicesToolbar({
   shareCounts = { mine: 0, shared_with_me: 0, shared_by_me: 0 },
 }) {
   const { t } = useLocale();
-  return (    <TranslatedTextTree>
-
-    <>
-      <Box
+  return (
+    <TranslatedTextTree>
+      <Paper
+        elevation={0}
         sx={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          mb: 2.5,
-          flexWrap: "wrap",
-          gap: 1.5,
+          p: { xs: 0.75, sm: 0.9 },
+          mb: { xs: 1.5, sm: 2 },
+          borderRadius: "12px",
+          border: "1px solid",
+          borderColor: "divider",
+          bgcolor: "background.paper",
         }}
       >
-        <Box sx={{ minWidth: 0 }}>
-          <Typography
-            variant="h5"
-            fontWeight={850}
-            sx={{ letterSpacing: "-0.025em", lineHeight: 1.15 }}
+        <Stack spacing={0.8}>
+          <Stack
+            direction={{ xs: "column", md: "row" }}
+            spacing={0.75}
+            alignItems={{ xs: "stretch", md: "center" }}
           >
-            {shareScope === "shared_with_me"
-              ? t("Shared with me")
-              : shareScope === "shared_by_me"
-              ? t("Shared by me")
-              : t("My Services")}
-          </Typography>
-          {shareScope === "mine" && (
-            <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.35 }}>
-              Build from scratch or start with a managed app.
-            </Typography>
-          )}
-        </Box>
-        <Stack direction="row" spacing={0.6} alignItems="center">
-          {shareScope === "mine" && (
-            <Button
-              component={RouterLink}
-              to="/dashboard/ready-apps"
-              size="small"
-              variant="outlined"
-              startIcon={<AppsOutlinedIcon sx={{ fontSize: 17 }} />}
-              sx={{ borderRadius: 1.8, fontWeight: 800, textTransform: "none", minHeight: 36 }}
-            >
-              App Library
-            </Button>
-          )}
-          <Tooltip title="Refresh">
-            <IconButton
-              onClick={onRefresh}
-              disabled={refreshDisabled}
-              size="small"
-              sx={{
-                border: "1px solid",
-                borderColor: "divider",
-                borderRadius: 1.5,
-              }}
-            >
-              <RefreshIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Settings">
-            <IconButton
-              onClick={(e) => setMenuAnchorEl(e.currentTarget)}
-              size="small"
-              sx={{
-                border: "1px solid",
-                borderColor: "divider",
-                borderRadius: 1.5,
-              }}
-            >
-              <SettingsIcon fontSize="small" />
-            </IconButton>
-          </Tooltip>
-          <Menu
-            anchorEl={menuAnchorEl}
-            open={Boolean(menuAnchorEl)}
-            onClose={() => setMenuAnchorEl(null)}
-            disableScrollLock
-            PaperProps={{ sx: { borderRadius: 2, minWidth: 220, mt: 1 } }}
-          >
-            <Box sx={{ px: 2, py: 1.5 }}>
-              <Typography variant="subtitle2" fontWeight={800} gutterBottom>
-                Settings
-              </Typography>
-              <FormControlLabel
-                control={
-                  <Switch
-                    checked={autoRefresh}
-                    onChange={(e) => setAutoRefresh(e.target.checked)}
-                    size="small"
-                  />
-                }
-                label="Auto refresh"
-              />
-              <Box sx={{ mt: 1.5 }}>
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  display="block"
-                  mb={0.75}
-                >
-                  Interval
-                </Typography>
-                <Select
+            {showSearch && (
+              <Box
+                component="form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  onSearch();
+                }}
+                sx={{ flex: 1, minWidth: 0, width: "100%" }}
+              >
+                <TextField
                   fullWidth
                   size="small"
-                  value={refreshInterval}
-                  onChange={(e) => setRefreshInterval(Number(e.target.value))}
-                  disabled={!autoRefresh}
-                >
-                  <MenuItem value={2000}>2s</MenuItem>
-                  <MenuItem value={5000}>5s</MenuItem>
-                  <MenuItem value={10000}>10s</MenuItem>
-                  <MenuItem value={30000}>30s</MenuItem>
-                </Select>
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search services by name or owner…"
+                  inputProps={{ "aria-label": "Search services by name or owner" }}
+                  InputProps={{
+                    startAdornment: (
+                      <SearchRoundedIcon sx={{ ml: 0.4, mr: 0.8, fontSize: 19, color: "text.secondary" }} />
+                    ),
+                    endAdornment: (
+                      <Stack direction="row" alignItems="center" spacing={0.25}>
+                        {query ? (
+                          <IconButton
+                            size="small"
+                            aria-label="Clear search"
+                            onClick={() => (onClearSearch ? onClearSearch() : setQuery(""))}
+                          >
+                            <Typography component="span" sx={{ fontSize: 16, lineHeight: 1 }}>×</Typography>
+                          </IconButton>
+                        ) : null}
+                        <Tooltip title="Search">
+                          <IconButton
+                            size="small"
+                            type="submit"
+                            aria-label="Search services"
+                            sx={{
+                              width: 30,
+                              height: 30,
+                              borderRadius: "8px",
+                              color: "primary.main",
+                              bgcolor: "action.hover",
+                            }}
+                          >
+                            <SearchRoundedIcon sx={{ fontSize: 18 }} />
+                          </IconButton>
+                        </Tooltip>
+                      </Stack>
+                    ),
+                  }}
+                  sx={{
+                    "& .MuiOutlinedInput-root": {
+                      minHeight: 38,
+                      borderRadius: "9px",
+                      bgcolor: "action.hover",
+                      "& fieldset": { borderColor: "transparent" },
+                      "&:hover fieldset": { borderColor: "divider" },
+                      "&.Mui-focused fieldset": { borderColor: "primary.main" },
+                    },
+                    "& .MuiOutlinedInput-input": {
+                      py: 0.85,
+                      fontSize: 12.5,
+                    },
+                  }}
+                />
               </Box>
-            </Box>
-          </Menu>
-        </Stack>
-      </Box>
+            )}
 
-      {showSearch && (
-        <Paper
-          elevation={0}
-          sx={{
-            p: { xs: 1.5, sm: 2 },
-            mb: 3,
-            display: "grid",
-            gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(220px, 1fr) 125px minmax(0, max-content)" },
-            gap: 1.25,
-            alignItems: "center",
-            borderRadius: 2.5,
-            border: "1px solid",
-            borderColor: "divider",
-          }}
-        >
-          <Box
-            component="form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              onSearch();
-            }}
-            sx={{ display: "flex", gap: 1, flexGrow: 1, width: "100%", minWidth: 0, gridColumn: { xs: "1 / -1", md: "1" } }}
-          >
-            <TextField
-              fullWidth
-              size="small"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search services by name or owner…"
-            InputProps={{
-                endAdornment: query ? (
-                  <IconButton
-                    size="small"
-                    aria-label="Clear search"
-                    onClick={() => (onClearSearch ? onClearSearch() : setQuery(""))}
-                  >
-                    <Typography component="span" sx={{ fontSize: 16, lineHeight: 1 }}>×</Typography>
-                  </IconButton>
-                ) : null,
-              }}
-            />
-            <Button
-              variant="contained"
-              type="submit"
-              disableElevation
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={0.5}
               sx={{
-                borderRadius: 1.5,
-                textTransform: "none",
-                fontWeight: 700,
-                px: { xs: 1.75, sm: 2.5 },
-                flexShrink: 0,
-                minHeight: 40,
+                minWidth: 0,
+                width: { xs: "100%", md: "auto" },
+                justifyContent: { xs: "space-between", md: "flex-end" },
               }}
             >
-              Search
-            </Button>
-          </Box>
-          <FormControl size="small" sx={{ gridColumn: { xs: "1 / -1", md: "2" }, width: { xs: "100%", md: 125 }, minWidth: 0 }}>
-            <InputLabel>View</InputLabel>
-            <Select
-              value={viewMode}
-              onChange={(e) => setViewMode(e.target.value)}
-              label="View"
-            >
-              <MenuItem value="cards">Cards</MenuItem>
-              <MenuItem value="rows">List</MenuItem>
-              <MenuItem value="overview">Overview</MenuItem>
-            </Select>
-          </FormControl>
+              <Stack
+                direction="row"
+                alignItems="center"
+                spacing={0.45}
+                sx={{
+                  minWidth: 0,
+                  overflowX: "auto",
+                  overflowY: "hidden",
+                  scrollbarWidth: "none",
+                  "&::-webkit-scrollbar": { display: "none" },
+                  WebkitOverflowScrolling: "touch",
+                }}
+              >
+                <Tooltip title="Filter services">
+                  <FilterListIcon sx={{ display: { xs: "none", sm: "block" }, flexShrink: 0, fontSize: 17, color: "text.secondary", mr: 0.15 }} />
+                </Tooltip>
+                {[
+                  { key: "all", label: `All (${kindCounts.all})` },
+                  {
+                    key: "app",
+                    label: `App (${kindCounts.app})`,
+                    icon: <WidgetsOutlinedIcon sx={{ fontSize: 14 }} />,
+                  },
+                  {
+                    key: "db",
+                    label: `Database (${kindCounts.db})`,
+                    icon: <StorageOutlinedIcon sx={{ fontSize: 14 }} />,
+                    color: "info",
+                  },
+                ].map((filter) => (
+                  <Chip
+                    key={filter.key}
+                    icon={filter.icon}
+                    label={filter.label}
+                    size="small"
+                    color={kindFilter === filter.key ? filter.color || "primary" : "default"}
+                    variant={kindFilter === filter.key ? "filled" : "outlined"}
+                    onClick={() => setKindFilter(filter.key)}
+                    sx={{
+                      height: 27,
+                      flexShrink: 0,
+                      fontSize: 10.5,
+                      fontWeight: 750,
+                      "& .MuiChip-label": { px: 0.9 },
+                      "& .MuiChip-icon": { ml: 0.65, mr: -0.3 },
+                    }}
+                  />
+                ))}
+              </Stack>
+
+              <FormControl size="small" sx={{ width: 94, minWidth: 94, flexShrink: 0 }}>
+                <InputLabel id="services-view-label">View</InputLabel>
+                <Select
+                  labelId="services-view-label"
+                  value={viewMode}
+                  onChange={(event) => setViewMode(event.target.value)}
+                  label="View"
+                  sx={{
+                    height: 36,
+                    borderRadius: "9px",
+                    fontSize: 11.5,
+                    "& .MuiSelect-select": { py: 0.8, pr: 3.4 },
+                  }}
+                >
+                  <MenuItem value="cards">Cards</MenuItem>
+                  <MenuItem value="rows">List</MenuItem>
+                  <MenuItem value="overview">Overview</MenuItem>
+                </Select>
+              </FormControl>
+
+              <Stack direction="row" alignItems="center" spacing={0.35} sx={{ flexShrink: 0 }}>
+                {shareScope === "mine" && (
+                  <Tooltip title="App Library">
+                    <IconButton
+                      component={RouterLink}
+                      to="/dashboard/ready-apps"
+                      size="small"
+                      aria-label="App Library"
+                      sx={{ width: 34, height: 34, border: "1px solid", borderColor: "divider", borderRadius: "9px" }}
+                    >
+                      <AppsOutlinedIcon sx={{ fontSize: 18 }} />
+                    </IconButton>
+                  </Tooltip>
+                )}
+                <Tooltip title="Refresh">
+                  <span>
+                    <IconButton
+                      onClick={onRefresh}
+                      disabled={refreshDisabled}
+                      size="small"
+                      aria-label="Refresh services"
+                      sx={{ width: 34, height: 34, border: "1px solid", borderColor: "divider", borderRadius: "9px" }}
+                    >
+                      <RefreshIcon sx={{ fontSize: 18 }} />
+                    </IconButton>
+                  </span>
+                </Tooltip>
+                <Tooltip title="Settings">
+                  <IconButton
+                    onClick={(event) => setMenuAnchorEl(event.currentTarget)}
+                    size="small"
+                    aria-label="Services settings"
+                    sx={{ width: 34, height: 34, border: "1px solid", borderColor: "divider", borderRadius: "9px" }}
+                  >
+                    <SettingsIcon sx={{ fontSize: 18 }} />
+                  </IconButton>
+                </Tooltip>
+              </Stack>
+            </Stack>
+          </Stack>
+
           {typeof setShareScope === "function" && (
             <Stack
               direction="row"
-              spacing={0.75}
+              spacing={0.55}
               alignItems="center"
-              flexWrap="wrap"
-              useFlexGap
-              sx={{ width: "100%", mb: 0, gridColumn: "1 / -1", gridRow: { md: 2 } }}
+              sx={{
+                pt: 0.7,
+                borderTop: "1px solid",
+                borderColor: "divider",
+                overflowX: "auto",
+                overflowY: "hidden",
+                scrollbarWidth: "none",
+                "&::-webkit-scrollbar": { display: "none" },
+                WebkitOverflowScrolling: "touch",
+              }}
             >
               {[
                 { key: "mine", label: `${t("Mine")} (${shareCounts.mine ?? 0})` },
-                {
-                  key: "shared_with_me",
-                  label: `${t("Shared with me")} (${shareCounts.shared_with_me ?? 0})`,
-                },
-                {
-                  key: "shared_by_me",
-                  label: `${t("I shared")} (${shareCounts.shared_by_me ?? 0})`,
-                },
-              ].map((f) => (
+                { key: "shared_with_me", label: `${t("Shared with me")} (${shareCounts.shared_with_me ?? 0})` },
+                { key: "shared_by_me", label: `${t("I shared")} (${shareCounts.shared_by_me ?? 0})` },
+              ].map((scope) => (
                 <Chip
-                  key={f.key}
-                  label={f.label}
+                  key={scope.key}
+                  label={scope.label}
                   size="small"
-                  color={shareScope === f.key ? "secondary" : "default"}
-                  variant={shareScope === f.key ? "filled" : "outlined"}
-                  onClick={() => setShareScope(f.key)}
-                  sx={{ fontWeight: 700, height: 28 }}
+                  color={shareScope === scope.key ? "secondary" : "default"}
+                  variant={shareScope === scope.key ? "filled" : "outlined"}
+                  onClick={() => setShareScope(scope.key)}
+                  sx={{
+                    height: 25,
+                    flexShrink: 0,
+                    fontSize: 10.5,
+                    fontWeight: 750,
+                    "& .MuiChip-label": { px: 1 },
+                  }}
                 />
               ))}
             </Stack>
           )}
-          <Stack
-            direction="row"
-            spacing={0.75}
-            alignItems="center"
-            flexWrap="wrap"
-            useFlexGap
-            sx={{ gridColumn: { xs: "1 / -1", md: "3" }, gridRow: { md: 1 }, justifyContent: { xs: "flex-start", md: "flex-end" }, minWidth: 0 }}
-          >
-            <FilterListIcon sx={{ fontSize: 18, color: "text.secondary" }} />
-            {[
-              { key: "all", label: `All (${kindCounts.all})` },
-              {
-                key: "app",
-                label: `App (${kindCounts.app})`,
-                icon: <WidgetsOutlinedIcon sx={{ fontSize: 16 }} />,
-              },
-              {
-                key: "db",
-                label: `Database (${kindCounts.db})`,
-                icon: <StorageOutlinedIcon sx={{ fontSize: 16 }} />,
-                color: "info",
-              },
-            ].map((f) => (
-              <Chip
-                key={f.key}
-                icon={f.icon}
-                label={f.label}
+        </Stack>
+
+        <Menu
+          anchorEl={menuAnchorEl}
+          open={Boolean(menuAnchorEl)}
+          onClose={() => setMenuAnchorEl(null)}
+          disableScrollLock
+          PaperProps={{ sx: { borderRadius: 2, minWidth: 220, mt: 1 } }}
+        >
+          <Box sx={{ px: 2, py: 1.5 }}>
+            <Typography variant="subtitle2" fontWeight={800} gutterBottom>
+              Settings
+            </Typography>
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={autoRefresh}
+                  onChange={(event) => setAutoRefresh(event.target.checked)}
+                  size="small"
+                />
+              }
+              label="Auto refresh"
+            />
+            <Box sx={{ mt: 1.5 }}>
+              <Typography variant="caption" color="text.secondary" display="block" mb={0.75}>
+                Interval
+              </Typography>
+              <Select
+                fullWidth
                 size="small"
-                color={kindFilter === f.key ? f.color || "primary" : "default"}
-                variant={kindFilter === f.key ? "filled" : "outlined"}
-                onClick={() => setKindFilter(f.key)}
-                sx={{ fontWeight: 700, height: 28 }}
-              />
-            ))}
-          </Stack>
-        </Paper>
-      )}
-    </>
+                value={refreshInterval}
+                onChange={(event) => setRefreshInterval(Number(event.target.value))}
+                disabled={!autoRefresh}
+              >
+                <MenuItem value={2000}>2s</MenuItem>
+                <MenuItem value={5000}>5s</MenuItem>
+                <MenuItem value={10000}>10s</MenuItem>
+                <MenuItem value={30000}>30s</MenuItem>
+              </Select>
+            </Box>
+          </Box>
+        </Menu>
+      </Paper>
     </TranslatedTextTree>
   );
-}
+}}
