@@ -1088,3 +1088,16 @@ test("Service Detail top chrome remains compact and exposes refresh settings wit
   assert.match(controls, /flex: "1 1 220px"/);
   assert.doesNotMatch(detail, /<ServiceToolbar/);
 });
+
+
+test("desktop runtime summary avoids repeating the service title while retaining copyable runtime identity", () => {
+  const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
+  const detail = read("src/components/service_detail/ServiceDetail.jsx");
+  const controls = read("src/components/service_detail/components/GlobalServiceControls.jsx");
+  assert.match(detail, /serviceName=\{service\?\.name/);
+  assert.match(controls, /<ServiceIdentity service=\{service\} onCopied=\{onCopyFeedback\} \/>/);
+  assert.doesNotMatch(controls, /<Typography variant="h6" title=\{service\?\.name/);
+  assert.match(controls, /service-header-status/);
+  assert.match(controls, /ServicePlatformBadge/);
+  assert.match(navbar, /serviceName = ""/);
+});

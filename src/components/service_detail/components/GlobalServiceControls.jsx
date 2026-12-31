@@ -263,15 +263,8 @@ export default function GlobalServiceControls({
             <ServicePlatformBadge platformKey={servicePlatformKey || servicePlatformLabel} platformLabel={servicePlatformLabel}
               typeLabel={serviceTypeLabel} isDatabase={selectedIsDb} isReadyApp={managedByApplication} />
           </Box>
-          <Box className="service-header-title" sx={{ minWidth: 0, textAlign: "left" }}>
-            <Typography variant="h6" title={service?.name || "Service"}
-              sx={{ fontWeight: 800, lineHeight: 1.25, letterSpacing: "-0.02em", mb: 0, minWidth: 0,
-                textAlign: "left", overflowWrap: "anywhere" }}>
-              {service?.name || "Service"}
-            </Typography>
-            <Box sx={{ display: "flex", justifyContent: "flex-start", minWidth: 0, mt: 0.65, textAlign: "left" }}>
-              <ServiceIdentity service={service} onCopied={onCopyFeedback} />
-            </Box>
+          <Box className="service-header-title" sx={{ minWidth: 0, textAlign: "left", alignSelf: "center" }}>
+            <ServiceIdentity service={service} onCopied={onCopyFeedback} />
           </Box>
           <Chip className="service-header-status" label={statusLabel} color={statusColor} size="medium"
             sx={{ fontWeight: 700, height: 28, flexShrink: 0 }} />
