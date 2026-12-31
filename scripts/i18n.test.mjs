@@ -18,6 +18,8 @@ test("translates Persian UI labels and preserves surrounding whitespace", () => 
   assert.equal(translateText("Service identifier", "fa"), "Service identifier");
   assert.equal(translateText("Filter by platform", "fa"), "فیلتر بر اساس پلتفرم");
   assert.equal(translateText("Choose a platform to narrow the available plans.", "fa"), "برای محدود کردن پلن‌های موجود، یک پلتفرم انتخاب کنید.");
+  assert.equal(translateText("New service", "fa"), "سرویس جدید");
+  assert.equal(translateText("Installed Apps", "fa"), "اپلیکیشن‌های نصب‌شده");
   assert.equal(translateText("New app", "fa"), "اپلیکیشن جدید");
   assert.equal(translateText("Search plans…", "fa"), "جست‌وجوی پلن…");
 });
@@ -120,8 +122,9 @@ test("Persian locale covers admin console, Services and all Ready Apps screens",
 
   for (const [english, persian] of [
     ["App Library", "کتابخانهٔ اپلیکیشن‌ها"],
-    ["Deployed Apps", "اپلیکیشن‌های دیپلوی‌شده"],
+    ["Installed Apps", "اپلیکیشن‌های دیپلوی‌شده"],
     ["New app", "اپلیکیشن جدید"],
+    ["New service", "سرویس جدید"],
     ["Ready Apps", "اپلیکیشن‌های آماده"],
     ["Choose how you want to deploy", "روش استقرار را انتخاب کنید"],
     ["What are you deploying?", "چه چیزی می‌خواهید مستقر کنید؟"],
@@ -230,7 +233,7 @@ test("Persian interface uses familiar and consistent developer terminology", () 
     ["Create agent", "ساخت ایجنت"],
     ["Deploy", "دیپلوی"],
     ["Deployments", "دیپلوی‌ها"],
-    ["Deployed Apps", "اپلیکیشن‌های دیپلوی‌شده"],
+    ["Installed Apps", "اپلیکیشن‌های دیپلوی‌شده"],
     ["Refresh", "رفرش"],
     ["Volume", "Volume"],
     ["Volumes", "Volumeها"],
@@ -252,7 +255,7 @@ test("Persian interface uses familiar and consistent developer terminology", () 
     ["Failed to load platforms.", "دریافت فهرست پلتفرم‌ها انجام نشد."],
     ["No pending join requests.", "در حال حاضر درخواست عضویتِ در انتظاری ندارید."],
     ["Nothing deployed yet", "هنوز هیچ اپلیکیشنی دیپلوی نکرده‌اید."],
-    ["Deployed apps unavailable", "فهرست اپلیکیشن‌های دیپلوی‌شده در دسترس نیست."],
+    ["Installed apps unavailable", "فهرست اپلیکیشن‌های نصب‌شده در دسترس نیست."],
     ["Credentials", "اطلاعات دسترسی"],
     ["Service logs", "لاگ‌های سرویس"],
     ["Logging", "لاگ‌گیری"],
