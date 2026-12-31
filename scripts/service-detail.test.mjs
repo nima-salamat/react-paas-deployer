@@ -868,18 +868,16 @@ test("Service Detail only blurs top-level glass surfaces in and near the active 
   const detail = read("src/components/service_detail/ServiceDetail.jsx");
   const constants = read("src/components/service_detail/constants.js");
 
-  assert.match(detail, /new IntersectionObserver/);
-  assert.match(detail, /root: scrollRoot \\|\\| null/);
-  assert.match(detail, /rootMargin: "160px 0px"/);
-  assert.match(detail, /data-service-detail-glass-visible/);
-  assert.match(detail, /parentElement\\?\\.closest\\("\\.MuiPaper-root"\\)/);
-  assert.match(detail, /new MutationObserver/);
-  assert.match(detail, /data-service-detail-glass-fallback/);
-  assert.match(detail, /backgroundAttachment: "scroll"/);
-  assert.match(constants, /DEFAULT_REFRESH_INTERVAL_MS = 5000/);
-});
-
-test("Service Detail stays inside the V1 dashboard shell and transitions the existing sidebar away", () => {
+  assert.ok(detail.includes("new IntersectionObserver"));
+  assert.ok(detail.includes("root: scrollRoot || null"));
+  assert.ok(detail.includes('rootMargin: "160px 0px"'));
+  assert.ok(detail.includes("data-service-detail-glass-visible"));
+  assert.ok(detail.includes('if (node.parentElement?.closest(".MuiPaper-root")) return;'));
+  assert.ok(detail.includes("new MutationObserver"));
+  assert.ok(detail.includes("data-service-detail-glass-fallback"));
+  assert.ok(detail.includes('backgroundAttachment: "scroll"'));
+  assert.ok(constants.includes("DEFAULT_REFRESH_INTERVAL_MS = 5000"));
+});test("Service Detail stays inside the V1 dashboard shell and transitions the existing sidebar away", () => {
   const app = read("src/App.jsx");
   const dashboard = read("src/components/dashboard/DashboardV1.jsx");
   const sidebar = read("src/components/dashboard/DashboardV1Sidebar.jsx");
