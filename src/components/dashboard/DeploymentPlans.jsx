@@ -18,6 +18,7 @@ import MemoryRoundedIcon from "@mui/icons-material/MemoryRounded";
 import DeveloperBoardRoundedIcon from "@mui/icons-material/DeveloperBoardRounded";
 import apiRequest from "../customHooks/apiRequest";
 import PlatformIcon from "../plans/PlatformIcon.jsx";
+import ReadyAppBrandMark from "../ready_apps/ReadyAppBrandMark.jsx";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
 import DeploymentWorkspaceBar from "./DeploymentWorkspaceBar.jsx";
 import {
@@ -157,6 +158,108 @@ function PlanCard({ plan, mode, onSelect, t, locale }) {
         </Box>
       </Box>
     </Paper>
+  );
+}
+
+const SERVICE_TECH_STACK = [
+  { key: "django", label: "Django" },
+  { key: "nodejs", label: "Node.js" },
+  { key: "react", label: "React" },
+  { key: "docker", label: "Docker" },
+  { key: "python", label: "Python" },
+];
+
+const READY_APP_STACK = [
+  { key: "wordpress", label: "WordPress" },
+  { key: "n8n", label: "n8n" },
+  { key: "uptimekuma", label: "Uptime Kuma" },
+  { key: "synapse", label: "Matrix Synapse" },
+  { key: "forgejo", label: "Forgejo" },
+];
+
+function ChoiceStackVisual({ items, kind, accent = "primary", compact = false }) {
+  const rotations = [-10, -5, 0, 5, 10];
+  const offsets = [7, 3, 0, 3, 7];
+  return (
+    <Box
+      aria-hidden="true"
+      sx={(theme) => ({
+        position: "relative",
+        display: "flex",
+        alignItems: "center",
+        width: "100%",
+        height: compact ? 58 : 88,
+        minWidth: 0,
+        overflow: "hidden",
+        borderRadius: "12px",
+        border: "1px solid",
+        borderColor: alpha(theme.palette[accent].main, theme.palette.mode === "dark" ? 0.24 : 0.18),
+        backgroundColor: alpha(theme.palette[accent].main, theme.palette.mode === "dark" ? 0.095 : 0.055),
+        backgroundImage: [
+          "linear-gradient(rgba(148,163,184,.055) 1px, transparent 1px)",
+          "linear-gradient(90deg, rgba(148,163,184,.055) 1px, transparent 1px)",
+          `radial-gradient(circle at 82% 18%, ${alpha(theme.palette[accent].main, theme.palette.mode === "dark" ? 0.2 : 0.12)}, transparent 45%)`,
+        ].join(", "),
+        backgroundSize: "18px 18px, 18px 18px, 100% 100%",
+        "&::after": {
+          content: '""',
+          position: "absolute",
+          right: compact ? 8 : 15,
+          bottom: compact ? 7 : 11,
+          width: compact ? 34 : 52,
+          height: compact ? 19 : 28,
+          borderTop: "1px solid",
+          borderRight: "1px solid",
+          borderColor: alpha(theme.palette[accent].main, 0.32),
+          borderRadius: "0 9px 0 0",
+          opacity: 0.8,
+          pointerEvents: "none",
+        },
+      })}
+    >
+      <Stack
+        direction="row"
+        alignItems="center"
+        sx={{
+          position: "relative",
+          zIndex: 1,
+          pl: { xs: 0.8, sm: 1.8 },
+          "& > * + *": { ml: compact ? -0.95 : -1.45 },
+        }}
+      >
+        {items.map((item, index) => (
+          <Paper
+            key={item.key}
+            elevation={0}
+            sx={(theme) => ({
+              width: compact ? 33 : 51,
+              height: compact ? 33 : 51,
+              flexShrink: 0,
+              display: "grid",
+              placeItems: "center",
+              position: "relative",
+              zIndex: index + 1,
+              overflow: "hidden",
+              borderRadius: compact ? "9px" : "13px",
+              border: "1px solid",
+              borderColor: theme.palette.mode === "dark" ? "rgba(226,232,240,.25)" : "rgba(100,116,139,.24)",
+              bgcolor: theme.palette.mode === "dark" ? "#182334" : "#ffffff",
+              boxShadow: theme.palette.mode === "dark"
+                ? "0 5px 14px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.12)"
+                : "0 5px 14px rgba(15,23,42,.11), inset 0 1px 0 rgba(255,255,255,.95)",
+              transform: `translateY(${offsets[index]}px) rotate(${rotations[index]}deg)`,
+            })}
+          >
+            {kind === "ready" ? (
+              <ReadyAppBrandMark app={{ id: item.key, name: item.label }} size={compact ? 23 : 35} />
+            ) : (
+              <PlatformIcon platformKey={item.key} label={item.label} size={compact ? 21 : 31} />
+            )}
+          </Paper>
+        ))}
+      </Stack>
+      <Box sx={{ position: "absolute", right: compact ? 7 : 13, top: compact ? 6 : 10, width: compact ? 5 : 7, height: compact ? 5 : 7, borderRadius: "50%", bgcolor: `${accent}.main`, opacity: 0.65 }} />
+    </Box>
   );
 }
 
@@ -353,137 +456,157 @@ export default function DeploymentPlans() {
       {!mode ? (
         <Box
           sx={{
-            minHeight: "calc(100dvh - 180px)",
+            minHeight: { xs: "auto", sm: "calc(100dvh - 180px)" },
             display: "grid",
             placeItems: "center",
-            py: { xs: 3, sm: 4 },
+            py: { xs: 0.5, sm: 3.5 },
           }}
         >
-          <Stack spacing={{ xs: 2.5, md: 3 }} sx={{ width: "100%", maxWidth: 920, mx: "auto" }}>
-            <Stack spacing={0.9} alignItems="center" textAlign="center">
+          <Stack spacing={{ xs: 1.5, sm: 2.8 }} sx={{ width: "100%", maxWidth: 1060, mx: "auto" }}>
+            <Stack spacing={0.65} alignItems="center" textAlign="center">
               <Typography
                 variant="overline"
                 color="primary.main"
                 fontWeight={900}
                 letterSpacing="0.13em"
+                sx={{ display: { xs: "none", sm: "block" } }}
               >
                 {t("DEPLOYMENT WORKSPACE")}
               </Typography>
               <Typography
                 component="h1"
-                sx={{
-                  fontSize: { xs: 26, sm: 32, md: 36 },
-                  lineHeight: 1.16,
-                  fontWeight: 950,
-                  letterSpacing: "-0.045em",
-                }}
+                sx={{ fontSize: { xs: 22, sm: 32, md: 36 }, lineHeight: 1.16, fontWeight: 950, letterSpacing: "-0.045em" }}
               >
                 {t("What would you like to deploy?")}
               </Typography>
               <Typography
                 color="text.secondary"
                 variant="body2"
-                sx={{ maxWidth: 590, lineHeight: 1.75 }}
+                sx={{ maxWidth: 590, lineHeight: 1.65, display: { xs: "none", sm: "block" } }}
               >
                 {t("Choose a deployment path. You will see the relevant catalog or resource plans next.")}
               </Typography>
             </Stack>
-
             <Box
               sx={{
                 display: "grid",
-                gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))" },
-                gap: { xs: 1.3, sm: 1.8 },
+                gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", sm: "repeat(2, minmax(0, 1fr))" },
+                gap: { xs: 0.9, sm: 1.8 },
+                alignItems: "stretch",
               }}
             >
               <Paper
                 variant="outlined"
-                sx={{
+                sx={(theme) => ({
                   minWidth: 0,
-                  borderRadius: "14px",
+                  height: "100%",
+                  borderRadius: { xs: "13px", sm: "17px" },
                   overflow: "hidden",
+                  position: "relative",
+                  borderColor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.28 : 0.2),
+                  background: theme.palette.mode === "dark"
+                    ? "linear-gradient(145deg, rgba(30,49,75,.96), rgba(17,27,43,.98) 68%)"
+                    : "linear-gradient(145deg, #ffffff, #f4f7fc 72%)",
+                  boxShadow: theme.palette.mode === "dark"
+                    ? "inset 0 1px 0 rgba(255,255,255,.055), 0 10px 28px rgba(0,0,0,.12)"
+                    : "inset 0 1px 0 rgba(255,255,255,.95), 0 10px 28px rgba(27,52,91,.065)",
                   transition: "border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease",
                   "&:hover": {
                     borderColor: "primary.main",
-                    transform: "translateY(-3px)",
-                    boxShadow: "0 18px 42px rgba(20,45,80,0.09)",
+                    transform: { xs: "none", sm: "translateY(-4px)" },
+                    boxShadow: "0 18px 42px rgba(20,45,80,0.14)",
                   },
-                }}
+                  "&::before": {
+                    content: '""',
+                    position: "absolute",
+                    inset: 0,
+                    pointerEvents: "none",
+                    background: "linear-gradient(120deg, transparent 18%, rgba(255,255,255,.055) 48%, transparent 78%)",
+                  },
+                })}
               >
-                <CardActionArea onClick={() => navigate("/dashboard/v1/plans?mode=project&resource=" + resourceKind)} sx={{ height: "100%" }}>
-                  <Stack spacing={2.4} sx={{ p: { xs: 2.2, sm: 2.7 }, minHeight: { xs: 180, sm: 230 } }}>
-                    <Stack direction="row" alignItems="center" justifyContent="space-between">
-                      <Box
-                        sx={{
-                          width: 52, height: 52, borderRadius: "10px",
-                          display: "grid", placeItems: "center",
-                          color: "primary.main",
-                          bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.09),
-                          border: "1px solid",
-                          borderColor: (theme) => alpha(theme.palette.primary.main, 0.2),
-                        }}
+                <CardActionArea onClick={() => navigate("/dashboard/v1/plans?mode=project&resource=" + resourceKind)} sx={{ height: "100%", position: "relative" }}>
+                  <Stack spacing={{ xs: 1, sm: 1.65 }} sx={{ p: { xs: 1.05, sm: 2.2 }, minHeight: { xs: 190, sm: 260 } }}>
+                    <ChoiceStackVisual items={SERVICE_TECH_STACK} kind="platform" accent="primary" compact={isMobile} />
+                    <Box sx={{ minWidth: 0 }}>
+                      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={0.3}>
+                        <Typography variant="h6" fontWeight={950} sx={{ fontSize: { xs: 14, sm: 19 }, letterSpacing: "-0.025em" }}>
+                          {t("New service")}
+                        </Typography>
+                        <ArrowForwardRoundedIcon sx={{ fontSize: { xs: 17, sm: 21 }, color: "primary.main", flexShrink: 0 }} />
+                      </Stack>
+                      <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ mt: { xs: 0.45, sm: 0.7 }, lineHeight: 1.5, fontSize: { xs: 10.5, sm: 13 }, display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden" }}
                       >
-                        <CodeRoundedIcon sx={{ fontSize: 27 }} />
-                      </Box>
-                      <ArrowForwardRoundedIcon color="action" />
-                    </Stack>
-                    <Box>
-                      <Typography variant="h6" fontWeight={900}>
-                        {t("New service")}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.65, lineHeight: 1.7 }}>
                         {t("Bring your own source code and choose its runtime resources.")}
                       </Typography>
                     </Box>
-                    <Typography variant="caption" color="primary.main" fontWeight={850} sx={{ mt: "auto" }}>
-                      {t("Choose an application plan")}
-                    </Typography>
+                    <Stack direction="row" alignItems="center" justifyContent="space-between" gap={0.4} sx={{ mt: "auto", minWidth: 0 }}>
+                      <Typography variant="caption" color="primary.main" fontWeight={900} noWrap sx={{ fontSize: { xs: 9.2, sm: 11.5 }, minWidth: 0 }}>
+                        {t("Choose an application plan")}
+                      </Typography>
+                      <Box sx={{ width: { xs: 5, sm: 7 }, height: { xs: 5, sm: 7 }, borderRadius: "50%", bgcolor: "primary.main", flexShrink: 0 }} />
+                    </Stack>
                   </Stack>
                 </CardActionArea>
               </Paper>
 
               <Paper
                 variant="outlined"
-                sx={{
+                sx={(theme) => ({
                   minWidth: 0,
-                  borderRadius: "14px",
+                  height: "100%",
+                  borderRadius: { xs: "13px", sm: "17px" },
                   overflow: "hidden",
+                  position: "relative",
+                  borderColor: alpha(theme.palette.secondary.main, theme.palette.mode === "dark" ? 0.3 : 0.22),
+                  background: theme.palette.mode === "dark"
+                    ? "linear-gradient(145deg, rgba(44,37,72,.96), rgba(21,25,43,.98) 68%)"
+                    : "linear-gradient(145deg, #ffffff, #f8f5ff 72%)",
+                  boxShadow: theme.palette.mode === "dark"
+                    ? "inset 0 1px 0 rgba(255,255,255,.055), 0 10px 28px rgba(0,0,0,.12)"
+                    : "inset 0 1px 0 rgba(255,255,255,.95), 0 10px 28px rgba(27,52,91,.065)",
                   transition: "border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease",
                   "&:hover": {
                     borderColor: "secondary.main",
-                    transform: "translateY(-3px)",
-                    boxShadow: "0 18px 42px rgba(20,45,80,0.09)",
+                    transform: { xs: "none", sm: "translateY(-4px)" },
+                    boxShadow: "0 18px 42px rgba(68,45,110,0.14)",
                   },
-                }}
+                  "&::before": {
+                    content: '""',
+                    position: "absolute",
+                    inset: 0,
+                    pointerEvents: "none",
+                    background: "linear-gradient(120deg, transparent 18%, rgba(255,255,255,.055) 48%, transparent 78%)",
+                  },
+                })}
               >
-                <CardActionArea onClick={() => navigate("/dashboard/v1/plans/catalog")} sx={{ height: "100%" }}>
-                  <Stack spacing={2.4} sx={{ p: { xs: 2.2, sm: 2.7 }, minHeight: { xs: 180, sm: 230 } }}>
-                    <Stack direction="row" alignItems="center" justifyContent="space-between">
-                      <Box
-                        sx={{
-                          width: 52, height: 52, borderRadius: "10px",
-                          display: "grid", placeItems: "center",
-                          color: "secondary.main",
-                          bgcolor: (theme) => alpha(theme.palette.secondary.main, theme.palette.mode === "dark" ? 0.2 : 0.09),
-                          border: "1px solid",
-                          borderColor: (theme) => alpha(theme.palette.secondary.main, 0.2),
-                        }}
+                <CardActionArea onClick={() => navigate("/dashboard/v1/plans/catalog")} sx={{ height: "100%", position: "relative" }}>
+                  <Stack spacing={{ xs: 1, sm: 1.65 }} sx={{ p: { xs: 1.05, sm: 2.2 }, minHeight: { xs: 190, sm: 260 } }}>
+                    <ChoiceStackVisual items={READY_APP_STACK} kind="ready" accent="secondary" compact={isMobile} />
+                    <Box sx={{ minWidth: 0 }}>
+                      <Stack direction="row" alignItems="center" justifyContent="space-between" gap={0.3}>
+                        <Typography variant="h6" fontWeight={950} sx={{ fontSize: { xs: 14, sm: 19 }, letterSpacing: "-0.025em" }}>
+                          {t("Ready Apps")}
+                        </Typography>
+                        <ArrowForwardRoundedIcon sx={{ fontSize: { xs: 17, sm: 21 }, color: "secondary.main", flexShrink: 0 }} />
+                      </Stack>
+                      <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ mt: { xs: 0.45, sm: 0.7 }, lineHeight: 1.5, fontSize: { xs: 10.5, sm: 13 }, display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden" }}
                       >
-                        <AppsRoundedIcon sx={{ fontSize: 27 }} />
-                      </Box>
-                      <ArrowForwardRoundedIcon color="action" />
-                    </Stack>
-                    <Box>
-                      <Typography variant="h6" fontWeight={900}>
-                        {t("Ready Apps")}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.65, lineHeight: 1.7 }}>
                         {t("Launch a curated application from the catalog.")}
                       </Typography>
                     </Box>
-                    <Typography variant="caption" color="secondary.main" fontWeight={850} sx={{ mt: "auto" }}>
-                      {t("Browse the application catalog")}
-                    </Typography>
+                    <Stack direction="row" alignItems="center" justifyContent="space-between" gap={0.4} sx={{ mt: "auto", minWidth: 0 }}>
+                      <Typography variant="caption" color="secondary.main" fontWeight={900} noWrap sx={{ fontSize: { xs: 9.2, sm: 11.5 }, minWidth: 0 }}>
+                        {t("Browse the application catalog")}
+                      </Typography>
+                      <Box sx={{ width: { xs: 5, sm: 7 }, height: { xs: 5, sm: 7 }, borderRadius: "50%", bgcolor: "secondary.main", flexShrink: 0 }} />
+                    </Stack>
                   </Stack>
                 </CardActionArea>
               </Paper>
