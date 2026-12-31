@@ -229,8 +229,8 @@ export function DashboardV1SidebarContent({ onNavigate }) {
         }}
       >
         <Box
+          data-dashboard-surface="card"
           sx={{
-            data-dashboard-surface="card"
             width: { xs: 38, sm: 40 }, height: { xs: 38, sm: 40 }, borderRadius: "12px", flexShrink: 0,
             display: "grid", placeItems: "center",
             bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.12),
@@ -372,8 +372,7 @@ export function DashboardV1SidebarContent({ onNavigate }) {
           "& > *": { position: "relative", zIndex: 1 },
         }}
       >
-        <Box sx={{
-          data-dashboard-surface="card",
+        <Box data-dashboard-surface="card" sx={{
           p: 1.35,
           mb: 0.8,
           borderRadius: "13px",
