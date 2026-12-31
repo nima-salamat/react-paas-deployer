@@ -178,13 +178,13 @@ test("resource list pages use compact searchable toolbars without duplicate page
   const agents = read("src/components/agents/Agents.jsx");
 
   assert.doesNotMatch(servicesToolbar, /AppsOutlinedIcon|App Library/);
-  assert.match(networks, /placeholder=\{tr\("Search networks…"\)\}/);
+  assert.match(networks, /placeholder=\{tr\("Search networks on this page…"\)\}/);
   assert.match(networks, /filteredNetworks\.map/);
-  assert.match(networks, /onClick=\{loadNetworks\}/);
+  assert.match(networks, /onClick=\{\(\) => loadNetworks\(page\)\}/);
   assert.doesNotMatch(networks, />\s*Networks\s*<\/Typography>/);
-  assert.match(volumes, /placeholder=\{tr\("Search volumes by name, path or service…"\)\}/);
+  assert.match(volumes, /placeholder=\{tr\("Search this page of volumes by name, path or service…"\)\}/);
   assert.match(volumes, /filteredVolumes\.map/);
-  assert.match(volumes, /onClick=\{loadVolumes\}/);
+  assert.match(volumes, /onClick=\{\(\) => loadVolumes\(page\)\}/);
   assert.doesNotMatch(volumes, />\s*Volumes\s*<\/Typography>/);
   assert.match(agents, /placeholder=\{tr\("Search agents by name, description or status…"\)\}/);
   assert.match(agents, /onClick=\{handleRefresh\}/);
