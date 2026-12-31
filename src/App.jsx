@@ -153,7 +153,9 @@ function RouteScrollManager() {
     if (navigationType === "POP" || location.hash) return;
     window.requestAnimationFrame(() => {
       const dashboardScroller = document.querySelector('[data-dashboard-v1-scroll="content"]');
+      const serviceDetailScroller = document.querySelector('[data-service-detail-scroll="true"]');
       dashboardScroller?.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      serviceDetailScroller?.scrollTo({ top: 0, left: 0, behavior: "auto" });
       window.scrollTo({ top: 0, left: 0, behavior: "auto" });
     });
   }, [location.pathname, location.hash, navigationType]);
