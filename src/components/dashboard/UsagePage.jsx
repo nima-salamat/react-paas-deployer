@@ -250,17 +250,6 @@ export default function UsagePage() {
     });
   }, [locale, weekStartsOn]);
 
-  useEffect(() => {
-    if (!daily.length) {
-      setSelectedDate("");
-      return;
-    }
-    const latestDate = report?.to && daily.some((item) => item.date === report.to)
-      ? report.to
-      : daily[daily.length - 1].date;
-    setSelectedDate(latestDate);
-  }, [daily, report?.to]);
-
   const activeDate = daily.some((item) => item.date === selectedDate)
     ? selectedDate
     : daily[daily.length - 1]?.date || "";
