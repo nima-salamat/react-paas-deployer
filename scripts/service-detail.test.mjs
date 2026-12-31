@@ -967,20 +967,26 @@ test("Dashboard navbar uses borderless glass controls for profile and credit", (
   const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
   const accountMenu = read("src/components/layout/AccountMenu.jsx");
 
-  assert.match(navbar, /const navButtonSx = \{[\\s\\S]*?border: 0,[\\s\\S]*?bgcolor: "transparent"/);
-  assert.match(navbar, /border: 0,[\\s\\S]*?borderBottom: serviceDetail \? 0 : "1px solid"/);
+  const navButtonStart = navbar.indexOf("const navButtonSx = {");
+  const navButtonEnd = navbar.indexOf("\n  };", navButtonStart);
+  const navButton = navbar.slice(navButtonStart, navButtonEnd);
+  assert.ok(navButton.includes("border: 0"));
+  assert.ok(navButton.includes('bgcolor: "transparent"'));
+  assert.ok(navbar.includes('border: 0,\n        borderBottom: serviceDetail ? 0 : "1px solid"'));
+
   const creditStart = navbar.indexOf('aria-label={balance == null ? t("Open usage and credit")');
   const creditEnd = navbar.indexOf("</Box>", creditStart);
   const creditControl = navbar.slice(creditStart, creditEnd);
   assert.ok(creditStart >= 0 && creditEnd > creditStart);
-  assert.match(creditControl, /border: 0/);
-  assert.match(creditControl, /bgcolor: "transparent"/);
-  assert.doesNotMatch(creditControl, /borderColor: "primary.main"/);
+  assert.ok(creditControl.includes("border: 0"));
+  assert.ok(creditControl.includes('bgcolor: "transparent"'));
+  assert.ok(!creditControl.includes('borderColor: "primary.main"'));
+
   const profileStart = accountMenu.indexOf("const trigger = (");
   const profileEnd = accountMenu.indexOf("</IconButton>", profileStart);
   const profileTrigger = accountMenu.slice(profileStart, profileEnd);
-  assert.match(profileTrigger, /border: 0/);
-  assert.match(profileTrigger, /borderColor: "transparent"/);
+  assert.ok(profileTrigger.includes("border: 0"));
+  assert.ok(profileTrigger.includes('borderColor: "transparent"'));
 });
 
 test("Dashboard and Service Detail share one account menu with Home and preferences", () => {
