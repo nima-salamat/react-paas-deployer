@@ -383,9 +383,11 @@ export default function ReadyAppWizard({ open, app, onClose, onOpenInstallation,
           ? existing
           : applyPreferred
             ? preferredId
-            : first
-              ? String(first.id ?? first.pk ?? first.uuid)
-              : "";
+            : initialPlanId
+              ? ""
+              : first
+                ? String(first.id ?? first.pk ?? first.uuid)
+                : "";
       }
       return next;
     });
