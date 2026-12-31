@@ -139,6 +139,8 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(shell.includes('isDeploymentArea ? t("Deployment") : t("Control plane")'));
   assert.ok(shell.includes('shape: { borderRadius: 8 }'));
   assert.ok(shell.includes('surface: "14px"'));
+  assert.ok(shell.includes('nested: "10px"'));
+  assert.ok(shell.includes('"& .MuiPaper-root .MuiPaper-root"'));
   assert.ok(shell.includes('table: "12px"'));
   assert.ok(shell.includes('field: "9px"'));
   assert.ok(shell.includes('"& .MuiPaper-root"'));
