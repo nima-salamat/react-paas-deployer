@@ -565,6 +565,10 @@ test("dashboard theme, cursor selection, service identity badges and wizard icon
   assert.match(networks, /onChange=\{\(_, nextPage\) => setPage\(nextPage\)\}/);
   assert.match(networks, /onClick=\{\(\) => loadNetworks\(page\)\}/);
   assert.match(networks, /showFirstButton[\s\S]*showLastButton/);
+  assert.match(networks, /<Box[\s\S]*?component="footer"[\s\S]*?mt: "auto"[\s\S]*?position: "sticky"[\s\S]*?bottom: 0/);
+  assert.match(networks, /minHeight: \{ xs: 82, sm: 68 \}/);
+  assert.match(networks, /pageCount > 1 && \(/);
+  assert.doesNotMatch(networks, /pageCount > 1 && !loading/);
   assert.match(volumes, /const PAGE_SIZE = 10/);
   assert.match(volumes, /page_size: String\(PAGE_SIZE\)/);
   assert.match(volumes, /const pageCount = Math\.max\(1, Math\.ceil\(totalCount \/ PAGE_SIZE\)\)/);
@@ -572,6 +576,10 @@ test("dashboard theme, cursor selection, service identity badges and wizard icon
   assert.match(volumes, /onChange=\{\(_, nextPage\) => setPage\(nextPage\)\}/);
   assert.match(volumes, /onClick=\{\(\) => loadVolumes\(page\)\}/);
   assert.match(volumes, /showFirstButton[\s\S]*showLastButton/);
+  assert.match(volumes, /<Box[\s\S]*?component="footer"[\s\S]*?mt: "auto"[\s\S]*?position: "sticky"[\s\S]*?bottom: 0/);
+  assert.match(volumes, /minHeight: \{ xs: 82, sm: 68 \}/);
+  assert.match(volumes, /pageCount > 1 && \(/);
+  assert.doesNotMatch(volumes, /pageCount > 1 && !loading/);
   assert.match(wizard, /HubIcon/);
   assert.match(wizard, /VolumeIcon/);
   assert.match(sidebar, /icon: HubIcon/);
