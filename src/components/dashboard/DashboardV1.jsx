@@ -3,7 +3,7 @@ import {
   Box, Button, Chip, Drawer, IconButton, List,
   ListItemButton, ListItemIcon, ListItemText, Stack, Tooltip, Typography, alpha,
 } from "@mui/material";
-import { useTheme } from "@mui/material/styles";
+import { ThemeProvider, createTheme, useTheme } from "@mui/material/styles";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
@@ -258,6 +258,82 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
     ["services", "networks", "volumes"].includes(legacyTab)
     ? "/dashboard/v1/" + legacyTab
     : null;
+  const v1Theme = useMemo(() => createTheme(theme, {
+    components: {
+      MuiPaper: {
+        styleOverrides: {
+          outlined: { borderRadius: 12, borderColor: theme.palette.divider },
+        },
+      },
+      MuiCard: {
+        styleOverrides: { root: { borderRadius: 12 } },
+      },
+      MuiDialog: {
+        styleOverrides: {
+          paper: {
+            borderRadius: 20,
+            border: "1px solid " + theme.palette.divider,
+            boxShadow: theme.palette.mode === "dark"
+              ? "0 24px 70px rgba(0,0,0,0.42)"
+              : "0 24px 70px rgba(15,23,42,0.16)",
+          },
+        },
+      },
+      MuiDialogTitle: {
+        styleOverrides: {
+          root: { padding: "22px 24px 10px", fontWeight: 900, letterSpacing: "-0.02em" },
+        },
+      },
+      MuiDialogContent: {
+        styleOverrides: { root: { padding: "14px 24px 20px" } },
+      },
+      MuiDialogActions: {
+        styleOverrides: { root: { padding: "10px 24px 22px", gap: 6 } },
+      },
+      MuiOutlinedInput: {
+        styleOverrides: {
+          root: {
+            borderRadius: 10,
+            backgroundColor: theme.palette.background.paper,
+            "&.Mui-focused": {
+              boxShadow: "0 0 0 3px " + alpha(theme.palette.primary.main, 0.12),
+            },
+          },
+        },
+      },
+      MuiButton: {
+        styleOverrides: {
+          root: { fontWeight: 750, textTransform: "none" },
+          contained: { boxShadow: "none", "&:hover": { boxShadow: "none" } },
+        },
+      },
+      MuiAlert: {
+        styleOverrides: { root: { borderRadius: 12, alignItems: "center" } },
+      },
+      MuiChip: {
+        styleOverrides: { root: { borderRadius: 7, fontWeight: 750 } },
+      },
+      MuiTableCell: {
+        styleOverrides: {
+          root: { borderColor: theme.palette.divider, paddingTop: 10, paddingBottom: 10 },
+          head: {
+            backgroundColor: theme.palette.action.hover,
+            color: theme.palette.text.secondary,
+            fontSize: 10.5,
+            fontWeight: 900,
+            letterSpacing: "0.045em",
+            whiteSpace: "nowrap",
+          },
+        },
+      },
+      MuiTab: {
+        styleOverrides: { root: { minHeight: 44, fontWeight: 750, textTransform: "none" } },
+      },
+      MuiTabs: {
+        styleOverrides: { indicator: { height: 3, borderRadius: 3 } },
+      },
+    },
+  }), [theme]);
 
   useEffect(() => {
     try { window.localStorage.setItem(DASHBOARD_VERSION_KEY, "v1"); } catch { /* ignore */ }
@@ -371,7 +447,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
   );
 
   return (
-    <Box data-dashboard-version="v1" sx={{ display: "flex", minHeight: "100vh", width: "100%", bgcolor: "background.default", color: "text.primary", overflowX: "clip" }}>
+    <ThemeProvider theme={v1Theme}>
+      <Box data-dashboard-version="v1" sx={{ display: "flex", minHeight: "100vh", width: "100%", bgcolor: "background.default", color: "text.primary", overflowX: "clip" }}>
       <Drawer
         variant="temporary"
         anchor={theme.direction === "rtl" ? "right" : "left"}
@@ -458,6 +535,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
           </Typography>
         </Box>
       </Box>
-    </Box>
+      </Box>
+    </ThemeProvider>
   );
 }
