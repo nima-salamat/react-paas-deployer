@@ -412,10 +412,47 @@ export default function ReadyAppInstallation() {
 
   if (!installation) {
     return (
-      <Container maxWidth="md" sx={{ py: 4 }}>
-        <Button startIcon={<ArrowBackRoundedIcon />} onClick={() => navigate(appCatalogEntry)}>Apps</Button>
-        <Alert severity="error" sx={{ mt: 2, borderRadius: 2 }}>{error || "Installation not found."}</Alert>
-      </Container>
+      <TranslatedTextTree>
+        <Container maxWidth="md" sx={{ py: 4 }}>
+          <Button startIcon={<ArrowBackRoundedIcon />} onClick={() => navigate(appCatalogEntry)}>Apps</Button>
+          <Stack spacing={1.5} sx={{ mt: 2 }}>
+            <Alert severity="error" sx={{ borderRadius: 2 }}>
+              {error || "Installation details could not be loaded."}
+            </Alert>
+            <Paper variant="outlined" sx={{ p: 2, borderRadius: 2.5 }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 850 }}>
+                Cleanup is still available
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 1.5 }}>
+                The service list could not be retrieved. You can still ask the platform to clean up this installation using its ID.
+              </Typography>
+              <Button
+                color="error"
+                variant="outlined"
+                startIcon={<DeleteOutlineRoundedIcon />}
+                onClick={() => setActionDialog("delete")}
+                disabled={deleting}
+              >
+                {deleting ? "Starting cleanup…" : "Cleanup"}
+              </Button>
+            </Paper>
+          </Stack>
+          <Dialog open={actionDialog === "delete"} onClose={() => !deleting && setActionDialog(null)} maxWidth="sm" fullWidth>
+            <DialogTitle sx={{ fontWeight: 900 }}>Clean up this app?</DialogTitle>
+            <DialogContent>
+              <Typography color="text.secondary">
+                The platform will remove the managed resources for this installation. If cleanup is asynchronous, its status will be tracked automatically.
+              </Typography>
+            </DialogContent>
+            <DialogActions sx={{ p: 2 }}>
+              <Button onClick={() => setActionDialog(null)} disabled={deleting}>Keep installation</Button>
+              <Button color="error" variant="contained" onClick={deleteInstallation} disabled={deleting}>
+                {deleting ? "Starting…" : "Start cleanup"}
+              </Button>
+            </DialogActions>
+          </Dialog>
+        </Container>
+      </TranslatedTextTree>
     );
   }
 
@@ -716,7 +753,7 @@ export default function ReadyAppInstallation() {
             </Button>
           )}
 
-          {["running", "stopping", "stopped", "degraded", "failed"].includes(status) && (
+          {["running", "stopping", "stopped", "degraded", "failed", "cancelled"].includes(status) && !deletionPending && (
             <Button
               color="error"
               variant="outlined"
@@ -725,7 +762,7 @@ export default function ReadyAppInstallation() {
               disabled={deleting || cancelling || cleanupDeletePending}
               sx={{ alignSelf: "flex-start", borderRadius: 1.7 }}
             >
-              {deleting ? "Deleting…" : cleanupDeletePending ? "Cleaning up…" : "Delete installation"}
+              {deleting || cleanupDeletePending ? "Cleaning up…" : "Cleanup"}
             </Button>
           )}
           {cleanupDeletePending && (
@@ -761,16 +798,16 @@ export default function ReadyAppInstallation() {
           maxWidth="sm"
           fullWidth
         >
-          <DialogTitle sx={{ fontWeight: 900 }}>Delete this App installation?</DialogTitle>
+          <DialogTitle sx={{ fontWeight: 900 }}>Clean up this app?</DialogTitle>
           <DialogContent>
             <Typography color="text.secondary">
-              This removes the installation record and any remaining managed resources. This action cannot be undone.
+              The platform will remove the installation record and remaining managed resources. This action cannot be undone.
             </Typography>
           </DialogContent>
           <DialogActions sx={{ p: 2 }}>
             <Button onClick={() => setActionDialog(null)} disabled={deleting}>Keep installation</Button>
             <Button color="error" variant="contained" onClick={deleteInstallation} disabled={deleting}>
-              Delete installation
+              {deleting ? "Starting…" : "Start cleanup"}
             </Button>
           </DialogActions>
         </Dialog>

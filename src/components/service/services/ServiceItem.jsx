@@ -1,7 +1,7 @@
 import React, { memo, useState } from "react";
 import TranslatedTextTree from "../../../i18n/TranslatedTextTree.jsx";
 import { useLocale } from "../../../i18n/LocaleProvider.jsx";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink, useLocation } from "react-router-dom";
 import { alpha } from "@mui/material/styles";
 import {
   Dialog,
@@ -56,6 +56,8 @@ function ServiceItem({
   onLeaveShare = null,
 }) {
   const { t } = useLocale();
+  const location = useLocation();
+  const dashboardBase = location.pathname.startsWith("/dashboard/v1") ? "/dashboard/v1" : "/dashboard";
   const planIsObj = s.plan && typeof s.plan === "object";
   const netIsObj = s.network && typeof s.network === "object";
   const planId = planIsObj ? s.plan.id ?? s.plan.pk : s.plan;
@@ -234,9 +236,11 @@ function ServiceItem({
           variant="outlined"
           color="primary"
           component={RouterLink}
-          to={s.application_instance_id
-            ? "/dashboard/ready-apps/installations/" + encodeURIComponent(s.application_instance_id)
-            : "/dashboard/ready-apps/installations"}
+          to={catalogId
+            ? (dashboardBase === "/dashboard/v1" ? dashboardBase + "/plans/catalog/" : dashboardBase + "/ready-apps/") + encodeURIComponent(catalogId)
+            : s.application_instance_id
+              ? dashboardBase + "/ready-apps/installations/" + encodeURIComponent(s.application_instance_id)
+              : dashboardBase + "/ready-apps/installations"}
           startIcon={<AppsIcon fontSize="small" />}
           onClick={(e) => e.stopPropagation()}
           sx={actionBtnSx}

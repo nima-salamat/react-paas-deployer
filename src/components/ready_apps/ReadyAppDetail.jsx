@@ -11,6 +11,8 @@ import {
   Skeleton,
   Stack,
   Typography,
+  Chip,
+  Divider,
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
@@ -19,6 +21,7 @@ import LaunchRoundedIcon from "@mui/icons-material/LaunchRounded";
 import apiRequest from "../customHooks/apiRequest";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import ReadyAppWizard from "./ReadyAppWizard.jsx";
+import NoGlowGlass from "../NoGlowGlass.jsx";
 import ReadyAppBrandMark from "./ReadyAppBrandMark.jsx";
 import PlatformIcon from "../plans/PlatformIcon.jsx";
 
@@ -29,7 +32,7 @@ const API_ROOT =
     .replace(/\/+$/, "");
 const CATALOG_ROOT = API_ROOT + "/api/application-catalog";
 
-function AppLogo({ app, size = 84 }) {
+function AppLogo({ app, size = 58 }) {
   return (    <TranslatedTextTree>
 
     <Box
@@ -48,28 +51,9 @@ function AppLogo({ app, size = 84 }) {
             : "linear-gradient(145deg, rgba(81,129,255,.10), rgba(126,87,255,.07))",
         border: "1px solid",
         borderColor: alpha(theme.palette.primary.main, 0.18),
-        boxShadow: "0 18px 44px rgba(0,0,0,.10)",
       })}
     >
       <ReadyAppBrandMark app={app} size={size * 0.68} />
-    </Box>
-    </TranslatedTextTree>
-  );
-}
-
-function Meta({ label, value }) {
-  const { t } = useLocale();
-  return (    <TranslatedTextTree>
-
-    <Box>
-      <Typography
-        variant="caption"
-        color="text.secondary"
-        sx={{ textTransform: "uppercase", letterSpacing: ".08em", fontWeight: 800 }}
-      >
-        {t(label)}
-      </Typography>
-      <Typography sx={{ mt: .2, fontWeight: 850 }}>{value || "—"}</Typography>
     </Box>
     </TranslatedTextTree>
   );
@@ -157,196 +141,203 @@ export default function ReadyAppDetail() {
     app.variants?.[0];
   const components = app.managed_components || [];
 
-  return (    <TranslatedTextTree>
-
-    <>
-      <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4.5 } }}>
-        <Stack spacing={3}>
-          <Button
-            startIcon={<ArrowBackRoundedIcon />}
-            onClick={() => navigate(catalogReturn)}
-            sx={{ alignSelf: "flex-start", px: 0, fontWeight: 800 }}
-          >
-              {isPlanCatalog ? "Ready App catalog" : "App Library"}
-          </Button>
-
-          <Card
-            variant="outlined"
-            sx={(theme) => ({
-              borderRadius: 5,
-              overflow: "hidden",
-              borderColor: alpha(theme.palette.divider, .85),
-              background:
-                theme.palette.mode === "dark"
-                  ? "linear-gradient(145deg, rgba(16,29,53,.98), rgba(10,19,36,.98))"
-                  : "linear-gradient(145deg, rgba(255,255,255,1), rgba(247,249,255,1))",
-            })}
-          >
-            <Box sx={{ p: { xs: 2.5, md: 4 } }}>
-              <Stack
-                direction={{ xs: "column", md: "row" }}
-                spacing={2.5}
-                alignItems={{ xs: "flex-start", md: "center" }}
+  return (
+    <TranslatedTextTree>
+      <>
+        <Container maxWidth="lg" sx={{ py: { xs: 1.75, md: 3 } }}>
+          <Stack spacing={1.5}>
+            <Stack direction="row" alignItems="center" spacing={1} sx={{ minWidth: 0 }}>
+              <Button
+                size="small"
+                startIcon={<ArrowBackRoundedIcon />}
+                onClick={() => navigate(catalogReturn)}
+                sx={{ flexShrink: 0, fontWeight: 800 }}
               >
-                <AppLogo app={app} />
+                {isPlanCatalog ? "Ready App catalog" : "App Library"}
+              </Button>
+              <Typography variant="caption" color="text.secondary" sx={{ ml: "auto", fontWeight: 800, letterSpacing: ".06em" }}>
+                {t("App overview")}
+              </Typography>
+            </Stack>
 
-                <Box sx={{ minWidth: 0, flex: 1 }}>
-                  <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>
-                    <Typography
-                      component="h1"
-                      sx={{
-                        fontSize: { xs: 31, md: 45 },
-                        lineHeight: 1,
-                        fontWeight: 950,
-                        letterSpacing: "-.05em",
-                      }}
-                    >
-                      {app.name}
-                    </Typography>
-                    {app.software_version && (
-                      <Box
-                        sx={{
-                          px: 1,
-                          py: .45,
-                          borderRadius: 1.6,
-                          bgcolor: "action.hover",
-                          color: "text.secondary",
-                          fontSize: 12,
-                          fontWeight: 800,
-                        }}
-                      >
-                        v{app.software_version}
-                      </Box>
-                    )}
-                  </Stack>
-                  <Typography color="text.secondary" sx={{ mt: 1.2, maxWidth: 680, lineHeight: 1.65 }}>
-                    {t(app.description || "A curated app, ready to deploy.")}
-                  </Typography>
-                </Box>
-
-                <Button
-                  variant="contained"
-                  size="large"
-                  endIcon={<ArrowForwardRoundedIcon />}
-                  onClick={() => setWizardOpen(true)}
-                  disabled={!variant || variant.availability !== "supported"}
-                  sx={{
-                    minWidth: 150,
-                    borderRadius: 2.4,
-                    px: 2.2,
-                    py: 1.2,
-                    fontWeight: 900,
-                    alignSelf: { xs: "stretch", md: "center" },
-                  }}
-                >
-                  Install
-                </Button>
-              </Stack>
-            </Box>
-          </Card>
-
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", md: "1.5fr 1fr" },
-              gap: 2,
-            }}
-          >
-            <Card variant="outlined" sx={{ borderRadius: 4, p: { xs: 2.2, md: 2.8 } }}>
-              <Stack direction="row" spacing={1.1} alignItems="center">
-                <ReadyAppBrandMark app={app} size={24} />
-                <Typography sx={{ fontWeight: 900 }}>Included</Typography>
-              </Stack>
-
-              <Box
-                sx={{
-                  display: "grid",
-                  gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))" },
-                  gap: 1,
-                  mt: 2,
-                }}
-              >
-                {components.map((component) => (
-                  <Box
-                    key={component.label}
-                    sx={{
-                      p: 1.4,
-                      borderRadius: 2.5,
-                      bgcolor: "action.hover",
-                    }}
+            <NoGlowGlass
+              data-ready-app-overview="true"
+              style={{ borderRadius: 20 }}
+            >
+              <Box sx={{ p: { xs: 1.75, sm: 2.25, md: 3 } }}>
+                <Stack spacing={{ xs: 2, md: 2.5 }}>
+                  <Stack
+                    direction={{ xs: "column", md: "row" }}
+                    alignItems={{ xs: "stretch", md: "center" }}
+                    spacing={{ xs: 1.6, md: 2 }}
                   >
-                    <Stack direction="row" spacing={1} alignItems="center">
-                      <PlatformIcon
-                        platformKey={component.id || component.key || component.label}
-                        label={component.label || component.role}
-                        size={19}
-                      />
+                    <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flex: 1, minWidth: 0 }}>
+                      <AppLogo app={app} size={58} />
                       <Box sx={{ minWidth: 0 }}>
-                        <Typography sx={{ fontWeight: 850 }}>{component.label}</Typography>
-                        {component.role && (
-                          <Typography variant="caption" color="text.secondary">
-                            {component.role ? t(component.role) : ""}
-                          </Typography>
-                        )}
+                        <Typography
+                          component="h1"
+                          sx={{
+                            fontSize: { xs: 23, sm: 27, md: 32 },
+                            lineHeight: 1.12,
+                            fontWeight: 900,
+                            letterSpacing: "-.035em",
+                            overflowWrap: "anywhere",
+                          }}
+                        >
+                          {app.name}
+                        </Typography>
+                        <Stack direction="row" spacing={0.7} useFlexGap flexWrap="wrap" sx={{ mt: 0.8 }}>
+                          <Chip size="small" label={t(app.category || "Other")} />
+                          {app.software_version ? (
+                            <Chip size="small" variant="outlined" label={"v" + app.software_version} />
+                          ) : null}
+                          {variant?.availability ? (
+                            <Chip
+                              size="small"
+                              color={variant.availability === "supported" ? "success" : "warning"}
+                              variant="outlined"
+                              label={t(variant.availability === "supported" ? "Available to deploy" : "Unavailable")}
+                            />
+                          ) : null}
+                        </Stack>
                       </Box>
                     </Stack>
+
+                    <Button
+                      variant="contained"
+                      size="medium"
+                      endIcon={<ArrowForwardRoundedIcon />}
+                      onClick={() => setWizardOpen(true)}
+                      disabled={!variant || variant.availability !== "supported"}
+                      sx={{
+                        minWidth: { xs: "100%", md: 154 },
+                        alignSelf: { xs: "stretch", md: "center" },
+                        borderRadius: 2,
+                        px: 2,
+                        py: 1.05,
+                        fontWeight: 850,
+                        flexShrink: 0,
+                      }}
+                    >
+                      Install
+                    </Button>
+                  </Stack>
+
+                  <Typography color="text.secondary" sx={{ maxWidth: 860, lineHeight: 1.65, fontSize: { xs: 13.5, sm: 14 } }}>
+                    {t(app.description || "A curated app, ready to deploy.")}
+                  </Typography>
+
+                  <Divider />
+
+                  <Box
+                    sx={{
+                      display: "grid",
+                      gridTemplateColumns: { xs: "minmax(0, 1fr)", md: "minmax(0, 1.55fr) minmax(220px, .85fr)" },
+                      columnGap: { xs: 2, md: 3.5 },
+                      rowGap: 2.5,
+                    }}
+                  >
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 900, mb: 1.1 }}>
+                        {t("Included components")}
+                      </Typography>
+                      {components.length ? (
+                        <Box
+                          sx={{
+                            display: "grid",
+                            gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))" },
+                            columnGap: 2,
+                          }}
+                        >
+                          {components.map((component, index) => (
+                            <Stack
+                              key={component.id || component.key || component.label || index}
+                              direction="row"
+                              spacing={1}
+                              alignItems="center"
+                              sx={{
+                                minWidth: 0,
+                                py: 1.05,
+                                borderBottom: "1px solid",
+                                borderColor: "divider",
+                              }}
+                            >
+                              <Box sx={{ width: 30, height: 30, flexShrink: 0, display: "grid", placeItems: "center", borderRadius: 1.5, bgcolor: "action.hover" }}>
+                                <PlatformIcon
+                                  platformKey={component.id || component.key || component.label}
+                                  label={component.label || component.role}
+                                  size={18}
+                                />
+                              </Box>
+                              <Box sx={{ minWidth: 0 }}>
+                                <Typography variant="body2" sx={{ fontWeight: 800, overflowWrap: "anywhere" }}>
+                                  {component.label || component.key || component.id}
+                                </Typography>
+                                {component.role ? (
+                                  <Typography variant="caption" color="text.secondary">
+                                    {t(component.role)}
+                                  </Typography>
+                                ) : null}
+                              </Box>
+                            </Stack>
+                          ))}
+                        </Box>
+                      ) : (
+                        <Typography variant="body2" color="text.secondary">
+                          {t("Managed runtime")}
+                        </Typography>
+                      )}
+                    </Box>
+
+                    <Stack spacing={1.2} sx={{ minWidth: 0 }}>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 900 }}>
+                        {t("App information")}
+                      </Typography>
+                      <Stack direction="row" flexWrap="wrap" useFlexGap gap={0.7}>
+                        <Chip size="small" variant="outlined" label={t(app.category || "Other")} />
+                        {app.software_version ? (
+                          <Chip size="small" variant="outlined" label={"v" + app.software_version} />
+                        ) : null}
+                        {variant?.name ? (
+                          <Chip size="small" variant="outlined" label={t(variant.name)} />
+                        ) : null}
+                      </Stack>
+                      {app.links?.documentation ? (
+                        <Link
+                          href={app.links.documentation}
+                          target="_blank"
+                          rel="noreferrer"
+                          sx={{ display: "inline-flex", alignItems: "center", gap: 0.5, fontWeight: 800, width: "fit-content" }}
+                        >
+                          {t("Documentation")}
+                          <LaunchRoundedIcon sx={{ fontSize: 16 }} />
+                        </Link>
+                      ) : null}
+                    </Stack>
                   </Box>
-                ))}
+                </Stack>
               </Box>
+            </NoGlowGlass>
 
-              {!components.length && (
-                <Typography variant="body2" color="text.secondary" sx={{ mt: 1.4 }}>
-                  Managed runtime.
-                </Typography>
-              )}
-            </Card>
+            {variant && variant.availability !== "supported" ? (
+              <Alert severity="warning" sx={{ borderRadius: 2 }}>
+                {t(variant.unavailable_reason || "This app isn't available right now.")}
+              </Alert>
+            ) : null}
+          </Stack>
+        </Container>
 
-            <Card variant="outlined" sx={{ borderRadius: 4, p: { xs: 2.2, md: 2.8 } }}>
-              <Typography sx={{ fontWeight: 900 }}>At a glance</Typography>
-              <Stack direction="row" spacing={4} sx={{ mt: 2.2 }}>
-                <Meta label="Category" value={t(app.category || "other")} />
-                <Meta label="Version" value={app.software_version ? "v" + app.software_version : null} />
-              </Stack>
-
-              {app.links?.documentation && (
-                <Link
-                  href={app.links.documentation}
-                  target="_blank"
-                  rel="noreferrer"
-                  sx={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: .5,
-                    mt: 2.4,
-                    fontWeight: 800,
-                  }}
-                >
-                  Documentation
-                  <LaunchRoundedIcon sx={{ fontSize: 16 }} />
-                </Link>
-              )}
-            </Card>
-          </Box>
-
-          {variant && variant.availability !== "supported" && (
-            <Alert severity="warning" sx={{ borderRadius: 2.5 }}>
-              {t(variant.unavailable_reason || "This app isn't available right now.")}
-            </Alert>
-          )}
-        </Stack>
-      </Container>
-
-      <ReadyAppWizard
-        open={wizardOpen}
-        app={app}
-        initialPlanId={selectedPlanId}
-        onClose={() => setWizardOpen(false)}
-        onOpenInstallation={(installationId) => {
-          setWizardOpen(false);
-          navigate((location.pathname.startsWith("/dashboard/v1") ? "/dashboard/v1" : "/dashboard") + "/ready-apps/installations/" + installationId);
-        }}
-      />
-    </>
+        <ReadyAppWizard
+          open={wizardOpen}
+          app={app}
+          initialPlanId={selectedPlanId}
+          onClose={() => setWizardOpen(false)}
+          onOpenInstallation={(installationId) => {
+            setWizardOpen(false);
+            navigate((location.pathname.startsWith("/dashboard/v1") ? "/dashboard/v1" : "/dashboard") + "/ready-apps/installations/" + installationId);
+          }}
+        />
+      </>
     </TranslatedTextTree>
   );
 }
