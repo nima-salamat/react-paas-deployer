@@ -263,8 +263,8 @@ export default function ReadyApps() {
 
   return (    <TranslatedTextTree>
 
-    <Container maxWidth="lg" sx={{ py: 0 }}>
-      <Stack spacing={1.7}>
+    <Container maxWidth="lg" sx={{ py: isPlanCatalog ? 0 : { xs: 1.25, md: 1.75 } }}>
+      <Stack spacing={isPlanCatalog ? 1.7 : 1.6}>
         {isPlanCatalog ? (
           <DeploymentWorkspaceBar value="ready">
             <Stack
@@ -361,7 +361,7 @@ export default function ReadyApps() {
           sx={{
             width: "100%",
             "& .MuiOutlinedInput-root": {
-              borderRadius: 2,
+              borderRadius: isPlanCatalog ? 2 : 2.5,
               bgcolor: "background.paper",
             },
           }}
