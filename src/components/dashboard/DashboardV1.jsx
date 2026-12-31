@@ -122,10 +122,8 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
   '[data-dashboard-version="v1"] [data-dashboard-surface="ticket-composer"]': {
     borderRadius: "18px !important",
     background: "var(--dashboard-card-background) !important",
-    border: "1px solid var(--dashboard-card-border) !important",
     backdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
     WebkitBackdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
-    boxShadow: "var(--dashboard-card-shadow) !important",
   },
   '[data-dashboard-version="v1"] main .MuiPaper-outlined:not([data-dashboard-surface]), [data-dashboard-version="v1"] main .MuiCard-root:not([data-dashboard-surface]), [data-dashboard-version="v1"] main .dashboard-glass-card:not([data-dashboard-surface]), [data-dashboard-version="v1"] main .dashboard-interactive-card:not([data-dashboard-surface])': {
     borderRadius: "var(--dashboard-card-radius) !important",
