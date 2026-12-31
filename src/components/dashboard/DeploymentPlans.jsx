@@ -480,9 +480,7 @@ export default function DeploymentPlans() {
               <IconButton onClick={() => loadPlans(true)} disabled={loading || refreshing} aria-label={t("Refresh plans")} sx={{ width: 36, height: 36, border: "1px solid", borderColor: "divider", borderRadius: 1.8 }}>
                 {refreshing ? <CircularProgress size={18} /> : <RefreshRoundedIcon fontSize="small" />}
               </IconButton>
-            </Stack>
-
-            <Stack direction="row" alignItems="center" justifyContent="flex-end" gap={0.75} flexWrap="wrap" sx={{ width: { xs: "100%", sm: "auto" } }}>
+              <Stack direction="row" alignItems="center" justifyContent="flex-end" gap={0.75} flexWrap="wrap">
               <Typography variant="caption" color="text.secondary" fontWeight={800}>
                 {t("Resource type")}:
               </Typography>
@@ -502,6 +500,7 @@ export default function DeploymentPlans() {
                 <ToggleButton value="app">{t("Application")}</ToggleButton>
                 <ToggleButton value="db">{t("Database")}</ToggleButton>
               </ToggleButtonGroup>
+              </Stack>
             </Stack>
           </DeploymentWorkspaceBar>
 
