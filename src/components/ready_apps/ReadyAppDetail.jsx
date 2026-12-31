@@ -17,7 +17,7 @@ import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import LaunchRoundedIcon from "@mui/icons-material/LaunchRounded";
 import apiRequest from "../customHooks/apiRequest";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import ReadyAppWizard from "./ReadyAppWizard.jsx";
 import ReadyAppBrandMark from "./ReadyAppBrandMark.jsx";
 import PlatformIcon from "../plans/PlatformIcon.jsx";
@@ -79,6 +79,15 @@ export default function ReadyAppDetail() {
   const { t } = useLocale();
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isPlanCatalog = location.pathname.startsWith("/dashboard/v1/plans/catalog");
+  const selectedPlanId = new URLSearchParams(location.search).get("plan") || "";
+  const catalogBase = isPlanCatalog
+    ? "/dashboard/v1/plans/catalog"
+    : location.pathname.startsWith("/dashboard/v1")
+      ? "/dashboard/v1/ready-apps"
+      : "/dashboard/ready-apps";
+  const catalogReturn = catalogBase + location.search;
   const [app, setApp] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -132,7 +141,7 @@ export default function ReadyAppDetail() {
       <Container maxWidth="md" sx={{ py: 4 }}>
         <Button
           startIcon={<ArrowBackRoundedIcon />}
-          onClick={() => navigate("/dashboard/ready-apps")}
+          onClick={() => navigate(catalogReturn)}
         >
           App Library
         </Button>
@@ -155,7 +164,7 @@ export default function ReadyAppDetail() {
         <Stack spacing={3}>
           <Button
             startIcon={<ArrowBackRoundedIcon />}
-            onClick={() => navigate("/dashboard/ready-apps")}
+            onClick={() => navigate(catalogReturn)}
             sx={{ alignSelf: "flex-start", px: 0, fontWeight: 800 }}
           >
             App Library
@@ -330,10 +339,11 @@ export default function ReadyAppDetail() {
       <ReadyAppWizard
         open={wizardOpen}
         app={app}
+        initialPlanId={selectedPlanId}
         onClose={() => setWizardOpen(false)}
         onOpenInstallation={(installationId) => {
           setWizardOpen(false);
-          navigate("/dashboard/ready-apps/installations/" + installationId);
+          navigate((location.pathname.startsWith("/dashboard/v1") ? "/dashboard/v1" : "/dashboard") + "/ready-apps/installations/" + installationId);
         }}
       />
     </>
