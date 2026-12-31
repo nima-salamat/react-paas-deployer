@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  Avatar, Box, Button, Chip, Divider, Drawer, IconButton, List,
+  Box, Button, Chip, Drawer, IconButton, List,
   ListItemButton, ListItemIcon, ListItemText, Stack, Tooltip, Typography, alpha,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
@@ -13,7 +13,6 @@ import LayersRoundedIcon from "@mui/icons-material/LayersRounded";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import MiscellaneousServicesRoundedIcon from "@mui/icons-material/MiscellaneousServicesRounded";
 import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
-import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
 import SellRoundedIcon from "@mui/icons-material/SellRounded";
 import SmartToyRoundedIcon from "@mui/icons-material/SmartToyRounded";
 import SupportAgentRoundedIcon from "@mui/icons-material/SupportAgentRounded";
