@@ -1154,13 +1154,13 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
               border: "2px solid transparent",
               backgroundClip: "padding-box",
               minHeight: 42,
-              background: theme.palette.mode === "dark"
+              backgroundImage: theme.palette.mode === "dark"
                 ? "linear-gradient(180deg, rgba(145, 180, 255, 0.68), rgba(82, 119, 210, 0.48))"
                 : "linear-gradient(180deg, rgba(91, 132, 207, 0.58), rgba(65, 101, 177, 0.42))",
               transition: "background 160ms ease",
             },
             "&::-webkit-scrollbar-thumb:hover": {
-              background: theme.palette.mode === "dark"
+              backgroundImage: theme.palette.mode === "dark"
                 ? "linear-gradient(180deg, rgba(173, 199, 255, 0.88), rgba(101, 139, 230, 0.72))"
                 : "linear-gradient(180deg, rgba(77, 123, 210, 0.78), rgba(57, 91, 164, 0.66))",
             },
