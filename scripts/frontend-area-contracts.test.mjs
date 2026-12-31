@@ -124,6 +124,12 @@ test("Profile area includes account editing, media management and session manage
   assert.match(source, /direction=\{\{ xs: "row", md: "column" \}\}/);
   assert.match(source, /position: "sticky"/);
   assert.match(source, /new IntersectionObserver/);
+  assert.match(source, /const profileNavigationRef = useRef\(null\)/);
+  assert.match(source, /data-profile-nav-list="true"/);
+  assert.match(source, /data-profile-nav-id=\{id\}/);
+  assert.match(source, /selected\?\.scrollIntoView\([\s\S]*?inline: "center"/);
+  assert.match(source, /scrollSnapType: \{ xs: "x proximity", md: "none" \}/);
+  assert.match(source, /onClick=\{\(\) => setActiveProfileSection\(id\)\}/);
   assert.match(source, /PROFILE_SECTION_IDS\.includes\(hash\)/);
   assert.match(source, /mb: isV1DashboardProfile \? 0 : 3/);
   assert.match(source, /mt: isV1DashboardProfile \? 0 : 2/);
