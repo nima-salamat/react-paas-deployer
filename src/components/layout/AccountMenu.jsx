@@ -153,7 +153,7 @@ export default function AccountMenu({
           paper: {
             sx: {
               mt: 0.75,
-              minWidth: preferences ? 306 : 270,
+              minWidth: preferences ? "min(306px, calc(100vw - 24px))" : "min(270px, calc(100vw - 24px))",
               maxWidth: "min(340px, calc(100vw - 24px))",
               borderRadius: "14px",
               py: 0.6,
