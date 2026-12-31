@@ -9,7 +9,7 @@ import DeploymentPathSwitcher from "./DeploymentPathSwitcher.jsx";
 export default function DeploymentWorkspaceBar({ value, children }) {
   return (
     <Paper
-      className="dashboard-page-toolbar"
+      
       variant="outlined"
       sx={{
         minWidth: 0,
