@@ -269,54 +269,56 @@ export default function DashboardNavbar({
           </Stack>
 
           <Stack direction="row" alignItems="center" spacing={{ xs: 0.4, sm: 0.75 }} sx={{ flexShrink: 0 }}>
+            {!serviceDetail && (
             <Tooltip title={balance == null ? t("Account credit") : `${formatCredit(balance)} ${t("Toman")}`} arrow>
-              <Box
-                component="button"
-                type="button"
-                onClick={() => navigate(dashboardBase + "/usage")}
-                aria-label={balance == null ? t("Open usage and credit") : t("Available credit: ") + formatCredit(balance) + " Toman"}
-                sx={{
-                  appearance: "none",
-                  height: { xs: 36, sm: 38 },
-                  minWidth: { xs: 36, sm: 112 },
-                  maxWidth: { xs: 36, sm: 164 },
-                  px: { xs: 0.5, sm: 1 },
-                  display: "inline-flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: 0.65,
-                  border: "1px solid",
-                  borderColor: alpha(theme.palette.divider, 0.95),
-                  borderRadius: 99,
-                  bgcolor: alpha(theme.palette.background.paper, 0.55),
-                  color: "text.primary",
-                  cursor: "pointer",
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  flexShrink: 0,
-                  "&:hover": {
-                    bgcolor: alpha(theme.palette.primary.main, 0.08),
-                    borderColor: "primary.main",
-                  },
-                }}
-              >
-                <WalletOutlinedIcon sx={{ fontSize: { xs: 19, sm: 18 }, flexShrink: 0, color: "primary.main" }} />
-                <Box sx={{ display: { xs: "none", sm: "block" }, minWidth: 0, textAlign: "start" }}>
-                  <Typography noWrap sx={{ fontSize: 11.5, fontWeight: 850, lineHeight: 1.1 }}>
-                    {balance == null ? "—" : formatCredit(balance)}
-                  </Typography>
-                  <Typography noWrap sx={{ fontSize: 9.5, color: "text.secondary", lineHeight: 1.15 }}>
-                    {t("Toman credit")}
-                  </Typography>
+                <Box
+                  component="button"
+                  type="button"
+                  onClick={() => navigate(dashboardBase + "/usage")}
+                  aria-label={balance == null ? t("Open usage and credit") : t("Available credit: ") + formatCredit(balance) + " Toman"}
+                  sx={{
+                    appearance: "none",
+                    height: { xs: 36, sm: 38 },
+                    minWidth: { xs: 36, sm: 112 },
+                    maxWidth: { xs: 36, sm: 164 },
+                    px: { xs: 0.5, sm: 1 },
+                    display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 0.65,
+                    border: "1px solid",
+                    borderColor: alpha(theme.palette.divider, 0.95),
+                    borderRadius: 99,
+                    bgcolor: alpha(theme.palette.background.paper, 0.55),
+                    color: "text.primary",
+                    cursor: "pointer",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    flexShrink: 0,
+                    "&:hover": {
+                      bgcolor: alpha(theme.palette.primary.main, 0.08),
+                      borderColor: "primary.main",
+                    },
+                  }}
+                >
+                  <WalletOutlinedIcon sx={{ fontSize: { xs: 19, sm: 18 }, flexShrink: 0, color: "primary.main" }} />
+                  <Box sx={{ display: { xs: "none", sm: "block" }, minWidth: 0, textAlign: "start" }}>
+                    <Typography noWrap sx={{ fontSize: 11.5, fontWeight: 850, lineHeight: 1.1 }}>
+                      {balance == null ? "—" : formatCredit(balance)}
+                    </Typography>
+                    <Typography noWrap sx={{ fontSize: 9.5, color: "text.secondary", lineHeight: 1.15 }}>
+                      {t("Toman credit")}
+                    </Typography>
+                  </Box>
                 </Box>
-              </Box>
-            </Tooltip>
-            <LanguageSwitcher buttonSx={navButtonSx} />
-            <ThemeMenuButton
-              themeMode={themeMode}
-              onThemeModeChange={onThemeModeChange}
-              buttonSx={navButtonSx}
-            />
+              </Tooltip>
+              <LanguageSwitcher buttonSx={navButtonSx} />
+              <ThemeMenuButton
+                themeMode={themeMode}
+                onThemeModeChange={onThemeModeChange}
+                buttonSx={navButtonSx}
+              />
+            )}
             <Tooltip title={t("Home")}>
               <IconButton size="small" onClick={() => navigate("/")} sx={navButtonSx} aria-label={t("Home")}>
                 <HomeOutlinedIcon sx={{ fontSize: { xs: 19, sm: 20 } }} />
@@ -329,6 +331,42 @@ export default function DashboardNavbar({
               size={34}
               tooltip={profileName}
               buttonSx={{ ...navButtonSx }}
+              usagePath={dashboardBase + "/usage"}
+              balance={serviceDetail ? balance : undefined}
+              preferences={serviceDetail ? (
+                <Stack spacing={0.85} sx={{ px: 1.15, py: 0.65 }}>
+                  <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
+                    <Typography variant="body2" color="text.secondary" sx={{ fontSize: 12, fontWeight: 750 }}>
+                      {t("Interface language")}
+                    </Typography>
+                    <LanguageSwitcher
+                      buttonSx={{
+                        width: 34,
+                        height: 34,
+                        minWidth: 34,
+                        borderRadius: "10px",
+                        bgcolor: alpha(theme.palette.background.paper, 0.5),
+                      }}
+                    />
+                  </Stack>
+                  <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
+                    <Typography variant="body2" color="text.secondary" sx={{ fontSize: 12, fontWeight: 750 }}>
+                      {t("Change theme")}
+                    </Typography>
+                    <ThemeMenuButton
+                      themeMode={themeMode}
+                      onThemeModeChange={onThemeModeChange}
+                      buttonSx={{
+                        width: 34,
+                        height: 34,
+                        minWidth: 34,
+                        borderRadius: "10px",
+                        bgcolor: alpha(theme.palette.background.paper, 0.5),
+                      }}
+                    />
+                  </Stack>
+                </Stack>
+              ) : null}
             />
           </Stack>
         </Box>
