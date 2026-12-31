@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Box,
   IconButton,
@@ -9,7 +9,6 @@ import {
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useLocation, useNavigate } from "react-router-dom";
-import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import WalletOutlinedIcon from "@mui/icons-material/WalletOutlined";
@@ -55,6 +54,8 @@ export default function DashboardNavbar({
   const dashboardBase = location.pathname.startsWith("/dashboard/v1") ? "/dashboard/v1" : "/dashboard";
   const { profiles } = useProfiles();
   const [balance, setBalance] = useState(null);
+  const [showInlineCredit, setShowInlineCredit] = useState(false);
+  const navbarRowRef = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -88,7 +89,25 @@ export default function DashboardNavbar({
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
-  
+
+  // Keep the service-detail header uncluttered: show credit inline only when
+  // the actual header row has enough room; otherwise AccountMenu owns it.
+  useEffect(() => {
+    if (!serviceDetail) {
+      setShowInlineCredit(false);
+      return undefined;
+    }
+
+    const element = navbarRowRef.current;
+    if (!element || typeof ResizeObserver === "undefined") return undefined;
+
+    const observer = new ResizeObserver(([entry]) => {
+      setShowInlineCredit(entry.contentRect.width >= 720);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [serviceDetail]);
+
   const currentProfile = useMemo(() => {
     if (!Array.isArray(profiles) || profiles.length === 0) return null;
     return [...profiles].sort((a, b) => (a.order ?? 999) - (b.order ?? 999))[0];
@@ -188,6 +207,7 @@ export default function DashboardNavbar({
         }}
       >
         <Box
+          ref={navbarRowRef}
           sx={{
             minHeight: { xs: 56, sm: 62 },
             display: "flex",
@@ -269,9 +289,8 @@ export default function DashboardNavbar({
           </Stack>
 
           <Stack direction="row" alignItems="center" spacing={{ xs: 0.4, sm: 0.75 }} sx={{ flexShrink: 0 }}>
-            {!serviceDetail && (
-              <>
-                <Tooltip title={balance == null ? t("Account credit") : `${formatCredit(balance)} ${t("Toman")}`} arrow>
+            {(!serviceDetail || showInlineCredit) && (
+              <Tooltip title={balance == null ? t("Account credit") : `${formatCredit(balance)} ${t("Toman")}`} arrow>
                 <Box
                   component="button"
                   type="button"
@@ -313,7 +332,10 @@ export default function DashboardNavbar({
                   </Box>
                 </Box>
               </Tooltip>
-              <LanguageSwitcher buttonSx={navButtonSx} />
+            )}
+            {!serviceDetail && (
+              <>
+                <LanguageSwitcher buttonSx={navButtonSx} />
                 <ThemeMenuButton
                   themeMode={themeMode}
                   onThemeModeChange={onThemeModeChange}
@@ -321,11 +343,6 @@ export default function DashboardNavbar({
                 />
               </>
             )}
-            <Tooltip title={t("Home")}>
-              <IconButton size="small" onClick={() => navigate("/")} sx={navButtonSx} aria-label={t("Home")}>
-                <HomeOutlinedIcon sx={{ fontSize: { xs: 19, sm: 20 } }} />
-              </IconButton>
-            </Tooltip>
 
             <AccountMenu
               profilePath="/dashboard/profile"
@@ -334,7 +351,8 @@ export default function DashboardNavbar({
               tooltip={profileName}
               buttonSx={{ ...navButtonSx }}
               usagePath={dashboardBase + "/usage"}
-              balance={serviceDetail ? balance : undefined}
+              balance={serviceDetail && !showInlineCredit ? balance : undefined}
+              homePath={serviceDetail ? "/" : null}
               preferences={serviceDetail ? (
                 <Stack spacing={0.85} sx={{ px: 1.15, py: 0.65 }}>
                   <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
