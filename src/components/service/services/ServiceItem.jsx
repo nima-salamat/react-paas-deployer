@@ -465,9 +465,10 @@ function ServiceItem({
           width: "100%", height: "100%", minHeight: { xs: 220, sm: 240 },
           display: "flex", flexDirection: "column", borderRadius: 2.5, border: "1px solid",
           borderColor: "divider", overflow: "hidden",
-          backgroundImage: (t) => t.palette.mode === "dark"
-            ? "linear-gradient(145deg, rgba(30,41,59,0.55), rgba(15,23,42,0.75))"
-            : "linear-gradient(145deg, #ffffff, #f8fafc)",
+          backgroundColor: (t) => alpha(t.palette.background.paper, t.palette.mode === "dark" ? 0.5 : 0.65),
+          backgroundImage: "none",
+          backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
+          WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
         }}>
         <Box sx={{ p: { xs: 1.5, sm: 2 }, flexGrow: 1, display: "flex", flexDirection: "column",
           minHeight: { xs: 140, sm: 150 }, minWidth: 0 }}>

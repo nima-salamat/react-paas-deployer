@@ -181,8 +181,8 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.match(dashboard, /PaaS Deployer/);
   assert.match(dashboard, /dashboard-ambient-dark\.svg/);
   assert.match(dashboard, /dashboard-ambient-light\.svg/);
-  assert.match(dashboard, /blur\(30px\) saturate\(180%\)/);
-  assert.match(dashboard, /blur\(26px\) saturate\(165%\)/);
+  assert.match(dashboard, /blur\(var\(--dashboard-glass-blur, 18px\)\) saturate\(180%\)/);
+  assert.match(dashboard, /blur\(var\(--dashboard-glass-blur, 18px\)\) saturate\(165%\)/);
   assert.match(dashboard, /component="footer"/);
   assert.doesNotMatch(dashboard, /dashboard-page-toolbar/);
   assert.match(dashboard, /function pageIcon\(pathname, search\)/);
@@ -193,4 +193,31 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.match(dashboard, /letterSpacing: "-0.035em"/);
   assert.doesNotMatch(overview, /Workspace health and recent activity/);
   assert.doesNotMatch(overview, /variant="h4"[^>]*>Overview/);
+  const appearance = read("src/components/dashboard/dashboardAppearance.js");
+  const appearancePanel = read("src/components/dashboard/DashboardAppearanceSettings.jsx");
+  const profile = read("src/components/profile/profile.jsx");
+  const accountMenu = read("src/components/layout/AccountMenu.jsx");
+  const planCards = read("src/components/plans/plans.jsx");
+
+  assert.ok(dashboard.includes("DASHBOARD_APPEARANCE_EVENT"));
+  assert.ok(dashboard.includes("--dashboard-glass-blur"));
+  assert.ok(dashboard.includes("getDashboardBackgroundAsset(theme.palette.mode, appearance.background)"));
+  assert.ok(dashboard.includes('zIndex: 2,\n          isolation: "isolate"'));
+  assert.ok(dashboard.includes('zIndex: 0, isolation: "isolate"'));
+  assert.ok(dashboard.includes("& .dashboard-interactive-card, & .dashboard-glass-card"));
+  assert.ok(dashboard.includes("MuiPopover:"));
+  assert.ok(dashboard.includes("MuiDrawer:"));
+  assert.ok(appearance.includes("localStorage.setItem(DASHBOARD_APPEARANCE_KEY"));
+  assert.ok(appearancePanel.includes("value={appearance.blur}"));
+  assert.ok(appearancePanel.includes("DASHBOARD_BACKGROUNDS.map"));
+  assert.ok(profile.includes("<DashboardAppearanceSettings />"));
+  assert.ok(profile.includes("profile-interface"));
+  assert.ok(accountMenu.includes("blur(var(--dashboard-glass-blur, 18px)) saturate(170%)"));
+  assert.ok(planCards.includes('className="dashboard-interactive-card"'));
+  assert.ok(overview.includes('className="dashboard-glass-card"'));
+  for (const background of ["aurora", "orbit", "mesh", "contour"]) {
+    for (const mode of ["dark", "light"]) {
+      assert.ok(fs.existsSync(path.join(root, `public/dashboard-${background}-${mode}.svg`)));
+    }
+  }
 });

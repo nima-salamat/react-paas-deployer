@@ -64,6 +64,7 @@ import { format, parseISO } from "date-fns";
 import { useLocation, useNavigate } from "react-router-dom";
 import apiRequest from "../customHooks/apiRequest";
 import { useProfiles, resolveProfileImageUrl } from "./profileContext";
+import DashboardAppearanceSettings from "../dashboard/DashboardAppearanceSettings.jsx";
 const API_BASE = `https://${import.meta.env.VITE_API_BASE}/users/`;
 
 const PROFILE_SECTION_IDS = [
@@ -1222,11 +1223,14 @@ const Profile = ({ embedded = false }) => {
     p: { xs: 2.5, sm: 3.5 },
     borderRadius: "14px",
     border: "1px solid",
-    borderColor: "divider",
-    backgroundImage: (t) =>
-      t.palette.mode === "dark"
-        ? "linear-gradient(145deg, rgba(30,41,59,0.55), rgba(15,23,42,0.75))"
-        : "linear-gradient(145deg, #ffffff, #f8fafc)",
+    borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.075 : 0.055),
+    backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.54 : 0.7),
+    backgroundImage: "none",
+    backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
+    WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
+    boxShadow: theme.palette.mode === "dark"
+      ? "0 8px 24px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.03)"
+      : "0 8px 24px rgba(34,52,80,0.055), inset 0 1px 0 rgba(255,255,255,0.54)",
   };
 
   const canUpload = Boolean(newImageFile || originalFile);
@@ -1240,7 +1244,7 @@ const Profile = ({ embedded = false }) => {
     {
       id: "profile-interface",
       label: "Interface",
-      description: "Cursor and display preferences",
+      description: "Cursor, glass and background preferences",
       icon: TuneRoundedIcon,
     },
     {
@@ -1271,7 +1275,7 @@ const Profile = ({ embedded = false }) => {
       )}
       <Container maxWidth={isV1DashboardProfile ? "xl" : "md"} sx={{ py: isV1DashboardProfile ? { xs: 1.5, sm: 2.5, lg: 3 } : { xs: 2, sm: 4 } }}>
         {/* Hero Section */}
-        <Paper elevation={0} sx={{ ...sectionPaper, mb: 3 }}>
+        <Paper className="dashboard-glass-card" elevation={0} sx={{ ...sectionPaper, mb: 3 }}>
           <Stack
             direction={{ xs: "column", sm: "row" }}
             spacing={2.5}
@@ -1372,13 +1376,14 @@ const Profile = ({ embedded = false }) => {
               }}
             >
               <Paper
+                className="dashboard-glass-card"
                 variant="outlined"
                 sx={{
                   p: { xs: 0.55, md: 1.35 },
                   borderRadius: "14px",
                   bgcolor: (theme) => alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.96 : 0.94),
-                  backdropFilter: "blur(18px)",
-                  WebkitBackdropFilter: "blur(18px)",
+                  backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
+                  WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
                   boxShadow: { xs: "0 5px 22px rgba(15,23,42,0.07)", md: "0 8px 28px rgba(15,23,42,0.045)" },
                 }}
               >
@@ -1497,7 +1502,7 @@ const Profile = ({ embedded = false }) => {
           id="profile-account"
           sx={{ minWidth: 0, scrollMarginTop: { xs: "82px", md: "24px" } }}
         >
-          <Paper elevation={0} sx={{ ...sectionPaper, mb: isV1DashboardProfile ? 0 : 3 }}>
+          <Paper className="dashboard-glass-card" elevation={0} sx={{ ...sectionPaper, mb: isV1DashboardProfile ? 0 : 3 }}>
           <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
             <PersonIcon color="primary" />
             <Typography variant="h6" fontWeight={800}>
@@ -1656,7 +1661,7 @@ const Profile = ({ embedded = false }) => {
           id="profile-interface"
           sx={{ minWidth: 0, scrollMarginTop: { xs: "82px", md: "24px" } }}
         >
-          <Paper elevation={0} sx={{ ...sectionPaper, mb: isV1DashboardProfile ? 0 : 3 }}>
+          <Paper className="dashboard-glass-card" elevation={0} sx={{ ...sectionPaper, mb: isV1DashboardProfile ? 0 : 3 }}>
             <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
               <TuneRoundedIcon color="primary" />
               <Typography variant="h6" fontWeight={800}>
@@ -1667,6 +1672,12 @@ const Profile = ({ embedded = false }) => {
             {t("Choose how the mouse cursor is displayed. This preference is stored locally in this browser.")}
           </Typography>
           <CursorPreferencePicker />
+          {isV1DashboardProfile ? (
+            <>
+              <Divider sx={{ my: 2.25, borderColor: alpha(theme.palette.text.primary, 0.08) }} />
+              <DashboardAppearanceSettings />
+            </>
+          ) : null}
           </Paper>
         </Box>
 
@@ -1675,7 +1686,7 @@ const Profile = ({ embedded = false }) => {
           id="profile-photos"
           sx={{ minWidth: 0, scrollMarginTop: { xs: "82px", md: "24px" } }}
         >
-          <Paper elevation={0} sx={{ ...sectionPaper, mb: isV1DashboardProfile ? 0 : 3 }}>
+          <Paper className="dashboard-glass-card" elevation={0} sx={{ ...sectionPaper, mb: isV1DashboardProfile ? 0 : 3 }}>
           <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
             <PhotoLibraryIcon color="primary" />
             <Typography variant="h6" fontWeight={800}>
@@ -1842,7 +1853,7 @@ const Profile = ({ embedded = false }) => {
           id="profile-security"
           sx={{ minWidth: 0, scrollMarginTop: { xs: "82px", md: "24px" } }}
         >
-          <Paper elevation={0} sx={{ ...sectionPaper, mb: 0 }}>
+          <Paper className="dashboard-glass-card" elevation={0} sx={{ ...sectionPaper, mb: 0 }}>
           <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
             <LockIcon color="primary" />
             <Typography variant="h6" fontWeight={800}>
@@ -1898,7 +1909,7 @@ const Profile = ({ embedded = false }) => {
           }}
         >
           {isV1DashboardProfile ? (
-            <Paper elevation={0} sx={{ ...sectionPaper, mb: 0 }}>
+            <Paper className="dashboard-glass-card" elevation={0} sx={{ ...sectionPaper, mb: 0 }}>
               <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.5 }}>
                 <DevicesRoundedIcon color="primary" />
                 <Typography variant="h6" fontWeight={800}>

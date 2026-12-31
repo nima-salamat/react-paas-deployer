@@ -162,10 +162,27 @@ export default function AccountMenu({
               mt: 0.75,
               minWidth: preferences ? "min(306px, calc(100vw - 24px))" : "min(270px, calc(100vw - 24px))",
               maxWidth: "min(340px, calc(100vw - 24px))",
-              borderRadius: "14px",
+              position: "relative",
+              overflow: "hidden",
+              borderRadius: "16px",
               py: 0.6,
               border: "1px solid",
-              borderColor: "divider",
+              borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.085 : 0.06),
+              bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.76 : 0.82),
+              backgroundImage: theme.palette.mode === "dark"
+                ? "linear-gradient(145deg, rgba(43,61,91,0.42), rgba(14,24,41,0.24))"
+                : "linear-gradient(145deg, rgba(255,255,255,0.68), rgba(232,241,255,0.38))",
+              backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
+              WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
+              boxShadow: theme.palette.mode === "dark"
+                ? "0 20px 54px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.055)"
+                : "0 20px 54px rgba(23,42,72,0.16), inset 0 1px 0 rgba(255,255,255,0.72)",
+              "& .MuiMenuItem-root": {
+                borderRadius: "9px",
+                mx: 0.65,
+                transition: "background-color 140ms ease, color 140ms ease",
+                "&:hover": { bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.17 : 0.08) },
+              },
             },
           },
         }}
@@ -206,9 +223,10 @@ export default function AccountMenu({
                     px: 0.9,
                     py: 0.55,
                     border: "1px solid",
-                    borderColor: "divider",
-                    borderRadius: "8px",
-                    bgcolor: "background.paper",
+                    borderColor: alpha(theme.palette.text.primary, 0.07),
+                    borderRadius: "9px",
+                    bgcolor: alpha(theme.palette.background.paper, 0.48),
+                    backdropFilter: "blur(var(--dashboard-glass-blur, 18px))",
                     color: "text.primary",
                     direction: "ltr",
                     fontVariantNumeric: "tabular-nums",

@@ -44,12 +44,13 @@ function StatTile({ icon: Icon, label, value, detail, tone = "primary", loading 
   const color = theme.palette[tone]?.main || theme.palette.primary.main;
   return (
     <Paper
+      className="dashboard-glass-card"
       variant="outlined"
       sx={{
         p: { xs: 1.6, sm: 1.9 }, minWidth: 0, minHeight: 116,
-        borderRadius: "14px", bgcolor: "background.paper",
-        transition: "transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease",
-        "&:hover": { transform: "translateY(-2px)", borderColor: alpha(color, 0.38), boxShadow: "0 9px 26px rgba(15,23,42,0.055)" },
+        borderRadius: "14px",
+        transition: "background-color 160ms ease, transform 160ms ease",
+        "&:hover": { transform: "translateY(-1px)", bgcolor: alpha(color, theme.palette.mode === "dark" ? 0.055 : 0.035) },
       }}
     >
       <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1}>
@@ -74,7 +75,7 @@ function StatTile({ icon: Icon, label, value, detail, tone = "primary", loading 
 
 function Panel({ title, description, action, children, sx = {} }) {
   return (
-    <Paper variant="outlined" sx={{ minWidth: 0, p: { xs: 1.6, sm: 2.1 }, borderRadius: "14px", bgcolor: "background.paper", ...sx }}>
+    <Paper className="dashboard-glass-card" variant="outlined" sx={{ minWidth: 0, p: { xs: 1.6, sm: 2.1 }, borderRadius: "14px", ...sx }}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} sx={{ mb: 1.55 }}>
         <Box sx={{ minWidth: 0 }}>
           <Typography variant="subtitle1" fontWeight={900}>{title}</Typography>
@@ -222,7 +223,7 @@ export default function DashboardV1Overview() {
       <Paper
         elevation={0}
         sx={{
-          position: "relative", overflow: "hidden",
+          position: "relative", isolation: "isolate", overflow: "hidden",
           p: { xs: 2.25, sm: 3, lg: 3.5 },
           borderRadius: { xs: "14px", sm: "16px" },
           color: "#fff",
@@ -234,13 +235,13 @@ export default function DashboardV1Overview() {
             content: '""', position: "absolute",
             width: 330, height: 330, borderRadius: "50%",
             border: "1px solid rgba(255,255,255,0.11)",
-            insetInlineEnd: -95, top: -190,
+            insetInlineEnd: -95, top: -190, pointerEvents: "none",
           },
           "&::after": {
             content: '""', position: "absolute",
             width: 230, height: 230, borderRadius: "50%",
             border: "1px solid rgba(255,255,255,0.12)",
-            insetInlineEnd: 15, bottom: -185,
+            insetInlineEnd: 15, bottom: -185, pointerEvents: "none",
           },
         }}
       >
@@ -429,7 +430,13 @@ export default function DashboardV1Overview() {
             color="inherit"
             sx={{
               p: 1.6, minWidth: 0, borderRadius: "10px", border: "1px solid",
-              borderColor: "divider", bgcolor: "background.paper",
+              borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.075 : 0.055),
+              bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.5 : 0.68),
+              backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
+              WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
+              boxShadow: theme.palette.mode === "dark"
+                ? "0 8px 22px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.03)"
+                : "0 8px 22px rgba(34,52,80,0.055), inset 0 1px 0 rgba(255,255,255,0.54)",
               justifyContent: "flex-start", textAlign: "start", gap: 1.3,
               "&:hover": { borderColor: "primary.main", bgcolor: "action.hover" },
             }}

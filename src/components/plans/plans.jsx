@@ -183,6 +183,7 @@ const PlanCard = memo(function PlanCard({ plan, onCreate }) {
 
   return (
     <Paper
+      className="dashboard-interactive-card"
       elevation={0}
       sx={(theme) => ({
         width: "100%",
@@ -190,41 +191,19 @@ const PlanCard = memo(function PlanCard({ plan, onCreate }) {
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        borderRadius: 2,
+        borderRadius: "16px",
         border: "1px solid",
-        borderColor: "divider",
-        bgcolor: "background.paper",
+        borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.075 : 0.055),
+        bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.54 : 0.7),
+        backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
+        WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
         position: "relative",
+        isolation: "isolate",
         overflow: "hidden",
-        transition:
-          "border-color 180ms ease, background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease",
-        "&:hover": {
-          borderColor: "primary.main",
-          transform: "translateY(-3px)",
-          boxShadow:
-            theme.palette.mode === "dark"
-              ? `0 8px 24px ${alpha(theme.palette.common.black, 0.35)}`
-              : `0 8px 24px ${alpha(theme.palette.primary.main, 0.12)}`,
-          bgcolor:
-            theme.palette.mode === "dark"
-              ? alpha(theme.palette.primary.main, 0.06)
-              : alpha(theme.palette.primary.main, 0.03),
-        },
-        /* Colored top accent that lights up on hover. */
-        "&:before": {
-          content: '""',
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: 3,
-          background: `linear-gradient(90deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-          opacity: 0,
-          transition: "opacity 180ms ease",
-        },
-        "&:hover:before": {
-          opacity: 1,
-        },
+        transition: "background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease",
+        boxShadow: theme.palette.mode === "dark"
+          ? "0 8px 24px rgba(0,0,0,0.17), inset 0 1px 0 rgba(255,255,255,0.035)"
+          : "0 8px 24px rgba(34,52,80,0.06), inset 0 1px 0 rgba(255,255,255,0.58)",
       })}
     >
       <Box sx={{ p: 2, borderBottom: "1px solid", borderColor: "divider" }}>
@@ -712,6 +691,7 @@ export default function PlatformPlans() {
   return (
     <Box sx={{ width: "100%", maxWidth: 1280, mx: "auto", px: { xs: 2, md: 3 }, py: { xs: 2, md: 3 }, boxSizing: "border-box" }}>
       <Paper
+        className="dashboard-glass-card"
         elevation={0}
         sx={{
           p: 2,
@@ -824,6 +804,7 @@ export default function PlatformPlans() {
           }}
         >
           <Paper
+            className="dashboard-glass-card"
             elevation={0}
             sx={{
               p: 2,
@@ -872,6 +853,7 @@ export default function PlatformPlans() {
           )}
 
           <Paper
+            className="dashboard-glass-card"
             elevation={0}
             sx={{
               p: { xs: 1.5, sm: 2 },
