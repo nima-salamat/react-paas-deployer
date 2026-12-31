@@ -4142,3 +4142,21 @@ Object.assign(fa, {
 Object.assign(fa, {
   "Choose how you want to deploy": "روش استقرار را انتخاب کنید"
 });
+
+ 
+Object.assign(fa, {
+  "Search networks…": "جستجوی شبکه‌ها…",
+  "Search networks": "جستجوی شبکه‌ها",
+  "Refresh networks": "رفرش شبکه‌ها",
+  "No networks match your search.": "شبکه‌ای با این عبارت جستجو پیدا نشد.",
+  "Create network": "ایجاد شبکه",
+  "Search volumes by name, path or service…": "جستجوی Volumeها بر اساس نام، مسیر یا سرویس…",
+  "Search volumes": "جستجوی Volumeها",
+  "Refresh volumes": "رفرش Volumeها",
+  "No volumes match your search.": "Volumeای با این عبارت جستجو پیدا نشد.",
+  "Search agents by name, description or status…": "جستجوی ایجنت‌ها بر اساس نام، توضیحات یا وضعیت…",
+  "Search agents": "جستجوی ایجنت‌ها",
+  "Refresh agents": "رفرش ایجنت‌ها",
+  "No Agents match your search.": "ایجنتی با این عبارت جستجو پیدا نشد.",
+  "Add": "افزودن"
+});
