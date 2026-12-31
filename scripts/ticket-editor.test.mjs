@@ -768,7 +768,7 @@ test("V1 ticket conversation keeps the transcript scrollable and the composer in
 
   assert.match(dashboard, /const isTicketDetailRoute =/);
   assert.match(dashboard, /overflowY: isTicketDetailRoute \? "hidden" : "auto"/);
-  assert.match(dashboard, /px: isServiceDetailRoute \|\| isTicketDetailRoute \? 0/);
+  assert.match(dashboard, /px: isServiceDetailRoute \? 0 : isTicketDetailRoute \? 0/);
   assert.match(detail, /height: isV1DashboardRoute \? "100%"/);
   assert.match(detail, /overscrollBehaviorY: "contain"/);
   assert.match(detail, /The footer stays in the layout; only the transcript above it scrolls/);

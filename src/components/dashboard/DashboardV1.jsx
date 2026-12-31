@@ -703,8 +703,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             "&::-webkit-scrollbar-corner": {
               background: "transparent",
             },
-            px: isServiceDetailRoute || isTicketDetailRoute ? 0 : { xs: 1.25, sm: 2, lg: 2.5 },
-            py: isServiceDetailRoute || isTicketDetailRoute ? 0 : { xs: 1.5, sm: 2, lg: 2.5 },
+            px: isServiceDetailRoute ? 0 : isTicketDetailRoute ? 0 : { xs: 1.25, sm: 2, lg: 2.5 },
+            py: isServiceDetailRoute ? 0 : isTicketDetailRoute ? 0 : { xs: 1.5, sm: 2, lg: 2.5 },
             boxSizing: "border-box",
             "& .MuiContainer-root": { width: "100%", maxWidth: "none", px: "0 !important" },
             "& .MuiPaper-root": {
