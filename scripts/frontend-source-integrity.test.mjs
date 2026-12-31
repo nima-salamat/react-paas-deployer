@@ -229,9 +229,12 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.ok(dashboardSidebar.includes('backdropFilter: "none"'));
   assert.ok(dashboardSidebar.includes('"& > *": { position: "relative", zIndex: 1 }'));
   assert.ok(dashboard.includes("getDashboardBackgroundAsset(theme.palette.mode, appearance.background)"));
-  assert.ok(dashboardSidebar.includes('zIndex: 2,\n          isolation: "isolate"'));
+  assert.ok(dashboardSidebar.includes("zIndex: theme.zIndex.drawer"));
   assert.ok(dashboard.includes('zIndex: 0, isolation: "isolate"'));
   assert.ok(dashboard.includes("& .dashboard-interactive-card, & .dashboard-glass-card"));
+  assert.ok(dashboard.includes("blur(var(--dashboard-card-blur, 18px)) saturate(var(--dashboard-card-saturation, 155%))"));
+  const genericCardRule = dashboard.slice(dashboard.indexOf('"& .MuiCard-root": {'), dashboard.indexOf('"& .MuiCardActionArea-root": {'));
+  assert.doesNotMatch(genericCardRule, /backdropFilter|WebkitBackdropFilter/);
   assert.ok(dashboard.includes("MuiPopover:"));
   assert.ok(dashboard.includes("MuiDrawer:"));
   assert.ok(appearance.includes("localStorage.setItem(DASHBOARD_APPEARANCE_KEY"));
@@ -280,9 +283,20 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.ok(dashboardSidebar.includes("onMouseEnter={onPrefetch}"));
   assert.ok(dashboardSidebar.includes("onFocus={onPrefetch}"));
   assert.ok(dashboardSidebar.includes("onTouchStart={onPrefetch}"));
+  const routePrefetch = read("src/components/dashboard/dashboardRoutePrefetch.js");
+  assert.ok(dashboardSidebar.includes("onPointerDown={onPrefetch}"));
+  assert.ok(dashboardSidebar.includes("zIndex: theme.zIndex.drawer"));
+  assert.ok(routePrefetch.includes('import("../tickets/CreateTicket.jsx")'));
+  assert.ok(routePrefetch.includes('import("../tickets/TicketDetail.jsx")'));
+  assert.ok(routePrefetch.includes('import("../ready_apps/ReadyAppDetail.jsx")'));
+  assert.ok(routePrefetch.includes('import("../ready_apps/ReadyAppInstallation.jsx")'));
+  assert.ok(overviewV1.includes("servicesLoading"));
+  assert.ok(overviewV1.includes("statusLoading"));
+  assert.ok(overviewV1.includes("ticketsLoading"));
+  assert.ok(overviewV1.includes("billingLoading"));
+  assert.doesNotMatch(overviewV1, /await Promise\.allSettled\(\s*\[/);
   assert.ok(dashboard.includes("<Suspense"));
   assert.ok(dashboard.includes("<Outlet />"));
-  const routePrefetch = read("src/components/dashboard/dashboardRoutePrefetch.js");
   assert.ok(routePrefetch.includes("export function prefetchDashboardRoute(pathname)"));
   for (const routeChunk of ["DashboardV1Overview.jsx", "UsagePage.jsx", "ReadyAppInstallations.jsx", "Services.jsx", "DeploymentPlans.jsx", "ReadyApps.jsx", "DashboardPersonalization.jsx", "profile.jsx"]) {
     assert.ok(routePrefetch.includes(routeChunk), `Missing route prefetch target: ${routeChunk}`);

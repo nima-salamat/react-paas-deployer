@@ -17,17 +17,20 @@ const routeLoaders = {
   "/dashboard/v1/personalization": () => import("./DashboardPersonalization.jsx"),
   "/dashboard/v1/profile": () => import("../profile/profile.jsx"),
   "/dashboard/v1/tickets": () => import("../tickets/TicketList.jsx"),
+  "/dashboard/v1/tickets/new": () => import("../tickets/CreateTicket.jsx"),
 };
 
 const prefetchPromises = new Map();
 
 function resolveRouteLoader(pathname) {
-  if (routeLoaders[pathname]) return routeLoaders[pathname];
-  if (pathname.startsWith("/dashboard/v1/plans/catalog/")) return routeLoaders["/dashboard/v1/plans/catalog"];
-  if (pathname.startsWith("/dashboard/v1/plans/")) return routeLoaders["/dashboard/v1/plans"];
-  if (pathname.startsWith("/dashboard/v1/tickets/")) return routeLoaders["/dashboard/v1/tickets"];
-  if (pathname.startsWith("/dashboard/v1/services/")) return () => import("../service_detail/ServiceDetail.jsx");
-  if (pathname.startsWith("/dashboard/v1/agents/")) return () => import("../agents/AgentDetail.jsx");
+  const path = String(pathname || "").split(/[?#]/, 1)[0].replace(/\/+$/, "") || "/";
+  if (routeLoaders[path]) return routeLoaders[path];
+  if (path.startsWith("/dashboard/v1/plans/catalog/")) return () => import("../ready_apps/ReadyAppDetail.jsx");
+  if (path.startsWith("/dashboard/v1/plans/")) return routeLoaders["/dashboard/v1/plans"];
+  if (path.startsWith("/dashboard/v1/ready-apps/installations/")) return () => import("../ready_apps/ReadyAppInstallation.jsx");
+  if (path.startsWith("/dashboard/v1/tickets/")) return () => import("../tickets/TicketDetail.jsx");
+  if (path.startsWith("/dashboard/v1/services/")) return () => import("../service_detail/ServiceDetail.jsx");
+  if (path.startsWith("/dashboard/v1/agents/")) return () => import("../agents/AgentDetail.jsx");
   return null;
 }
 
@@ -37,10 +40,9 @@ function resolveRouteLoader(pathname) {
  * after navigation, avoiding a cold import on click.
  */
 export function prefetchDashboardRoute(pathname) {
-  const loader = resolveRouteLoader(String(pathname || ""));
+  const key = String(pathname || "").split(/[?#]/, 1)[0].replace(/\/+$/, "") || "/";
+  const loader = resolveRouteLoader(key);
   if (!loader) return Promise.resolve();
-
-  const key = String(pathname);
   const existing = prefetchPromises.get(key);
   if (existing) return existing;
 
