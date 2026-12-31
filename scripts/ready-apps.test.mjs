@@ -133,7 +133,7 @@ testFn("Ready App detail shows child plans and statuses without a duplicate aggr
 });
 
 
-testFn("Dashboard V1 requires the deployment path before showing compatible plans", () => {
+testFn("Dashboard V1 asks for deployment type first and opens the Ready App catalog directly", () => {
   const app = read("src/App.jsx");
   const shell = read("src/components/dashboard/DashboardV1.jsx");
   const studio = read("src/components/dashboard/DeploymentStudio.jsx");
@@ -145,6 +145,7 @@ testFn("Dashboard V1 requires the deployment path before showing compatible plan
   assert.ok(app.includes('path="plans" element={<DeploymentStudio />}>'));
   assert.ok(app.includes('path="catalog" element={<ReadyApps />}'));
   assert.ok(app.includes('path="catalog/:id" element={<ReadyAppDetail />}'));
+  assert.ok(app.includes('path="ready-apps" element={<Navigate to="/dashboard/v1/plans/catalog" replace />}'));
   assert.ok(studio.includes("<Outlet />"));
   assert.doesNotMatch(studio, /<Tabs|<Tab/);
 
@@ -153,27 +154,35 @@ testFn("Dashboard V1 requires the deployment path before showing compatible plan
   assert.ok(!shell.includes('label: "App catalog"'));
   assert.ok(shell.includes('navigate("/dashboard/v1/plans")'));
 
-  assert.ok(plans.includes('value="project"'));
-  assert.ok(plans.includes('value="ready"'));
+  assert.ok(plans.includes("What would you like to deploy?"));
+  assert.ok(plans.includes('onClick={() => chooseMode(null, "project")}'));
+  assert.ok(plans.includes('onClick={() => chooseMode(null, "ready")}'));
+  assert.ok(plans.includes('const mode = searchParams.get("mode") === "project" ? "project" : ""'));
+  assert.ok(plans.includes("minHeight: \"calc(100dvh - 180px)\""));
   assert.ok(plans.includes('const chooseMode = (_, nextMode)'));
-  assert.ok(plans.includes("Choose one of these paths first."));
+  assert.ok(plans.includes('if (nextMode === "ready")'));
+  assert.ok(plans.includes('navigate("/dashboard/v1/plans/catalog")'));
   assert.ok(plans.includes('{mode ? ('));
   assert.ok(plans.includes("Search plans by name, platform or resources"));
   assert.ok(plans.includes("params: { page, page_size: 100 }"));
   assert.ok(plans.includes("plan_id: planId(selectedPlan)"));
   assert.ok(plans.includes('type === "APP" && !isDatabasePlatform(platformKey)'));
   assert.ok(plans.includes('type === "DB" && isDatabasePlatform(platformKey)'));
-  assert.ok(plans.includes('platformKey === "docker" && (type === "APP" || type === "READY")'));
-  assert.ok(plans.includes('next.set("plan", planId(selectedPlan))'));
   assert.ok(plans.includes("createProjectService(selectedPlan)"));
   assert.doesNotMatch(plans, /<Dialog|DeploymentChoice|What do you want to deploy/);
 
-  assert.ok(catalog.includes("params: { id: selectedPlanId }"));
-  assert.ok(catalog.includes("location.search"));
+  assert.ok(catalog.includes('const isPlanCatalog = location.pathname.startsWith("/dashboard/v1/plans/catalog")'));
+  assert.ok(catalog.includes("const CATALOG_ROOT"));
+  assert.ok(catalog.includes('to={catalogBase + "/" + encodeURIComponent(app.id) + location.search}'));
+  assert.ok(catalog.includes("Deployed Apps"));
+  assert.ok(catalog.includes("startIcon={<RefreshRoundedIcon />}"));
+  assert.doesNotMatch(catalog, /Choose a resource plan first/);
+  assert.ok(catalog.includes("Ready App catalog"));
+
   assert.ok(detail.includes("initialPlanId={selectedPlanId}"));
   assert.ok(detail.includes("catalogReturn"));
+  assert.doesNotMatch(detail, /Choose a resource plan first/);
   assert.ok(wizard.includes("const preferredPlanKey = useMemo"));
   assert.ok(wizard.includes("<Autocomplete"));
-  assert.ok(wizard.includes("From selected plan"));
   assert.ok(wizard.includes("service_plan_ids: servicePlanIds"));
 });
