@@ -4092,3 +4092,10 @@ Object.assign(fa, {
   "Name, platform, CPU, RAM…": "نام، پلتفرم، CPU، RAM…",
   "From selected plan": "از پلن انتخاب‌شده"
 });
+
+
+Object.assign(fa, {
+  "month": "ماه",
+  "Estimated at 730 hours": "برآورد بر اساس ۷۳۰ ساعت کارکرد",
+  "The selected plan is no longer available.": "پلن انتخاب‌شده دیگر در دسترس نیست."
+});
