@@ -270,7 +270,7 @@ export default function TicketDetail() {
 
       {/* Composer */}
       {ticket.status === "closed" ? (
-        <Alert severity="info" sx={{ borderRadius: 2, mx: { xs: 1, sm: 1.5 }, mt: 1, flexShrink: 0 }}>{tr("This ticket is closed.")}</Alert>
+        <Alert severity="info" sx={{ borderRadius: "12px", mx: { xs: 1, sm: 1.5 }, mt: 1, flexShrink: 0 }}>{tr("This ticket is closed.")}</Alert>
       ) : (
         <Box sx={{ flexShrink: 0, mx: { xs: 1, sm: 1.5 }, mt: 1 }}>
           <ChatComposer
