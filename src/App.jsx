@@ -489,7 +489,7 @@ export function App({ prerender = false }) {
               />
               <Route
                 path="dashboard/services/:id"
-                element={<DashboardVersionGate><ServiceDetail themeMode={themeMode} onThemeModeChange={handleThemeModeChange} /></DashboardVersionGate>}
+                element={<ServiceDetail themeMode={themeMode} onThemeModeChange={handleThemeModeChange} />}
               />
 
               <Route
