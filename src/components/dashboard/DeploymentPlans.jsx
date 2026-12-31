@@ -20,28 +20,17 @@ import apiRequest from "../customHooks/apiRequest";
 import PlatformIcon from "../plans/PlatformIcon.jsx";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
 import DeploymentWorkspaceBar from "./DeploymentWorkspaceBar.jsx";
+import {
+  DEPLOYMENT_CATALOG_GRID_SX,
+  DEPLOYMENT_COUNT_CHIP_SX,
+  DEPLOYMENT_REFRESH_BUTTON_SX,
+  DEPLOYMENT_SEARCH_FIELD_SX,
+} from "./deploymentCatalogStyles.js";
 
 const CreateServiceWizard = lazy(() => import("../plans/CreateDeploymentModal.jsx"));
 const API_ROOT = ("https://" + String(import.meta.env.VITE_API_BASE || "").replace(/^https?:\/\//, "")).replace(/\/+$/, "");
 const PLANS_ROOT = API_ROOT + "/plans/";
 const DATABASE_PLATFORMS = new Set(["mysql", "postgresql", "mariadb", "mongodb", "redis", "oracle"]);
-
-// Keep plan cards at a consistent size while letting the available content
-// width decide whether the layout has one, two, or three columns.
-const PLAN_GRID_SX = {
-  display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
-  width: "100%",
-  maxWidth: 1120,
-  mx: "auto",
-  gap: 1.5,
-  alignItems: "stretch",
-  "& > *": {
-    width: "100%",
-    maxWidth: 360,
-    justifySelf: "center",
-  },
-};
 
 function listFrom(payload) {
   if (Array.isArray(payload)) return payload;
@@ -99,8 +88,16 @@ function PlanCard({ plan, mode, onSelect, t, locale }) {
     <Paper
       variant="outlined"
       sx={{
-        minWidth: 0, height: "100%", display: "flex", flexDirection: "column",
-        p: { xs: 1.55, sm: 1.8 }, borderRadius: "14px",
+        minWidth: 0,
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        p: { xs: 2, sm: 2.25 },
+        borderRadius: "14px",
+        bgcolor: theme.palette.mode === "dark"
+          ? alpha(theme.palette.common.white, 0.045)
+          : "#f8fafc",
+        borderColor: alpha(theme.palette.divider, theme.palette.mode === "dark" ? 0.9 : 0.85),
         transition: "transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease",
         "&:hover": {
           transform: "translateY(-2px)",
@@ -509,19 +506,16 @@ export default function DeploymentPlans() {
                   size="small"
                   variant="outlined"
                   label={filteredPlans.length.toLocaleString(locale) + " " + t("plans")}
-                  sx={{ height: 27, fontSize: { xs: 10, sm: 11 }, flexShrink: 0 }}
+                  sx={{ ...DEPLOYMENT_COUNT_CHIP_SX, flexShrink: 0 }}
                 />
                 <IconButton
                   onClick={() => loadPlans(true)}
                   disabled={loading || refreshing}
                   aria-label={t("Refresh plans")}
                   sx={{
-                    width: { xs: 32, sm: 36 },
-                    height: { xs: 32, sm: 36 },
-                    border: "1px solid",
-                    borderColor: "divider",
-                    borderRadius: "9px",
-                    flexShrink: 0,
+                    ...DEPLOYMENT_REFRESH_BUTTON_SX,
+                    width: { xs: 34, sm: 36 },
+                    height: { xs: 34, sm: 36 },
                   }}
                 >
                   {refreshing ? <CircularProgress size={17} /> : <RefreshRoundedIcon fontSize="small" />}
@@ -581,11 +575,18 @@ export default function DeploymentPlans() {
             </Alert>
           ) : null}
 
-          <Stack
-            direction="row"
-            alignItems="center"
-            gap={{ xs: 0.65, sm: 1 }}
-            sx={{ width: "100%", minWidth: 0 }}
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: {
+                xs: "minmax(0, 1fr) auto",
+                sm: "minmax(0, 1fr) 200px",
+              },
+              alignItems: "center",
+              gap: { xs: 0.75, sm: 1 },
+              width: "100%",
+              minWidth: 0,
+            }}
           >
             <TextField
               fullWidth
@@ -597,11 +598,7 @@ export default function DeploymentPlans() {
                 startAdornment: <InputAdornment position="start"><SearchRoundedIcon color="action" fontSize="small" /></InputAdornment>,
                 endAdornment: query ? <InputAdornment position="end"><IconButton size="small" onClick={() => setQuery("")} aria-label={t("Clear search")}>×</IconButton></InputAdornment> : null,
               }}
-              sx={{
-                flex: "1 1 auto",
-                minWidth: 0,
-                "& .MuiInputBase-input": { fontSize: { xs: 12, sm: 14 } },
-              }}
+              sx={DEPLOYMENT_SEARCH_FIELD_SX}
             />
             <Button
               variant="outlined"
@@ -611,10 +608,10 @@ export default function DeploymentPlans() {
               sx={{
                 display: { xs: "inline-flex", sm: "none" },
                 minWidth: 0,
-                minHeight: 40,
+                minHeight: 46,
                 flexShrink: 0,
                 px: 1.1,
-                borderRadius: "9px",
+                borderRadius: "10px",
                 fontSize: 11.5,
                 fontWeight: 800,
                 whiteSpace: "nowrap",
@@ -624,18 +621,22 @@ export default function DeploymentPlans() {
             </Button>
             <TextField
               select
+              fullWidth
               size="small"
               label={t("Platform")}
               value={platform}
               onChange={(event) => setPlatform(event.target.value)}
-              sx={{ display: { xs: "none", sm: "block" }, width: 270, flexShrink: 0 }}
+              sx={{
+                display: { xs: "none", sm: "block" },
+                ...DEPLOYMENT_SEARCH_FIELD_SX,
+              }}
             >
               <MenuItem value="all">{t("All platforms")}</MenuItem>
               {platforms.map((item) => (
                 <MenuItem key={item} value={item}>{item.toUpperCase()}</MenuItem>
               ))}
             </TextField>
-          </Stack>
+          </Box>
 
           {error ? (
             <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => loadPlans(true)}>{t("Retry")}</Button>}>
@@ -652,11 +653,11 @@ export default function DeploymentPlans() {
           ) : null}
 
           {loading ? (
-            <Box sx={PLAN_GRID_SX}>
+            <Box sx={DEPLOYMENT_CATALOG_GRID_SX}>
               {[0,1,2,3,4,5].map((key) => <Skeleton key={key} variant="rounded" height={242} />)}
             </Box>
           ) : filteredPlans.length ? (
-            <Box sx={PLAN_GRID_SX}>
+            <Box sx={DEPLOYMENT_CATALOG_GRID_SX}>
               {filteredPlans.map((plan) => (
                 <PlanCard key={planId(plan)} plan={plan} mode="project" onSelect={selectPlan} t={t} locale={locale} />
               ))}
