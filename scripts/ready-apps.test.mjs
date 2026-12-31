@@ -142,7 +142,9 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   const shell = read("src/components/dashboard/DashboardV1.jsx");
   const accountMenu = read("src/components/layout/AccountMenu.jsx");
   const accountPreferences = read("src/components/layout/AccountPreferences.jsx");
-  assert.ok(shell.includes('isDeploymentArea ? t("Deployment") : t("Control plane")'));
+  assert.doesNotMatch(shell, /headerSectionLabel|t\("Control plane"\)/);
+  assert.match(shell, /fontSize: \{ xs: 18, sm: 21 \}/);
+  assert.match(shell, /letterSpacing: "-0.035em"/);
   assert.ok(shell.includes('import AccountPreferences from "../layout/AccountPreferences.jsx";'));
   assert.ok(shell.includes("<AccountPreferences"));
   assert.doesNotMatch(shell, /import ThemeMenuButton|import LanguageSwitcher/);
