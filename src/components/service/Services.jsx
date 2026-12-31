@@ -1087,7 +1087,7 @@ export default function ServicesListMui({
 
   return (    <TranslatedTextTree>
 
-    <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 3.5 } }}>
+    <Container maxWidth="lg" sx={{ py: { xs: 1, sm: 1.75 } }}>
       <ServicesToolbar
         query={searchDraft}
         setQuery={setSearchDraft}
