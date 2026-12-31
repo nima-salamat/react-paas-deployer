@@ -327,7 +327,7 @@ export default function DashboardNavbar({
           <Stack
             direction="row"
             alignItems="center"
-            spacing={{ xs: 0.35, sm: 0.7 }}
+            spacing={{ xs: 0.4, sm: 0.75 }}
             sx={{
               flexShrink: 0,
               minWidth: 0,
