@@ -308,6 +308,7 @@ export default function TicketDetail() {
             sending={sending}
           />
         )}
+      </Box>
         </Box>
       </NoGlowGlass>
     </Box>
