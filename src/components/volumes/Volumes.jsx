@@ -12,6 +12,7 @@ import {
   DialogTitle,
   FormControl,
   IconButton,
+  InputAdornment,
   InputLabel,
   MenuItem,
   Paper,
@@ -34,7 +35,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import DownloadIcon from "@mui/icons-material/Download";
 import EditIcon from "@mui/icons-material/Edit";
 import RefreshIcon from "@mui/icons-material/Refresh";
-import VolumeIcon from "../VolumeIcon.jsx";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import VolumeFilesDialog from "./VolumeFilesDialog.jsx";
 import VisibilityIcon from "@mui/icons-material/Visibility";
 import LinkOffIcon from "@mui/icons-material/LinkOff";
@@ -151,6 +152,7 @@ export default function Volumes() {
   const [fileError, setFileError] = useState(null);
   const [fileLoading, setFileLoading] = useState(false);
   const [fileVolumeName, setFileVolumeName] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const loadVolumes = useCallback(async () => {
     setLoading(true);
@@ -318,6 +320,22 @@ export default function Volumes() {
     }
   };
 
+  const normalizedSearch = searchQuery.trim().toLocaleLowerCase();
+  const filteredVolumes = normalizedSearch
+    ? volumes.filter((volume) => {
+      const status = statusInfo(volume);
+      return [
+        volume.name,
+        volume.bind,
+        volume.default_bind,
+        volume.mode,
+        volume.default_mode,
+        getServiceName(volume),
+        status.label,
+      ].some((value) => String(value || "").toLocaleLowerCase().includes(normalizedSearch));
+    })
+    : volumes;
+
   const VolumeCard = ({ volume }) => {
     const bind = volume.bind || volume.default_bind || "—";
     const mode = volume.mode || volume.default_mode || "rw";
@@ -432,57 +450,59 @@ export default function Volumes() {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 3 }, px: { xs: 1.5, sm: 3 } }}>
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "stretch", sm: "center" }}
-        spacing={1.5}
-        sx={{ mb: 2.5 }}
+    <Container maxWidth="lg" sx={{ py: { xs: 1, sm: 1.5 }, px: { xs: 1.5, sm: 3 } }}>
+      <Paper
+        elevation={0}
+        sx={{
+          p: { xs: 0.75, sm: 0.9 },
+          mb: { xs: 1.5, sm: 2 },
+          border: "1px solid",
+          borderColor: "divider",
+          borderRadius: "12px",
+          bgcolor: "background.paper",
+        }}
       >
-        <Stack direction="row" spacing={1.25} alignItems="center">
-          <Box
-            sx={{
-              width: 36,
-              height: 36,
-              borderRadius: "9px",
-              display: "grid",
-              placeItems: "center",
-              bgcolor: "primary.main",
-              color: "#fff",
-              flexShrink: 0,
+        <Stack direction="row" spacing={0.75} alignItems="center">
+          <TextField
+            fullWidth
+            size="small"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder={tr("Search volumes by name, path or service…")}
+            inputProps={{ "aria-label": tr("Search volumes") }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchRoundedIcon fontSize="small" color="action" />
+                </InputAdornment>
+              ),
             }}
-          >
-            <VolumeIcon fontSize="small" />
-          </Box>
-          <Box sx={{ minWidth: 0 }}>
-            <Typography
-              variant={isMobile ? "h6" : "h5"}
-              fontWeight={800}
-              sx={{ letterSpacing: "-0.01em", lineHeight: 1.2 }}
-            >
-              Volumes
-            </Typography>
-            <Typography variant="body2" color="text.secondary" noWrap>
-              One volume → one service (exclusive)
-            </Typography>
-          </Box>
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              "& .MuiOutlinedInput-root": {
+                minHeight: 38,
+                borderRadius: "9px",
+                bgcolor: "action.hover",
+              },
+              "& .MuiOutlinedInput-input": { py: 0.85, fontSize: 12.5 },
+            }}
+          />
+          <Tooltip title={tr("Refresh")}>
+            <span>
+              <IconButton
+                onClick={loadVolumes}
+                disabled={loading}
+                size="small"
+                aria-label={tr("Refresh volumes")}
+                sx={{ width: 36, height: 36, border: "1px solid", borderColor: "divider", borderRadius: "9px", flexShrink: 0 }}
+              >
+                <RefreshIcon fontSize="small" />
+              </IconButton>
+            </span>
+          </Tooltip>
         </Stack>
-
-        <IconButton
-          onClick={loadVolumes}
-          disabled={loading}
-          size="small"
-          sx={{
-            border: "1px solid",
-            borderColor: "divider",
-            borderRadius: "9px",
-            alignSelf: { xs: "flex-end", sm: "center" },
-          }}
-        >
-          <RefreshIcon fontSize="small" />
-        </IconButton>
-      </Stack>
+      </Paper>
 
       {error && (
         <Alert
@@ -520,9 +540,14 @@ export default function Volumes() {
         >
           <Typography color="text.secondary">{tr("No volumes yet.")}</Typography>
         </Paper>
+      ) : filteredVolumes.length === 0 ? (
+        <Paper elevation={0} sx={{ p: 3, border: "1px solid", borderColor: "divider", borderRadius: "12px", textAlign: "center" }}>
+          <Typography color="text.secondary">{tr("No volumes match your search.")}</Typography>
+          <Button size="small" onClick={() => setSearchQuery("")} sx={{ mt: 0.75 }}>{tr("Clear search")}</Button>
+        </Paper>
       ) : isMobile || isTablet ? (
         <Box>
-          {volumes.map((volume) => (
+          {filteredVolumes.map((volume) => (
             <VolumeCard key={volume.id ?? volume.pk} volume={volume} />
           ))}
         </Box>
@@ -561,7 +586,7 @@ export default function Volumes() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {volumes.map((volume) => {
+                {filteredVolumes.map((volume) => {
                   const id = volume.id ?? volume.pk;
                   const bind = volume.bind || volume.default_bind || "—";
                   const mode = volume.mode || volume.default_mode || "rw";
