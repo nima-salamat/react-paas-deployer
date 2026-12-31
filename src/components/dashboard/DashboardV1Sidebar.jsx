@@ -222,8 +222,8 @@ export function DashboardV1SidebarContent({ onNavigate }) {
           backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
           WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
           boxShadow: theme.palette.mode === "dark"
-            ? "0 14px 34px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.075)"
-            : "0 14px 34px rgba(34,54,88,0.09), inset 0 1px 0 rgba(255,255,255,0.72)",
+            ? "0 5px 14px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.075)"
+            : "0 5px 14px rgba(34,54,88,0.035), inset 0 1px 0 rgba(255,255,255,0.72)",
           "&::before": {
             content: '""',
             position: "absolute",
@@ -472,9 +472,11 @@ const menuPaperSx = (theme) => {
     WebkitBackdropFilter: "blur(var(--dashboard-menu-bar-blur, 18px)) saturate(var(--dashboard-menu-bar-saturation, 155%))",
   },
   "& > *": { position: "relative", zIndex: 1 },
+  position: "relative",
+  isolation: "isolate",
   boxShadow: theme.palette.mode === "dark"
-    ? "18px 0 50px rgba(0,0,0,0.32)"
-    : "18px 0 50px rgba(34,54,88,0.14)",
+    ? "6px 0 18px rgba(0,0,0,0.16)"
+    : "6px 0 18px rgba(34,54,88,0.055)",
   });
 };
 
