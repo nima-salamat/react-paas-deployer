@@ -831,6 +831,8 @@ test("Service Detail shares the dashboard glass background and surface preferenc
   const detail = read("src/components/service_detail/ServiceDetail.jsx");
   const settings = read("src/components/service_detail/components/SettingsPanel.jsx");
   const shell = read("src/components/service_detail/components/ShellPanel.jsx");
+  const mobileNav = read("src/components/service_detail/components/MobileNavFab.jsx");
+  const toolbar = read("src/components/service_detail/components/ServiceToolbar.jsx");
 
   assert.match(detail, /DASHBOARD_APPEARANCE_EVENT/);
   assert.match(detail, /readDashboardAppearance/);
@@ -848,4 +850,10 @@ test("Service Detail shares the dashboard glass background and surface preferenc
   assert.match(settings, /data-service-detail-glass-variant=\{isAttached \? "info" : undefined\}/);
   assert.match(settings, /data-service-detail-glass-variant="danger"/);
   assert.match(shell, /data-service-detail-glass-exempt="true"/);
+  assert.match(detail, /glassTokens=\{detailGlass\}/);
+  assert.match(mobileNav, /glassTokens = null/);
+  assert.match(mobileNav, /backdropFilter: glassTokens\?\.blur/);
+  assert.match(mobileNav, /background: glassTokens\?\.background/);
+  assert.match(toolbar, /glassTokens = null/);
+  assert.match(toolbar, /backdropFilter: glassTokens\?\.blur/);
 });
