@@ -523,6 +523,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
 
       <AccountMenu
         profilePath="/dashboard/v1/profile"
+        usagePath="/dashboard/v1/usage"
         balance={balance}
         size={32}
         buttonSx={{ border: "1px solid", borderColor: "divider" }}
