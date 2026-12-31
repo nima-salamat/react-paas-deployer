@@ -184,6 +184,7 @@ const PlanCard = memo(function PlanCard({ plan, onCreate }) {
   return (
     <Paper
       className="dashboard-interactive-card"
+      data-dashboard-surface="plan-card"
       elevation={0}
       sx={(theme) => ({
         width: "100%",
