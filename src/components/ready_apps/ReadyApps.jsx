@@ -4,6 +4,7 @@ import { useLocale } from "../../i18n/LocaleProvider.jsx";
 import {
   Alert,
   Box,
+  Paper,
   Button,
   Card,
   CardActionArea,
