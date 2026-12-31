@@ -1,7 +1,7 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert, Box, Button, CardActionArea, Chip, CircularProgress, Drawer, IconButton, InputAdornment,
-  MenuItem, Paper, Skeleton, Stack, TextField, ToggleButton, ToggleButtonGroup,
+  MenuItem, Paper, Skeleton, Stack, TextField, ToggleButton, ToggleButtonGroup, useMediaQuery,
   Typography,
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
@@ -150,6 +150,7 @@ export default function DeploymentPlans() {
   const navigate = useNavigate();
   const { t, language } = useLocale();
   const locale = language === "fa" ? "fa-IR" : "en-US";
+  const isMobile = useMediaQuery((theme) => theme.breakpoints.down("sm"));
   const [searchParams, setSearchParams] = useSearchParams();
   const mode = searchParams.get("mode") === "project" ? "project" : "";
   const resourceKind = searchParams.get("resource") === "db" ? "db" : "app";
@@ -478,31 +479,63 @@ export default function DeploymentPlans() {
       ) : (
         <>
           <DeploymentWorkspaceBar value="project">
-            <Stack direction="row" alignItems="center" justifyContent="flex-end" gap={0.7} flexWrap="wrap" sx={{ width: { xs: "100%", sm: "auto" } }}>
-              <Chip size="small" variant="outlined" label={filteredPlans.length.toLocaleString(locale) + " " + t("plans")} />
-              <IconButton onClick={() => loadPlans(true)} disabled={loading || refreshing} aria-label={t("Refresh plans")} sx={{ width: 36, height: 36, border: "1px solid", borderColor: "divider", borderRadius: 1.8 }}>
-                {refreshing ? <CircularProgress size={18} /> : <RefreshRoundedIcon fontSize="small" />}
-              </IconButton>
-              <Stack direction="row" alignItems="center" justifyContent="flex-end" gap={0.75} flexWrap="wrap">
-              <Typography variant="caption" color="text.secondary" fontWeight={800}>
-                {t("Resource type")}:
-              </Typography>
-              <ToggleButtonGroup
-                exclusive
-                size="small"
-                value={resourceKind}
-                onChange={chooseResourceKind}
-                aria-label={t("Resource type")}
-                sx={{
-                  "& .MuiToggleButton-root": {
-                    px: 1.2, py: 0.45, fontSize: 11.5,
-                    fontWeight: 800, textTransform: "none",
-                  },
-                }}
-              >
-                <ToggleButton value="app">{t("Application")}</ToggleButton>
-                <ToggleButton value="db">{t("Database")}</ToggleButton>
-              </ToggleButtonGroup>
+            <Stack
+              direction="row"
+              alignItems="center"
+              justifyContent="space-between"
+              gap={{ xs: 0.35, sm: 0.7 }}
+              flexWrap="nowrap"
+              sx={{ width: { xs: "100%", sm: "auto" }, minWidth: 0 }}
+            >
+              <Stack direction="row" alignItems="center" gap={{ xs: 0.35, sm: 0.7 }} sx={{ flexShrink: 0 }}>
+                <Chip
+                  size="small"
+                  variant="outlined"
+                  label={filteredPlans.length.toLocaleString(locale) + " " + t("plans")}
+                  sx={{ height: 27, fontSize: { xs: 10, sm: 11 }, flexShrink: 0 }}
+                />
+                <IconButton
+                  onClick={() => loadPlans(true)}
+                  disabled={loading || refreshing}
+                  aria-label={t("Refresh plans")}
+                  sx={{
+                    width: { xs: 32, sm: 36 },
+                    height: { xs: 32, sm: 36 },
+                    border: "1px solid",
+                    borderColor: "divider",
+                    borderRadius: 1.8,
+                    flexShrink: 0,
+                  }}
+                >
+                  {refreshing ? <CircularProgress size={17} /> : <RefreshRoundedIcon fontSize="small" />}
+                </IconButton>
+              </Stack>
+              <Stack direction="row" alignItems="center" justifyContent="flex-end" gap={{ xs: 0.25, sm: 0.75 }} flexWrap="nowrap" sx={{ minWidth: 0 }}>
+                <Typography variant="caption" color="text.secondary" fontWeight={800} sx={{ display: { xs: "none", sm: "inline" }, whiteSpace: "nowrap" }}>
+                  {t("Resource type")}:
+                </Typography>
+                <ToggleButtonGroup
+                  exclusive
+                  size="small"
+                  value={resourceKind}
+                  onChange={chooseResourceKind}
+                  aria-label={t("Resource type")}
+                  sx={{
+                    flexShrink: 0,
+                    "& .MuiToggleButton-root": {
+                      minWidth: 0,
+                      px: { xs: 0.75, sm: 1.2 },
+                      py: 0.45,
+                      fontSize: { xs: 10, sm: 11.5 },
+                      fontWeight: 800,
+                      textTransform: "none",
+                      whiteSpace: "nowrap",
+                    },
+                  }}
+                >
+                  <ToggleButton value="app">{t("Application")}</ToggleButton>
+                  <ToggleButton value="db">{t("Database")}</ToggleButton>
+                </ToggleButtonGroup>
               </Stack>
             </Stack>
           </DeploymentWorkspaceBar>
@@ -531,50 +564,60 @@ export default function DeploymentPlans() {
             </Alert>
           ) : null}
 
-          <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} gap={1}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            gap={{ xs: 0.65, sm: 1 }}
+            sx={{ width: "100%", minWidth: 0 }}
+          >
             <TextField
               fullWidth
               size="small"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={t("Search plans by name, platform or resources…")}
+              placeholder={isMobile ? t("Search plans…") : t("Search plans by name, platform or resources…")}
               InputProps={{
                 startAdornment: <InputAdornment position="start"><SearchRoundedIcon color="action" fontSize="small" /></InputAdornment>,
                 endAdornment: query ? <InputAdornment position="end"><IconButton size="small" onClick={() => setQuery("")} aria-label={t("Clear search")}>×</IconButton></InputAdornment> : null,
               }}
-              sx={{ minWidth: 0 }}
+              sx={{
+                flex: "1 1 auto",
+                minWidth: 0,
+                "& .MuiInputBase-input": { fontSize: { xs: 12, sm: 14 } },
+              }}
             />
-            <Stack direction="row" alignItems="center" justifyContent={{ xs: "flex-end", sm: "flex-start" }} gap={0.65} sx={{ minWidth: { xs: "100%", sm: 270 }, width: { xs: "100%", sm: "auto" } }}>
-              <Button
-                variant="outlined"
-                size="small"
-                startIcon={<TuneRoundedIcon />}
-                onClick={() => setPlatformFilterOpen(true)}
-                sx={{
-                  display: { xs: "inline-flex", sm: "none" },
-                  minHeight: 40,
-                  px: 1.5,
-                  borderRadius: 2,
-                  fontWeight: 800,
-                }}
-              >
-                {platform === "all" ? t("Platform") : platform.toUpperCase()}
-              </Button>
-              <TextField
-                select
-                fullWidth
-                size="small"
-                label={t("Platform")}
-                value={platform}
-                onChange={(event) => setPlatform(event.target.value)}
-                sx={{ display: { xs: "none", sm: "block" }, minWidth: 0 }}
-              >
-                <MenuItem value="all">{t("All platforms")}</MenuItem>
-                {platforms.map((item) => (
-                  <MenuItem key={item} value={item}>{item.toUpperCase()}</MenuItem>
-                ))}
-              </TextField>
-            </Stack>
+            <Button
+              variant="outlined"
+              size="small"
+              startIcon={<TuneRoundedIcon />}
+              onClick={() => setPlatformFilterOpen(true)}
+              sx={{
+                display: { xs: "inline-flex", sm: "none" },
+                minWidth: 0,
+                minHeight: 40,
+                flexShrink: 0,
+                px: 1.1,
+                borderRadius: 2,
+                fontSize: 11.5,
+                fontWeight: 800,
+                whiteSpace: "nowrap",
+              }}
+            >
+              {platform === "all" ? t("Platform") : platform.toUpperCase()}
+            </Button>
+            <TextField
+              select
+              size="small"
+              label={t("Platform")}
+              value={platform}
+              onChange={(event) => setPlatform(event.target.value)}
+              sx={{ display: { xs: "none", sm: "block" }, width: 270, flexShrink: 0 }}
+            >
+              <MenuItem value="all">{t("All platforms")}</MenuItem>
+              {platforms.map((item) => (
+                <MenuItem key={item} value={item}>{item.toUpperCase()}</MenuItem>
+              ))}
+            </TextField>
           </Stack>
 
           {error ? (
