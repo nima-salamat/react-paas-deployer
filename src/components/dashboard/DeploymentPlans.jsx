@@ -17,6 +17,7 @@ import DeveloperBoardRoundedIcon from "@mui/icons-material/DeveloperBoardRounded
 import apiRequest from "../customHooks/apiRequest";
 import PlatformIcon from "../plans/PlatformIcon.jsx";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
+import DeploymentPathSwitcher from "./DeploymentPathSwitcher.jsx";
 
 const CreateServiceWizard = lazy(() => import("../plans/CreateDeploymentModal.jsx"));
 const API_ROOT = ("https://" + String(import.meta.env.VITE_API_BASE || "").replace(/^https?:\/\//, "")).replace(/\/+$/, "");
@@ -258,16 +259,6 @@ export default function DeploymentPlans() {
     setSearchParams(next, { replace: true });
   };
 
-  const chooseMode = (_, nextMode) => {
-    if (!nextMode) return;
-    setPlatform("all");
-    if (nextMode === "ready") {
-      navigate("/dashboard/v1/plans/catalog");
-      return;
-    }
-    updateSearch({ mode: "project", resource: resourceKind });
-  };
-
   const chooseResourceKind = (_, nextKind) => {
     if (!nextKind) return;
     setPlatform("all");
@@ -507,30 +498,7 @@ export default function DeploymentPlans() {
 
           <Paper variant="outlined" sx={{ p: { xs: 1.15, sm: 1.35 }, borderRadius: 2.75, minWidth: 0 }}>
             <Stack direction={{ xs: "column", md: "row" }} alignItems={{ xs: "stretch", md: "center" }} justifyContent="space-between" gap={1.25}>
-              <ToggleButtonGroup
-                exclusive
-                size="small"
-                value="project"
-                onChange={chooseMode}
-                aria-label={t("Deployment type")}
-                sx={{
-                  alignSelf: { xs: "stretch", md: "center" },
-                  "& .MuiToggleButton-root": {
-                    px: { xs: 1.15, sm: 1.5 }, py: 0.75,
-                    fontSize: 11.5, fontWeight: 850, textTransform: "none",
-                    borderRadius: "8px !important",
-                  },
-                }}
-              >
-                <ToggleButton value="project">
-                  <TerminalRoundedIcon sx={{ fontSize: 17, mr: 0.7 }} />
-                  {t("My project")}
-                </ToggleButton>
-                <ToggleButton value="ready">
-                  <AppsRoundedIcon sx={{ fontSize: 17, mr: 0.7 }} />
-                  {t("Ready Apps")}
-                </ToggleButton>
-              </ToggleButtonGroup>
+              <DeploymentPathSwitcher value="project" />
 
               <Stack direction="row" alignItems="center" gap={0.75} flexWrap="wrap">
                 <Typography variant="caption" color="text.secondary" fontWeight={800}>
