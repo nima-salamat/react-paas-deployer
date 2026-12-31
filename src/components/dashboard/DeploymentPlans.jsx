@@ -221,8 +221,8 @@ function ChoiceStackVisual({ items, kind, accent = "primary", compact = false })
         sx={{
           position: "relative",
           zIndex: 1,
-          pl: { xs: 0.8, sm: 1.8 },
-          "& > * + *": { ml: compact ? -0.95 : -1.45 },
+          pl: compact ? 0.3 : 1.8,
+          "& > * + *": { ml: compact ? -1.4 : -1.45 },
         }}
       >
         {items.map((item, index) => (
@@ -236,7 +236,7 @@ function ChoiceStackVisual({ items, kind, accent = "primary", compact = false })
               display: "grid",
               placeItems: "center",
               position: "relative",
-              zIndex: index + 1,
+              zIndex: index === 2 ? 20 : index + 1,
               overflow: "hidden",
               borderRadius: compact ? "9px" : "13px",
               border: "1px solid",
@@ -245,7 +245,7 @@ function ChoiceStackVisual({ items, kind, accent = "primary", compact = false })
               boxShadow: theme.palette.mode === "dark"
                 ? "0 5px 14px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.12)"
                 : "0 5px 14px rgba(15,23,42,.11), inset 0 1px 0 rgba(255,255,255,.95)",
-              transform: `translateY(${offsets[index]}px) rotate(${rotations[index]}deg)`,
+              transform: `translateY(${offsets[index]}px) rotate(${rotations[index]}deg) scale(${index === 2 ? 1.05 : 1})`,
             })}
           >
             {kind === "ready" ? (
