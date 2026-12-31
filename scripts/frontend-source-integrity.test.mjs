@@ -254,6 +254,17 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.ok(dashboard.includes('data-dashboard-surface="nav-item"'));
   assert.ok(dashboard.includes("appearanceSurfaceVariables"));
   assert.ok(dashboard.includes("GlobalStyles"));
+  assert.ok(dashboard.includes("import { prefetchDashboardRoute } from \"./dashboardRoutePrefetch.js\";"));
+  assert.ok(dashboard.includes("onMouseEnter={onPrefetch}"));
+  assert.ok(dashboard.includes("onFocus={onPrefetch}"));
+  assert.ok(dashboard.includes("onTouchStart={onPrefetch}"));
+  assert.ok(dashboard.includes("<Suspense"));
+  assert.ok(dashboard.includes("<Outlet />"));
+  const routePrefetch = read("src/components/dashboard/dashboardRoutePrefetch.js");
+  assert.ok(routePrefetch.includes("export function prefetchDashboardRoute(pathname)"));
+  for (const routeChunk of ["DashboardV1Overview.jsx", "UsagePage.jsx", "ReadyAppInstallations.jsx", "Services.jsx", "DeploymentPlans.jsx", "ReadyApps.jsx", "DashboardPersonalization.jsx", "profile.jsx"]) {
+    assert.ok(routePrefetch.includes(routeChunk), `Missing route prefetch target: ${routeChunk}`);
+  }
   assert.ok(accountMenu.includes("blur(var(--dashboard-glass-blur, 18px)) saturate(170%)"));
   assert.ok(planCards.includes('data-dashboard-surface="plan-card"'));
   assert.ok(read("src/components/service/services/ServiceItem.jsx").includes('data-dashboard-surface="service-card"'));
