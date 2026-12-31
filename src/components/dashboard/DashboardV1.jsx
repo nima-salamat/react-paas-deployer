@@ -93,7 +93,7 @@ function SidebarContent({ onNavigate }) {
       <Stack component="header" direction="row" alignItems="center" spacing={1.25} sx={{ px: 2.2, py: 2.1, flexShrink: 0, borderBottom: "1px solid", borderColor: "divider" }}>
         <Box
           sx={{
-            width: 42, height: 42, borderRadius: 2.5, flexShrink: 0,
+            width: 42, height: 42, borderRadius: "12px", flexShrink: 0,
             display: "grid", placeItems: "center",
             bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.1),
             border: "1px solid", borderColor: alpha(theme.palette.primary.main, 0.18),
@@ -118,13 +118,13 @@ function SidebarContent({ onNavigate }) {
         />
       </Stack>
 
-      <Box component="nav" aria-label={t("Main navigation")} sx={{ px: 1.2, py: 1.35, flex: "1 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", scrollbarWidth: "thin", scrollbarColor: "rgba(127,127,127,.35) transparent", "&::-webkit-scrollbar": { width: 5 }, "&::-webkit-scrollbar-thumb": { borderRadius: 8, bgcolor: "action.disabledBackground" } }}>
+      <Box component="nav" aria-label={t("Main navigation")} sx={{ px: 1.2, py: 1.35, flex: "1 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", scrollbarWidth: "thin", scrollbarColor: "rgba(127,127,127,.35) transparent", "&::-webkit-scrollbar": { width: 5 }, "&::-webkit-scrollbar-thumb": { borderRadius: "4px", bgcolor: "action.disabledBackground" } }}>
         <List disablePadding>
           <ListItemButton
             selected={activePath === "/dashboard/v1"}
             onClick={() => { navigate("/dashboard/v1"); onNavigate?.(); }}
             sx={{
-              minHeight: 44, px: 1.5, borderRadius: 2.2, mb: 1.4,
+              minHeight: 44, px: 1.5, borderRadius: "10px", mb: 1.4,
               "&.Mui-selected": {
                 bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.1),
                 color: "primary.main",
@@ -163,7 +163,7 @@ function SidebarContent({ onNavigate }) {
                       onClick={() => { navigate(path); onNavigate?.(); }}
                       sx={{
                         position: "relative",
-                        minHeight: 40, px: 1.4, mb: 0.25, borderRadius: 2,
+                        minHeight: 40, px: 1.4, mb: 0.25, borderRadius: "9px",
                         color: selected ? "primary.main" : "text.secondary",
                         "&.Mui-selected": {
                           bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.18 : 0.075),
@@ -172,7 +172,7 @@ function SidebarContent({ onNavigate }) {
                           "&::before": {
                             content: '""', position: "absolute",
                             insetBlock: 9, insetInlineStart: 0,
-                            width: 3, borderRadius: 4, bgcolor: "primary.main",
+                            width: 3, borderRadius: "4px", bgcolor: "primary.main",
                           },
                         },
                         "&:hover": { bgcolor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.055 : 0.035) },
@@ -196,12 +196,12 @@ function SidebarContent({ onNavigate }) {
 
       <Box component="footer" sx={{ flexShrink: 0, p: 1.35, borderTop: "1px solid", borderColor: "divider", bgcolor: "background.paper" }}>
         <Box sx={{
-          p: 1.6, mb: 1.2, borderRadius: 2.5,
+          p: 1.6, mb: 1.2, borderRadius: "14px",
           bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.12 : 0.055),
           border: "1px solid", borderColor: alpha(theme.palette.primary.main, 0.12),
         }}>
           <Stack direction="row" alignItems="center" spacing={1}>
-            <Box sx={{ width: 30, height: 30, display: "grid", placeItems: "center", borderRadius: 1.7, bgcolor: "background.paper", color: "primary.main" }}>
+            <Box sx={{ width: 30, height: 30, display: "grid", placeItems: "center", borderRadius: "9px", bgcolor: "background.paper", color: "primary.main" }}>
               <SupportAgentRoundedIcon sx={{ fontSize: 18 }} />
             </Box>
             <Box sx={{ minWidth: 0 }}>
@@ -214,7 +214,7 @@ function SidebarContent({ onNavigate }) {
             size="small"
             variant="contained"
             onClick={() => { navigate("/dashboard/v1/tickets/new"); onNavigate?.(); }}
-            sx={{ mt: 1.25, borderRadius: 1.7, boxShadow: "none", fontSize: 11.5, fontWeight: 850 }}
+            sx={{ mt: 1.25, borderRadius: "9px", boxShadow: "none", fontSize: 11.5, fontWeight: 850 }}
           >
             {t("Create ticket")}
           </Button>
@@ -354,7 +354,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
         styleOverrides: { root: { minHeight: 44, fontWeight: 750, textTransform: "none" } },
       },
       MuiTabs: {
-        styleOverrides: { indicator: { height: 3, borderRadius: 3 } },
+        styleOverrides: { indicator: { height: 3, borderRadius: "3px" } },
       },
     },
   }), [theme]);
@@ -396,7 +396,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
   if (legacyTabPath) return <Navigate to={legacyTabPath} replace />;
 
   const navButtonSx = {
-    width: 36, height: 36, borderRadius: 2,
+    width: 36, height: 36, borderRadius: "9px",
     border: "1px solid", borderColor: "divider",
     color: "text.secondary", bgcolor: "background.paper",
   };
@@ -435,7 +435,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             px: 0.8,
             py: 0.22,
             mb: 0.15,
-            borderRadius: 1,
+            borderRadius: "9px",
             color: "primary.main",
             bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.17 : 0.1),
           }}
@@ -456,7 +456,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
         variant="outlined"
         sx={{
           display: { xs: "none", sm: "inline-flex" },
-          maxWidth: 190, height: 36, borderRadius: 2,
+          maxWidth: 190, height: 36, borderRadius: "9px",
           fontWeight: 850, fontSize: 11.5, cursor: "pointer",
           borderColor: "divider", bgcolor: "background.paper",
           "& .MuiChip-icon": { color: "primary.main", fontSize: 17 },
@@ -470,7 +470,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
         onClick={() => navigate("/dashboard/v1/plans")}
         sx={{
           flexShrink: 0, minHeight: 36, px: { xs: 1.1, sm: 1.6 },
-          borderRadius: 2, boxShadow: "none", fontWeight: 850, fontSize: 11.5,
+          borderRadius: "9px", boxShadow: "none", fontWeight: 850, fontSize: 11.5,
           "& .MuiButton-startIcon": { mr: { xs: 0.4, sm: 0.8 }, ml: { xs: 0, sm: -0.5 } },
         }}
       >
@@ -591,8 +591,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             "& .MuiButton-contained": { boxShadow: "none", "&:hover": { boxShadow: "none" } },
             "& .MuiAlert-root": { borderRadius: V1_RADIUS.alert, alignItems: "center" },
             "& .MuiChip-root": { borderRadius: V1_RADIUS.chip, fontWeight: 750 },
-            "& .MuiToggleButton-root": { borderRadius: V1_RADIUS.control },
-            "& .MuiTabs-indicator": { height: 3, borderRadius: 3 },
+            "& .MuiTabs-indicator": { height: 3, borderRadius: "3px" },
             "& .MuiTab-root": { minHeight: 44, fontWeight: 750, textTransform: "none" },
           }}
         >
