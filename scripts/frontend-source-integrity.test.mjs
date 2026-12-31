@@ -261,6 +261,19 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.ok(sidebarScrollRegion.includes('marginInlineEnd: "10px"'));
   assert.ok(sidebarScrollRegion.includes('scrollbarWidth: "thin"'));
   assert.ok(sidebarScrollRegion.includes('"&::-webkit-scrollbar": { width: 5 }'));
+  const contentScrollRegion = dashboard.slice(
+    dashboard.indexOf('data-dashboard-v1-scroll="content"'),
+    dashboard.indexOf('"& .MuiContainer-root"', dashboard.indexOf('data-dashboard-v1-scroll="content"'))
+  );
+  assert.ok(contentScrollRegion.includes('scrollbarWidth: "thin"'));
+  assert.ok(contentScrollRegion.includes('"&::-webkit-scrollbar": {'));
+  assert.ok(contentScrollRegion.includes("width: 8"));
+  assert.ok(contentScrollRegion.includes('"&::-webkit-scrollbar-track": {'));
+  assert.ok(contentScrollRegion.includes('"&::-webkit-scrollbar-thumb": {'));
+  assert.ok(contentScrollRegion.includes('"&::-webkit-scrollbar-thumb:hover": {'));
+  assert.ok(contentScrollRegion.includes('"&::-webkit-scrollbar-button": {'));
+  assert.ok(contentScrollRegion.includes('backgroundClip: "padding-box"'));
+  assert.ok(contentScrollRegion.includes('scrollbarColor: theme.palette.mode === "dark"'));
   assert.ok(dashboard.includes("import { prefetchDashboardRoute } from \"./dashboardRoutePrefetch.js\";"));
   assert.ok(dashboard.includes("onMouseEnter={onPrefetch}"));
   assert.ok(dashboard.includes("onFocus={onPrefetch}"));
