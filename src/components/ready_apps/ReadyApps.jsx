@@ -56,7 +56,7 @@ function AppLogo({ app, size = 58 }) {
         width: size,
         height: size,
         flexShrink: 0,
-        borderRadius: 2.4,
+        borderRadius: "9px",
         display: "grid",
         placeItems: "center",
         position: "relative",
@@ -84,7 +84,7 @@ function AppCard({ app, to }) {
       variant="outlined"
       sx={(theme) => ({
         height: "100%",
-        borderRadius: 2.5,
+        borderRadius: "14px",
         borderColor: alpha(theme.palette.divider, theme.palette.mode === "dark" ? 0.75 : 0.9),
         backgroundColor: theme.palette.background.paper,
         overflow: "hidden",
@@ -291,7 +291,7 @@ export default function ReadyApps() {
                   flexShrink: 0,
                   border: "1px solid",
                   borderColor: "divider",
-                  borderRadius: 1.8,
+                  borderRadius: "9px",
                 }}
               >
                 {refreshing ? <CircularProgress size={18} /> : <RefreshRoundedIcon fontSize="small" />}
@@ -306,7 +306,7 @@ export default function ReadyApps() {
                   flex: { xs: 1, sm: "initial" },
                   minWidth: 0,
                   minHeight: 36,
-                  borderRadius: 1.8,
+                  borderRadius: "9px",
                   px: 1.35,
                   fontWeight: 850,
                 }}
@@ -317,7 +317,7 @@ export default function ReadyApps() {
           </DeploymentWorkspaceBar>
         ) : null}
         {isPlanCatalog && selectedPlanId ? (
-          <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 3, bgcolor: "background.paper" }}>
+          <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: "14px", bgcolor: "background.paper" }}>
             {selectedPlanLoading ? (
               <Skeleton variant="rounded" height={54} />
             ) : selectedPlanError ? (
@@ -327,7 +327,7 @@ export default function ReadyApps() {
             ) : selectedPlan ? (
               <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between" gap={1.25}>
                 <Stack direction="row" spacing={1.1} alignItems="center" sx={{ minWidth: 0 }}>
-                  <Box sx={{ width: 38, height: 38, borderRadius: 2, display: "grid", placeItems: "center", bgcolor: "action.hover", border: "1px solid", borderColor: "divider" }}>
+                  <Box sx={{ width: 38, height: 38, borderRadius: "9px", display: "grid", placeItems: "center", bgcolor: "action.hover", border: "1px solid", borderColor: "divider" }}>
                     <PlatformIcon platformKey={selectedPlan.platform} label={selectedPlan.platform} size={23} />
                   </Box>
                   <Box sx={{ minWidth: 0 }}>
@@ -361,7 +361,7 @@ export default function ReadyApps() {
           sx={{
             width: "100%",
             "& .MuiOutlinedInput-root": {
-              borderRadius: isPlanCatalog ? 2 : 2.5,
+              borderRadius: isPlanCatalog ? "9px" : "10px",
               bgcolor: "background.paper",
             },
           }}
@@ -370,7 +370,7 @@ export default function ReadyApps() {
         {error && (
           <Alert
             severity="error"
-            sx={{ borderRadius: 2.2 }}
+            sx={{ borderRadius: "12px" }}
             action={<Button color="inherit" size="small" onClick={() => load(true)} disabled={loading || refreshing}>Retry</Button>}
           >
             {error}
@@ -380,7 +380,7 @@ export default function ReadyApps() {
         {loading || (refreshing && apps.length === 0) ? (
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))", lg: "repeat(3,minmax(0,1fr))" }, gap: 2 }}>
             {Array.from({ length: 6 }).map((_, index) => (
-              <Card key={index} variant="outlined" sx={{ borderRadius: 2.5, p: 2.5 }}>
+              <Card key={index} variant="outlined" sx={{ borderRadius: "14px", p: 2.5 }}>
                 <Stack spacing={1.5}>
                   <Skeleton variant="rounded" width={58} height={58} />
                   <Skeleton variant="rounded" width="52%" height={28} />
@@ -391,16 +391,16 @@ export default function ReadyApps() {
             ))}
           </Box>
         ) : error && apps.length === 0 ? (
-          <Card variant="outlined" sx={{ borderRadius: 2.5, p: { xs: 3.5, md: 5.5 }, textAlign: "center" }}>
+          <Card variant="outlined" sx={{ borderRadius: "14px", p: { xs: 3.5, md: 5.5 }, textAlign: "center" }}>
             <AppsRoundedIcon sx={{ fontSize: 42, color: "text.disabled" }} />
             <Typography sx={{ mt: 1.4, fontWeight: 900 }}>App library unavailable</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: .5 }}>We couldn’t retrieve the app catalog.</Typography>
-            <Button variant="contained" startIcon={<RefreshRoundedIcon />} onClick={() => load(true)} disabled={refreshing} sx={{ mt: 2, borderRadius: 2 }}>Try again</Button>
+            <Button variant="contained" startIcon={<RefreshRoundedIcon />} onClick={() => load(true)} disabled={refreshing} sx={{ mt: 2, borderRadius: "9px" }}>Try again</Button>
           </Card>
         ) : visibleApps.length === 0 ? (
           <Card
             variant="outlined"
-            sx={{ borderRadius: 2.5, p: { xs: 3.5, md: 5.5 }, textAlign: "center" }}
+            sx={{ borderRadius: "14px", p: { xs: 3.5, md: 5.5 }, textAlign: "center" }}
           >
             <AppsRoundedIcon sx={{ fontSize: 42, color: "text.disabled" }} />
             <Typography sx={{ mt: 1.4, fontWeight: 900 }}>
