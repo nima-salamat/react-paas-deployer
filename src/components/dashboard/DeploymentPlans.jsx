@@ -37,9 +37,10 @@ function planId(plan) {
 }
 
 function isDatabase(plan) {
-  return DATABASE_RE.test(String(plan?.platform || "")) ||
+  return String(plan?.plan_type || "").toUpperCase() === "DB" ||
+    DATABASE_RE.test(String(plan?.platform || "")) ||
     DATABASE_RE.test(String(plan?.plan_type || ""));
-}
+ }
 
 function money(value, locale) {
   const amount = Number(value);
@@ -164,7 +165,6 @@ function DeploymentChoice({ title, description, icon: Icon, onClick, accent = "p
 }
 
 export default function DeploymentPlans() {
-  const theme = useTheme();
   const navigate = useNavigate();
   const { t, language } = useLocale();
   const locale = language === "fa" ? "fa-IR" : "en-US";
