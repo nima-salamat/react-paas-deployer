@@ -1317,7 +1317,7 @@ export default function SimpleHtmlEditor({
       {showToolbarToggle && (
         <Box sx={{
           borderBottom: 1,
-          borderColor: glass ? "rgba(148,163,184,0.16)" : "divider",
+          borderColor: glass ? "rgba(63,133,235,0.25)" : "divider",
         }}>
           <Stack
             direction="row"
@@ -1326,8 +1326,8 @@ export default function SimpleHtmlEditor({
             sx={{
               px: 0.75,
               py: 0.35,
-              bgcolor: glass ? "rgba(148,163,184,0.035)" : "action.hover",
-              backgroundImage: glass ? "linear-gradient(120deg, rgba(255,255,255,0.085), transparent 70%)" : "none",
+              bgcolor: glass ? "rgba(39,111,211,0.12)" : "action.hover",
+              backgroundImage: glass ? "linear-gradient(120deg, rgba(132,194,255,0.18), rgba(36,118,221,0.035) 70%)" : "none",
               minWidth: 0,
             }}
           >
@@ -1367,7 +1367,7 @@ export default function SimpleHtmlEditor({
                 px: 0.5,
                 py: 0.35,
                 bgcolor: glass ? "rgba(148,163,184,0.025)" : "background.paper",
-                backgroundImage: glass ? "linear-gradient(120deg, rgba(255,255,255,0.06), transparent 72%)" : "none",
+                backgroundImage: glass ? "linear-gradient(120deg, rgba(126,190,255,0.15), rgba(34,112,214,0.025) 72%)" : "none",
                 overflowX: "auto",
                 overflowY: "hidden",
                 WebkitOverflowScrolling: "touch",

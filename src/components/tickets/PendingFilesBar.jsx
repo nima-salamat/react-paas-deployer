@@ -47,7 +47,7 @@ export default function PendingFilesBar({ files = [], onRemove, onClear, glass =
               alignItems: "center",
               gap: 0.75,
               border: 1,
-              borderColor: glass ? "rgba(148,163,184,0.2)" : "divider",
+              borderColor: glass ? "rgba(61,134,238,0.34)" : "divider",
               borderRadius: 1.5,
               px: 0.75,
               py: 0.5,
@@ -91,7 +91,7 @@ export default function PendingFilesBar({ files = [], onRemove, onClear, glass =
           label="Clear all"
           onClick={onClear}
           variant="outlined"
-          sx={glass ? { borderColor: "rgba(148,163,184,0.24)", bgcolor: "rgba(148,163,184,0.06)" } : undefined}
+          sx={glass ? { borderColor: "rgba(61,134,238,0.38)", bgcolor: "rgba(47,126,232,0.12)" } : undefined}
         />
       )}
     </Stack>

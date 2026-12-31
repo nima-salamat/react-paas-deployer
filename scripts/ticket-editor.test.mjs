@@ -873,3 +873,20 @@ test("ticket visual surfaces use the package material optics instead of CSS-only
   assert.match(glass, /data-ticket-glass-tone=\{tone\}/);
   assert.match(glass, /Object\.freeze\(\{[\s\S]*?messageReceived[\s\S]*?messageSent/);
 });
+
+test("ticket liquid-glass palette is distinctly blue rather than neutral grey", () => {
+  const glass = read("src/components/tickets/TicketLiquidGlass.jsx");
+  const create = read("src/components/tickets/CreateTicket.jsx");
+  const editor = read("src/components/tickets/SimpleHtmlEditor.jsx");
+  const pending = read("src/components/tickets/PendingFilesBar.jsx");
+
+  assert.match(glass, /rgba\(41,121,230,0\.22\)/);
+  assert.match(glass, /rgba\(54,132,255,0\.12\)/);
+  assert.match(glass, /rgba\(40, 112, 226, 0\.70\)/);
+  assert.match(glass, /saturate: 1\.48/);
+  assert.match(create, /rgba\(35,112,218,0\.16\)/);
+  assert.match(editor, /rgba\(39,111,211,0\.12\)/);
+  assert.match(pending, /rgba\(61,134,238,0\.34\)/);
+  assert.doesNotMatch(editor, /148,163,184/);
+  assert.doesNotMatch(pending, /148,163,184/);
+});

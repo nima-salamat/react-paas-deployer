@@ -20,17 +20,27 @@ const fieldSx = (theme) => ({
   "& .MuiOutlinedInput-root": {
     borderRadius: "12px",
     backgroundColor: theme.palette.mode === "dark"
-      ? "rgba(255,255,255,0.035)"
-      : "rgba(255,255,255,0.34)",
-    transition: "background-color 160ms ease, border-color 160ms ease",
+      ? "rgba(35,112,218,0.16)"
+      : "rgba(91,157,255,0.12)",
+    boxShadow: theme.palette.mode === "dark"
+      ? "inset 0 1px 0 rgba(159,205,255,0.08)"
+      : "inset 0 1px 0 rgba(255,255,255,0.65)",
+    transition: "background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease",
     "& fieldset": {
-      borderColor: alpha(theme.palette.text.primary, 0.13),
+      borderColor: "rgba(74,144,255,0.28)",
+    },
+    "&:hover": {
+      backgroundColor: theme.palette.mode === "dark" ? "rgba(42,128,242,0.21)" : "rgba(91,157,255,0.18)",
     },
     "&:hover fieldset": {
-      borderColor: alpha(theme.palette.primary.main, 0.34),
+      borderColor: "rgba(67,145,255,0.62)",
+    },
+    "&.Mui-focused": {
+      backgroundColor: theme.palette.mode === "dark" ? "rgba(39,116,220,0.24)" : "rgba(82,151,255,0.19)",
+      boxShadow: "inset 0 0 0 1px rgba(66,145,255,0.18)",
     },
     "&.Mui-focused fieldset": {
-      borderColor: alpha(theme.palette.primary.main, 0.72),
+      borderColor: "rgba(59,130,246,0.9)",
     },
   },
 });
@@ -175,8 +185,13 @@ export default function CreateTicket() {
             width: 44,
             height: 44,
             borderRadius: "14px",
-            color: "primary.main",
-            bgcolor: "action.hover",
+            color: "#3989f5",
+            background: (theme) => theme.palette.mode === "dark"
+              ? "linear-gradient(145deg, rgba(40,117,220,0.28), rgba(10,50,112,0.3))"
+              : "linear-gradient(145deg, rgba(101,169,255,0.22), rgba(61,128,235,0.13))",
+            boxShadow: (theme) => theme.palette.mode === "dark"
+              ? "inset 0 1px 0 rgba(175,215,255,0.2), inset 0 0 18px rgba(44,132,255,0.2)"
+              : "inset 0 1px 0 rgba(255,255,255,0.7), inset 0 0 18px rgba(44,132,255,0.12)",
           }}
         >
           <ConfirmationNumberOutlinedIcon />
