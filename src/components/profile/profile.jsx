@@ -532,7 +532,13 @@ const Profile = ({ embedded = false }) => {
   }, [success]);
 
   useEffect(() => {
-    if (!isV1DashboardProfile || typeof window === "undefined") return undefined;
+    if (!error) return undefined;
+    const t = setTimeout(() => setError(""), 4500);
+    return () => clearTimeout(t);
+  }, [error]);
+
+  useEffect(() => {
+    if (!isV1DashboardProfile || loadingUser || loadingProfiles || typeof window === "undefined") return undefined;
 
     const scrollRoot = document.querySelector('[data-dashboard-v1-scroll="content"]');
     const sections = PROFILE_SECTION_IDS
@@ -578,7 +584,7 @@ const Profile = ({ embedded = false }) => {
       observer.disconnect();
       window.removeEventListener("hashchange", syncFromHash);
     };
-  }, [isV1DashboardProfile]);
+  }, [isV1DashboardProfile, loadingUser, loadingProfiles]);
 
   // Keep latest blob URLs for unmount cleanup
   const originalPreviewUrlRef = useRef(originalPreviewUrl);
