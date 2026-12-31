@@ -205,13 +205,14 @@ export default function TicketDetail() {
     <Box
       data-dashboard-surface="ticket-panel"
       sx={{
+        // The V1 Outlet shell now has a definite height; keep this panel bounded to it.
         height: isV1DashboardRoute ? "100%" : {
           xs: "calc(100dvh - 56px)",
           sm: "calc(100dvh - 62px)",
           md: "calc(100dvh - 80px)",
         },
         maxHeight: isV1DashboardRoute ? "100%" : undefined,
-        flex: "1 1 auto",
+        flex: "1 1 0%",
         minHeight: 0,
         width: "100%",
         maxWidth: 1120,

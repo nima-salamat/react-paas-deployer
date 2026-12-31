@@ -801,3 +801,14 @@ test("ticket panels opt into the dashboard glass treatment without enabling glob
     assert.match(source, /data-dashboard-surface="ticket-panel"/);
   }
 });
+
+
+test("V1 ticket detail bounds the Outlet shell so the composer cannot be pushed below the viewport", () => {
+  const dashboard = read("src/components/dashboard/DashboardV1.jsx");
+  const detail = read("src/components/tickets/TicketDetail.jsx");
+
+  assert.match(dashboard, /isTicketDetailRoute \? \{[\s\S]*?flex: "1 1 0%",[\s\S]*?height: "100%",[\s\S]*?minHeight: 0,[\s\S]*?display: "flex",[\s\S]*?flexDirection: "column",[\s\S]*?overflow: "hidden"/);
+  assert.match(detail, /height: isV1DashboardRoute \? "100%"/);
+  assert.match(detail, /flex: "1 1 0%",[\s\S]*?minHeight: 0/);
+  assert.match(detail, /flex: 1,[\s\S]*minHeight: 0,[\s\S]*overflowY: "auto"/);
+});

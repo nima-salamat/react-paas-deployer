@@ -805,7 +805,25 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             "& .MuiTab-root": { minHeight: 44, fontWeight: 750, textTransform: "none" },
           }}
         >
-          <Box sx={{ width: "100%", maxWidth: 1580, mx: "auto", minWidth: 0 }}>
+          <Box
+            sx={{
+              width: "100%",
+              maxWidth: 1580,
+              mx: "auto",
+              minWidth: 0,
+              // Ticket details must receive a definite height from the dashboard
+              // so a long transcript scrolls internally instead of pushing the composer
+              // below the visible area.
+              ...(isTicketDetailRoute ? {
+                flex: "1 1 0%",
+                height: "100%",
+                minHeight: 0,
+                display: "flex",
+                flexDirection: "column",
+                overflow: "hidden",
+              } : {}),
+            }}
+          >
             <Suspense
               fallback={
                 <Stack spacing={2} sx={{ py: { xs: 0.5, sm: 1 } }}>
