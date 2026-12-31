@@ -204,9 +204,9 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
 
   assert.ok(dashboard.includes("DASHBOARD_APPEARANCE_EVENT"));
   assert.ok(dashboard.includes("--dashboard-glass-blur"));
-  const activeNavStyles = dashboard.slice(
-    dashboard.indexOf("function sidebarNavItemSx"),
-    dashboard.indexOf("function SidebarContent")
+  const activeNavStyles = dashboardSidebar.slice(
+    dashboardSidebar.indexOf("function sidebarNavItemSx"),
+    dashboardSidebar.indexOf("function SidebarNavItem")
   );
   assert.ok(!dashboard.includes('import { Glass } from "@samasante/liquid-glass";'));
   assert.ok(!dashboard.includes("SIDEBAR_ACTIVE_GLASS_OPTICS"));
@@ -223,13 +223,13 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.ok(!activeNavStyles.includes("backdropFilter"));
   assert.ok(!activeNavStyles.includes("WebkitBackdropFilter"));
   assert.ok(!activeNavStyles.includes("filter:"));
-  assert.ok(dashboard.includes('selected={activePath === "/dashboard/v1"}'));
-  assert.ok(dashboard.includes("selected={selected}"));
-  assert.ok(dashboard.includes('aria-current={selected ? "page" : undefined}'));
-  assert.ok(dashboard.includes('backdropFilter: "none"'));
-  assert.ok(dashboard.includes('"& > *": { position: "relative", zIndex: 1 }'));
+  assert.ok(dashboardSidebar.includes('selected={activePath === "/dashboard/v1"}'));
+  assert.ok(dashboardSidebar.includes("selected={selected}"));
+  assert.ok(dashboardSidebar.includes('aria-current={selected ? "page" : undefined}'));
+  assert.ok(dashboardSidebar.includes('backdropFilter: "none"'));
+  assert.ok(dashboardSidebar.includes('"& > *": { position: "relative", zIndex: 1 }'));
   assert.ok(dashboard.includes("getDashboardBackgroundAsset(theme.palette.mode, appearance.background)"));
-  assert.ok(dashboard.includes('zIndex: 2,\n          isolation: "isolate"'));
+  assert.ok(dashboardSidebar.includes('zIndex: 2,\n          isolation: "isolate"'));
   assert.ok(dashboard.includes('zIndex: 0, isolation: "isolate"'));
   assert.ok(dashboard.includes("& .dashboard-interactive-card, & .dashboard-glass-card"));
   assert.ok(dashboard.includes("MuiPopover:"));
@@ -252,13 +252,13 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
     assert.ok(appearance.includes(`id: "${surfaceId}"`), `Missing appearance surface: ${surfaceId}`);
   }
   assert.ok(dashboard.includes('data-dashboard-surface="navbar"'));
-  assert.ok(dashboard.includes('data-dashboard-surface-host="menu-bar"'));
+  assert.ok(dashboardSidebar.includes('data-dashboard-surface-host="menu-bar"'));
   assert.ok(dashboard.includes('data-dashboard-surface="nav-item"'));
   assert.ok(dashboard.includes("appearanceSurfaceVariables"));
   assert.ok(dashboard.includes("GlobalStyles"));
   const sidebarScrollRegion = dashboardSidebar.slice(
     dashboardSidebar.indexOf('<Box\n        component="nav"'),
-    dashboard.indexOf('<Box\n        component="footer"')
+    dashboardSidebar.indexOf('<Box\n        component="footer"')
   );
   assert.ok(sidebarScrollRegion.includes('marginInlineEnd: "10px"'));
   assert.ok(sidebarScrollRegion.includes('scrollbarWidth: "thin"'));
@@ -276,12 +276,12 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.ok(contentScrollRegion.includes('"&::-webkit-scrollbar-button": {'));
   assert.ok(contentScrollRegion.includes('backgroundClip: "padding-box"'));
   assert.ok(contentScrollRegion.includes('scrollbarColor: theme.palette.mode === "dark"'));
-  assert.ok(dashboard.includes("import { prefetchDashboardRoute } from \"./dashboardRoutePrefetch.js\";"));
-  assert.ok(dashboard.includes("onMouseEnter={onPrefetch}"));
-  assert.ok(dashboard.includes("onFocus={onPrefetch}"));
-  assert.ok(dashboard.includes("onTouchStart={onPrefetch}"));
+  assert.ok(dashboardSidebar.includes("import { prefetchDashboardRoute } from \"./dashboardRoutePrefetch.js\";"));
+  assert.ok(dashboardSidebar.includes("onMouseEnter={onPrefetch}"));
+  assert.ok(dashboardSidebar.includes("onFocus={onPrefetch}"));
+  assert.ok(dashboardSidebar.includes("onTouchStart={onPrefetch}"));
   assert.ok(dashboard.includes("<Suspense"));
-  assert.ok(dashboard.includes("<Outlet />"));
+  assert.ok(dashboard.includes('<Outlet context={{ onMenuClick: () => setMobileOpen(true) }} />'));
   const routePrefetch = read("src/components/dashboard/dashboardRoutePrefetch.js");
   assert.ok(routePrefetch.includes("export function prefetchDashboardRoute(pathname)"));
   for (const routeChunk of ["DashboardV1Overview.jsx", "UsagePage.jsx", "ReadyAppInstallations.jsx", "Services.jsx", "DeploymentPlans.jsx", "ReadyApps.jsx", "DashboardPersonalization.jsx", "profile.jsx"]) {
