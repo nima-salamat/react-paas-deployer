@@ -19,6 +19,7 @@ test("translates Persian UI labels and preserves surrounding whitespace", () => 
   assert.equal(translateText("Filter by platform", "fa"), "فیلتر بر اساس پلتفرم");
   assert.equal(translateText("Choose a platform to narrow the available plans.", "fa"), "برای محدود کردن پلن‌های موجود، یک پلتفرم انتخاب کنید.");
   assert.equal(translateText("New service", "fa"), "سرویس جدید");
+  assert.equal(translateText("Open usage and billing", "fa"), "مشاهدهٔ مصرف و صورت‌حساب");
   assert.equal(translateText("Installed Apps", "fa"), "اپلیکیشن‌های نصب‌شده");
   assert.equal(translateText("New app", "fa"), "اپلیکیشن جدید");
   assert.equal(translateText("Search plans…", "fa"), "جست‌وجوی پلن…");
