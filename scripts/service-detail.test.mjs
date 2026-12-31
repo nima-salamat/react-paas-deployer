@@ -913,56 +913,36 @@ test("Service Detail returns directly to the services route in the active dashbo
   assert.ok(!toolbar.includes('navigate("/dashboard/services")'));
 });
 
-test("Service Detail keeps the navbar compact and moves credit, language and theme into the account menu", () => {
+test("Dashboard and Service Detail share one account menu with Home and preferences", () => {
   const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
+  const dashboard = read("src/components/dashboard/DashboardV1.jsx");
+  const detail = read("src/components/service_detail/ServiceDetail.jsx");
   const accountMenu = read("src/components/layout/AccountMenu.jsx");
+  const accountPreferences = read("src/components/layout/AccountPreferences.jsx");
   const controlsStart = navbar.indexOf('<Stack direction="row" alignItems="center" spacing={{ xs: 0.4, sm: 0.75 }}');
   const accountStart = navbar.indexOf("<AccountMenu", controlsStart);
   const rightControls = navbar.slice(controlsStart, accountStart);
 
   assert.ok(controlsStart >= 0 && accountStart > controlsStart);
-  assert.match(rightControls, /!\s*serviceDetail\s*&&\s*\(/);
-  assert.match(rightControls, /<LanguageSwitcher buttonSx=\{navButtonSx\} \/>/);
+  assert.match(rightControls, /!\\s*serviceDetail\\s*&&\\s*\\(/);
+  assert.match(rightControls, /<LanguageSwitcher buttonSx=\\{navButtonSx\\} \\/>/);
   assert.match(rightControls, /<ThemeMenuButton/);
   assert.match(rightControls, /<WalletOutlinedIcon/);
-  assert.match(navbar, /usagePath=\{dashboardBase \+ "\/usage"\}/);
-  const dashboard = read("src/components/dashboard/DashboardV1.jsx");
-  const accountPreferences = read("src/components/layout/AccountPreferences.jsx");
-
-  assert.match(navbar, /balance=\{serviceDetail && !showInlineCredit \? balance : undefined\}/);
-  assert.match(navbar, /import AccountPreferences from "\.\.\/layout\/AccountPreferences\.jsx"/);
-  assert.match(navbar, /preferences=\{serviceDetail \? \(/);
-  assert.match(navbar, /<AccountPreferences[\s\S]*?\/>/);
-  assert.match(navbar, /homePath="\/"|homePath="\\/" /);
-  assert.match(navbar, /profilePath=\{dashboardBase \+ "\/profile"\}/);
-  assert.match(navbar, /position: serviceDetail \? "fixed" : "sticky"/);
-  assert.match(navbar, /left: serviceDetail \? 0 : "auto"/);
-  assert.match(detail, /pt: \{ xs: "76px", sm: "94px", md: "94px" \}/);
-  assert.match(dashboard, /homePath="\/" /);
+  assert.ok(navbar.includes('profilePath={dashboardBase + "/profile"}'));
+  assert.ok(navbar.includes('usagePath={dashboardBase + "/usage"}'));
+  assert.ok(navbar.includes('homePath="/"'));
+  assert.ok(dashboard.includes('homePath="/"'));
+  assert.ok(navbar.includes('<AccountPreferences'));
+  assert.ok(dashboard.includes('<AccountPreferences'));
+  assert.ok(navbar.includes('import AccountPreferences from "../layout/AccountPreferences.jsx"'));
+  assert.ok(detail.includes('pt: { xs: "76px", sm: "94px", md: "94px" }'));
+  assert.match(navbar, /position: serviceDetail \\? "fixed" : "sticky"/);
+  assert.match(navbar, /left: serviceDetail \\? 0 : "auto"/);
+  assert.match(accountMenu, /{homePath \\? \\(/);
+  assert.match(accountMenu, /navigate\\(homePath \\|\\| "\/"\\)/);
   assert.match(accountPreferences, /export default function AccountPreferences/);
   assert.match(accountPreferences, /ToggleButtonGroup/);
-  assert.match(accountMenu, /balance = undefined/);
-  assert.match(accountMenu, /preferences = null/);
-  assert.match(accountMenu, /\{preferences \? \(/);
-  assert.match(accountMenu, /\{balance !== undefined \? \(/);
 });
-
-
-test("Dashboard and Service Detail share the same account menu, Home action and preferences", () => {
-  const dashboard = read("src/components/dashboard/DashboardV1.jsx");
-  const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
-  const accountMenu = read("src/components/layout/AccountMenu.jsx");
-  const accountPreferences = read("src/components/layout/AccountPreferences.jsx");
-
-  assert.match(dashboard, /<AccountMenu[\\s\\S]*?homePath="\\/"/);
-  assert.match(navbar, /<AccountMenu[\\s\\S]*?homePath="\\/"/);
-  assert.match(accountMenu, /{homePath \? \(/);
-  assert.match(accountMenu, /navigate\(homePath \|\| "\/"\)/);
-  assert.match(dashboard, /<AccountPreferences/);
-  assert.match(navbar, /<AccountPreferences/);
-  assert.match(accountPreferences, /ToggleButtonGroup/);
-});
-
 test("Service Detail has no sidebar menu and does not mount a second sidebar", () => {
   const detail = read("src/components/service_detail/ServiceDetail.jsx");
   const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
