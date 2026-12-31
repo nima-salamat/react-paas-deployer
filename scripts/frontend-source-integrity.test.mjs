@@ -349,3 +349,40 @@ test("ticket notification socket starts after StrictMode's development cleanup p
   assert.match(source, /timer = setTimeout\(connect, 0\);/);
   assert.match(source, /if \(closed\) return;[\s\S]{0,260}const uid = token \? decodeJwtUserId\(token\) : null;/);
 });
+
+
+test("dashboard Liquid Glass surfaces isolate their lighting and avoid stacked outer halos", () => {
+  const dashboard = read("src/components/dashboard/DashboardV1.jsx");
+  const sidebar = read("src/components/dashboard/DashboardV1Sidebar.jsx");
+  const overview = read("src/components/dashboard/DashboardV1Overview.jsx");
+  const accountMenu = read("src/components/layout/AccountMenu.jsx");
+  const serviceItem = read("src/components/service/services/ServiceItem.jsx");
+  const servicesToolbar = read("src/components/service/services/ServicesToolbar.jsx");
+  const readyApps = read("src/components/ready_apps/ReadyApps.jsx");
+  const installedApps = read("src/components/ready_apps/ReadyAppInstallations.jsx");
+  const profile = read("src/components/profile/profile.jsx");
+  const personalization = read("src/components/dashboard/DashboardPersonalization.jsx");
+  const surfaces = dashboard.slice(
+    dashboard.indexOf("const DASHBOARD_SURFACE_GLOBAL_STYLES = {"),
+    dashboard.indexOf("function pageTitle(")
+  );
+
+  assert.match(surfaces, /data-dashboard-surface\]:not\(\[data-dashboard-surface="nav-item"\]\)[\s\S]*?isolation: "isolate !important"[\s\S]*?overflow: "hidden !important"/);
+  assert.match(surfaces, /data-dashboard-surface-host="menu-bar"[\s\S]*?isolation: "isolate !important"[\s\S]*?overflow: "hidden !important"/);
+  assert.match(surfaces, /::before'[\s\S]*?position: "absolute !important"[\s\S]*?zIndex: "0 !important"/);
+  assert.match(surfaces, /MuiPaper-root \.MuiPaper-outlined[\s\S]*?backdropFilter: "none !important"[\s\S]*?boxShadow: "inset 0 1px 0/);
+  assert.match(dashboard, /frosted:[\s\S]*?inset 0 1px 0/);
+  assert.match(dashboard, /floating:[\s\S]*?inset 0 1px 0/);
+  assert.match(dashboard, /"edge-lit":[\s\S]*?inset 0 0 0 1px/);
+  assert.doesNotMatch(dashboard, /0 15px 34px|0 16px 42px/);
+  assert.match(sidebar, /6px 0 18px/);
+  assert.match(overview, /0 6px 18px rgba\(17, 44, 82, 0\.12\)/);
+  assert.match(accountMenu, /isolation: "isolate"/);
+  assert.match(accountMenu, /0 7px 18px rgba\(0,0,0,0\.2\)/);
+  assert.match(serviceItem, /data-dashboard-surface="service-card"/);
+  assert.match(servicesToolbar, /data-dashboard-surface="service-toolbar"/);
+  assert.match(readyApps, /0 7px 18px/);
+  assert.match(installedApps, /0 7px 18px/);
+  assert.match(profile, /backgroundClip: "padding-box",[\s\S]*?position: "relative",[\s\S]*?isolation: "isolate"/);
+  assert.match(personalization, /inset 0 1px 0/);
+});
