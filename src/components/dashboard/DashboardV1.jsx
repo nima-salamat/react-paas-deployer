@@ -41,59 +41,24 @@ const V1_RADIUS = Object.freeze({
   chip: "7px",
 });
 
-const DASHBOARD_GLASS_RENDER_STYLES = {
-  frosted: { fill: 1, saturation: 155, border: 0.09, highlightLight: 0.58, highlightDark: 0.09, wash: 0.025, shadow: "frosted" },
-  floating: { fill: 0.82, saturation: 180, border: 0.17, highlightLight: 0.76, highlightDark: 0.12, wash: 0.045, shadow: "floating" },
-  "edge-lit": { fill: 0.84, saturation: 168, border: 0.34, highlightLight: 0.88, highlightDark: 0.17, wash: 0.08, shadow: "edge-lit" },
-  smoked: { fill: 1.12, saturation: 118, border: 0.12, highlightLight: 0.24, highlightDark: 0.045, wash: 0.018, shadow: "smoked" },
-  layered: { fill: 0.88, saturation: 172, border: 0.14, highlightLight: 0.7, highlightDark: 0.13, wash: 0.05, shadow: "layered" },
-  clear: { fill: 0.66, saturation: 142, border: 0.065, highlightLight: 0.46, highlightDark: 0.06, wash: 0.018, shadow: "clear" },
-};
-
-// Glass reflections are inset-only: adjacent cards must not merge into one halo.
-const DASHBOARD_GLASS_SHADOWS = (dark) => ({
-  frosted: dark
-    ? "inset 0 1px 0 rgba(255,255,255,0.075), inset 0 -1px 0 rgba(0,0,0,0.14)"
-    : "inset 0 1px 0 rgba(255,255,255,0.84), inset 0 -1px 0 rgba(35,60,100,0.045)",
-  floating: dark
-    ? "inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(0,0,0,0.16), inset 0 0 18px rgba(96,165,250,0.035)"
-    : "inset 0 1px 0 rgba(255,255,255,0.96), inset 0 -1px 0 rgba(40,65,100,0.05), inset 0 0 18px rgba(47,102,255,0.025)",
-  "edge-lit": dark
-    ? "inset 0 0 0 1px rgba(138,180,255,0.17), inset 0 1px 0 rgba(255,255,255,0.16)"
-    : "inset 0 0 0 1px rgba(47,102,255,0.14), inset 0 1px 0 rgba(255,255,255,0.96)",
-  smoked: dark
-    ? "inset 0 1px 0 rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.2)"
-    : "inset 0 1px 0 rgba(255,255,255,0.68), inset 0 -1px 0 rgba(31,48,75,0.055)",
-  layered: dark
-    ? "inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -1px 0 rgba(0,0,0,0.2), inset 0 0 16px rgba(96,165,250,0.035)"
-    : "inset 0 1px 0 rgba(255,255,255,0.96), inset 0 -1px 0 rgba(35,60,100,0.055), inset 0 0 16px rgba(47,102,255,0.025)",
-  clear: dark
-    ? "inset 0 1px 0 rgba(255,255,255,0.055), inset 0 -1px 0 rgba(0,0,0,0.12)"
-    : "inset 0 1px 0 rgba(255,255,255,0.72), inset 0 -1px 0 rgba(34,54,88,0.035)",
-});
-
 function getDashboardAppearanceCssVariables(appearance, theme) {
   const dark = theme.palette.mode === "dark";
-  const shadows = DASHBOARD_GLASS_SHADOWS(dark);
-  const variables = { "--dashboard-glass-blur": appearance.blur + "px" };
+  const variables = {
+    "--dashboard-glass-blur": "0px",
+    "--dashboard-solid-surface": theme.palette.background.paper,
+  };
+
+  // Keep geometry and subtle borders, but do not synthesize light, blur,
+  // translucent glow, or elevation around dashboard widgets.
   for (const definition of DASHBOARD_SURFACES) {
     const config = appearance.surfaces?.[definition.id] || definition.defaults;
-    const preset = DASHBOARD_GLASS_RENDER_STYLES[config.style] || DASHBOARD_GLASS_RENDER_STYLES.frosted;
-    const opacity = Math.min(0.96, Math.max(0.12, Number(config.opacity ?? definition.defaults.opacity) * preset.fill));
-    const paperFill = alpha(theme.palette.background.paper, opacity);
-    const highlight = alpha(theme.palette.common.white, dark ? preset.highlightDark : preset.highlightLight);
-    const colorWash = alpha(theme.palette.primary.main, preset.wash);
-    const background = config.style === "smoked"
-      ? "linear-gradient(145deg, " + alpha(dark ? "#060d19" : "#dfe7f2", Math.min(0.9, opacity)) + ", " + paperFill + " 72%)"
-      : "linear-gradient(145deg, " + highlight + " 0%, " + paperFill + " 54%, " + colorWash + " 100%)";
-    const border = alpha(config.style === "edge-lit" ? theme.palette.primary.main : theme.palette.text.primary, preset.border);
     const prefix = "--dashboard-" + definition.id;
-    variables[prefix + "-blur"] = (config.blur == null ? appearance.blur : config.blur) + "px";
+    variables[prefix + "-blur"] = "0px";
     variables[prefix + "-radius"] = config.radius + "px";
-    variables[prefix + "-saturation"] = preset.saturation + "%";
-    variables[prefix + "-background"] = background;
-    variables[prefix + "-border"] = border;
-    variables[prefix + "-shadow"] = shadows[preset.shadow];
+    variables[prefix + "-saturation"] = "100%";
+    variables[prefix + "-background"] = theme.palette.background.paper;
+    variables[prefix + "-border"] = alpha(theme.palette.text.primary, dark ? 0.075 : 0.055);
+    variables[prefix + "-shadow"] = "none";
   }
   return variables;
 }
@@ -119,9 +84,9 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     borderRadius: "var(--dashboard-navbar-radius) !important",
     background: "var(--dashboard-navbar-background) !important",
     borderColor: "var(--dashboard-navbar-border) !important",
-    backdropFilter: "blur(var(--dashboard-navbar-blur)) saturate(var(--dashboard-navbar-saturation)) !important",
-    WebkitBackdropFilter: "blur(var(--dashboard-navbar-blur)) saturate(var(--dashboard-navbar-saturation)) !important",
-    boxShadow: "var(--dashboard-navbar-shadow) !important",
+    backdropFilter: "none !important",
+    WebkitBackdropFilter: "none !important",
+    boxShadow: "none !important",
   },
   '[data-dashboard-surface-host="menu-bar"]::before, .MuiDrawer-paper[data-dashboard-surface-host="menu-bar"]::before': {
     position: "absolute !important",
@@ -131,17 +96,17 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     borderRadius: "var(--dashboard-menu-bar-radius) !important",
     background: "var(--dashboard-menu-bar-background) !important",
     border: "1px solid var(--dashboard-menu-bar-border) !important",
-    backdropFilter: "blur(var(--dashboard-menu-bar-blur)) saturate(var(--dashboard-menu-bar-saturation)) !important",
-    WebkitBackdropFilter: "blur(var(--dashboard-menu-bar-blur)) saturate(var(--dashboard-menu-bar-saturation)) !important",
-    boxShadow: "var(--dashboard-menu-bar-shadow) !important",
+    backdropFilter: "none !important",
+    WebkitBackdropFilter: "none !important",
+    boxShadow: "none !important",
   },
   '[data-dashboard-surface="nav-item"]': { borderRadius: "var(--dashboard-nav-item-radius) !important" },
   '[data-dashboard-surface="nav-item"].Mui-selected': {
     background: "var(--dashboard-nav-item-background) !important",
     borderColor: "var(--dashboard-nav-item-border) !important",
-    boxShadow: "var(--dashboard-nav-item-shadow) !important",
-    backdropFilter: "blur(var(--dashboard-nav-item-blur)) saturate(var(--dashboard-nav-item-saturation)) !important",
-    WebkitBackdropFilter: "blur(var(--dashboard-nav-item-blur)) saturate(var(--dashboard-nav-item-saturation)) !important",
+    boxShadow: "none !important",
+    backdropFilter: "none !important",
+    WebkitBackdropFilter: "none !important",
   },
   '[data-dashboard-version="v1"] [data-dashboard-surface="ticket-panel"]': {
     position: "relative !important",
@@ -151,9 +116,9 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     borderRadius: "var(--dashboard-card-radius) !important",
     background: "var(--dashboard-card-background) !important",
     border: "1px solid var(--dashboard-card-border) !important",
-    backdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
-    WebkitBackdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
-    boxShadow: "var(--dashboard-card-shadow) !important",
+    backdropFilter: "none !important",
+    WebkitBackdropFilter: "none !important",
+    boxShadow: "none !important",
   },
   '[data-dashboard-version="v1"] [data-dashboard-surface="ticket-composer"]': {
     position: "relative !important",
@@ -162,8 +127,8 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     backgroundClip: "padding-box",
     borderRadius: "18px !important",
     background: "var(--dashboard-card-background) !important",
-    backdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
-    WebkitBackdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
+    backdropFilter: "none !important",
+    WebkitBackdropFilter: "none !important",
   },
   '[data-dashboard-version="v1"] main .MuiPaper-outlined:not([data-dashboard-surface]), [data-dashboard-version="v1"] main .MuiCard-root:not([data-dashboard-surface]), [data-dashboard-version="v1"] main .dashboard-glass-card:not([data-dashboard-surface]), [data-dashboard-version="v1"] main .dashboard-interactive-card:not([data-dashboard-surface])': {
     position: "relative",
@@ -172,7 +137,7 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     borderRadius: "var(--dashboard-card-radius) !important",
     background: "var(--dashboard-card-background) !important",
     borderColor: "var(--dashboard-card-border) !important",
-    boxShadow: "var(--dashboard-card-shadow) !important",
+    boxShadow: "none !important",
   },
   ...Object.fromEntries(DASHBOARD_SURFACES.filter(({ id }) => !["navbar", "menu-bar", "nav-item", "card"].includes(id)).map(({ id }) => [
     '[data-dashboard-version="v1"] [data-dashboard-surface="' + id + '"]',
@@ -184,8 +149,8 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
       borderRadius: "var(--dashboard-" + id + "-radius) !important",
       background: "var(--dashboard-" + id + "-background) !important",
       borderColor: "var(--dashboard-" + id + "-border) !important",
-      backdropFilter: "blur(var(--dashboard-" + id + "-blur)) saturate(var(--dashboard-" + id + "-saturation)) !important",
-      WebkitBackdropFilter: "blur(var(--dashboard-" + id + "-blur)) saturate(var(--dashboard-" + id + "-saturation)) !important",
+      backdropFilter: "none !important" + id + "-blur)) saturate(var(--dashboard-" + id + "-saturation)) !important",
+      WebkitBackdropFilter: "none !important" + id + "-blur)) saturate(var(--dashboard-" + id + "-saturation)) !important",
       boxShadow: "var(--dashboard-" + id + "-shadow) !important",
     },
   ])),
@@ -218,6 +183,24 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     boxShadow: "none !important",
     backgroundImage: "none !important",
   },
+
+  '[data-dashboard-version="v1"] :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"]), [data-dashboard-surface-host])': {
+    backdropFilter: "none !important",
+    WebkitBackdropFilter: "none !important",
+    filter: "none !important",
+    WebkitFilter: "none !important",
+    boxShadow: "none !important",
+    backgroundColor: "var(--dashboard-solid-surface) !important",
+    backgroundImage: "none !important",
+  },
+  '[data-dashboard-version="v1"] :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"]), [data-dashboard-surface-host])::before, [data-dashboard-version="v1"] :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"]), [data-dashboard-surface-host])::after': {
+    filter: "none !important",
+    WebkitFilter: "none !important",
+    boxShadow: "none !important",
+    background: "none !important",
+    backgroundImage: "none !important",
+  },
+
 };
 function pageTitle(pathname, search, t) {
   if (pathname === "/dashboard/v1") return t("Overview");
@@ -348,8 +331,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             backgroundImage: theme.palette.mode === "dark"
               ? "linear-gradient(145deg, rgba(36,53,80,0.42), rgba(13,23,40,0.28))"
               : "linear-gradient(145deg, rgba(255,255,255,0.52), rgba(232,241,255,0.36))",
-            backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
-            WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
+            backdropFilter: "none !important",
+            WebkitBackdropFilter: "none !important",
             boxShadow: theme.palette.mode === "dark"
               ? "0 5px 14px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.045)"
               : "0 5px 14px rgba(15,23,42,0.055), inset 0 1px 0 rgba(255,255,255,0.64)",
@@ -467,8 +450,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             backgroundImage: theme.palette.mode === "dark"
               ? "linear-gradient(145deg, rgba(43,61,91,0.42), rgba(14,24,41,0.24))"
               : "linear-gradient(145deg, rgba(255,255,255,0.64), rgba(232,241,255,0.38))",
-            backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
-            WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
+            backdropFilter: "none !important",
+            WebkitBackdropFilter: "none !important",
             boxShadow: theme.palette.mode === "dark"
               ? "0 4px 12px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.055)"
               : "0 4px 12px rgba(23,42,72,0.045), inset 0 1px 0 rgba(255,255,255,0.72)",
@@ -482,8 +465,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             border: "1px solid " + alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.085 : 0.06),
             borderRadius: V1_RADIUS.nested,
             backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.74 : 0.82),
-            backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
-            WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
+            backdropFilter: "none !important",
+            WebkitBackdropFilter: "none !important",
             boxShadow: theme.palette.mode === "dark" ? "0 4px 12px rgba(0,0,0,0.18)" : "0 4px 12px rgba(23,42,72,0.045)",
           },
         },
@@ -492,8 +475,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
         styleOverrides: {
           paper: {
             backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.84 : 0.88),
-            backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(160%)",
-            WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(160%)",
+            backdropFilter: "none !important",
+            WebkitBackdropFilter: "none !important",
           },
         },
       },
@@ -503,8 +486,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             border: "1px solid " + alpha(theme.palette.text.primary, 0.08),
             backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.88 : 0.92),
             color: theme.palette.text.primary,
-            backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(145%)",
-            WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(145%)",
+            backdropFilter: "none !important",
+            WebkitBackdropFilter: "none !important",
             boxShadow: theme.palette.mode === "dark" ? "0 2px 6px rgba(0,0,0,0.18)" : "0 2px 6px rgba(26,43,70,0.045)",
           },
         },
@@ -554,8 +537,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
     width: 36, height: 36, borderRadius: "11px",
     color: "text.secondary",
     bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.36 : 0.48),
-    backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(150%)",
-    WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(150%)",
+    backdropFilter: "none !important",
+    WebkitBackdropFilter: "none !important",
     "&:hover": { bgcolor: alpha(theme.palette.primary.main, 0.12), color: "primary.main" },
   };
 
@@ -580,8 +563,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
         background: theme.palette.mode === "dark"
           ? "linear-gradient(110deg, rgba(27,41,65,0.76), rgba(17,27,44,0.55) 54%, rgba(24,39,62,0.68))"
           : "linear-gradient(110deg, rgba(255,255,255,0.88), rgba(238,245,255,0.68) 54%, rgba(255,255,255,0.8))",
-        backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(180%)",
-        WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(180%)",
+        backdropFilter: "none !important",
+        WebkitBackdropFilter: "none !important",
         boxShadow: theme.palette.mode === "dark"
           ? "inset 0 1px 0 rgba(255,255,255,0.1), inset 0 -1px 0 rgba(0,0,0,0.16)"
           : "inset 0 1px 0 rgba(255,255,255,0.94), inset 0 -1px 0 rgba(40,65,100,0.045)",
@@ -654,8 +637,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
           fontWeight: 850, fontSize: 11.5, cursor: "pointer",
           borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.08 : 0.055),
           bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.38 : 0.5),
-          backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(150%)",
-          WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(150%)",
+          backdropFilter: "none !important",
+          WebkitBackdropFilter: "none !important",
           "& .MuiChip-icon": { color: "primary.main", fontSize: 17 },
         }}
       />
@@ -685,8 +668,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
           border: "1px solid",
           borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.08 : 0.055),
           bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.38 : 0.5),
-          backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(150%)",
-          WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(150%)",
+          backdropFilter: "none !important",
+          WebkitBackdropFilter: "none !important",
         }}
         preferences={
           <AccountPreferences
@@ -873,7 +856,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             "& .MuiOutlinedInput-root": {
               borderRadius: V1_RADIUS.field,
               bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.58 : 0.72),
-              backdropFilter: "blur(10px)",
+              backdropFilter: "none !important",
               transition: "box-shadow 140ms ease, border-color 140ms ease",
               "&.Mui-focused": { boxShadow: (theme) => "0 0 0 3px " + alpha(theme.palette.primary.main, 0.12) },
             },

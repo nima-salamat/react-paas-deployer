@@ -2,8 +2,8 @@ import React from "react";
 import { Glass } from "@samasante/liquid-glass";
 import { alpha, useTheme } from "@mui/material/styles";
 
-// Keep the shared Glass wrapper for layout compatibility, but disable its
-// refraction, frost, specular rim and every emitted glow. The surface stays matte.
+// Keep the package wrapper for layout compatibility, but force every optical
+// contribution off even when a caller supplies custom style or optics props.
 export const NO_GLOW_GLASS_OPTICS = Object.freeze({
   strength: 0,
   depth: 0,
@@ -34,8 +34,9 @@ export default function NoGlowGlass({
     <Glass
       {...props}
       className={className}
-      optics={{ ...NO_GLOW_GLASS_OPTICS, ...(optics || {}) }}
+      optics={{ ...(optics || {}), ...NO_GLOW_GLASS_OPTICS }}
       style={{
+        ...style,
         display: "block",
         position: "relative",
         isolation: "isolate",
@@ -45,14 +46,13 @@ export default function NoGlowGlass({
         WebkitClipPath: `inset(0 round ${clipRadius})`,
         backgroundClip: "padding-box",
         borderRadius,
-        border: "1px solid " + alpha(theme.palette.divider, 0.88),
-        backgroundColor: theme.palette.background.paper,
+        border: style?.border ?? ("1px solid " + alpha(theme.palette.divider, 0.88)),
+        backgroundColor: style?.backgroundColor ?? theme.palette.background.paper,
         backdropFilter: "none",
         WebkitBackdropFilter: "none",
         filter: "none",
         WebkitFilter: "none",
         boxShadow: "none",
-        ...style,
       }}
     >
       {children}

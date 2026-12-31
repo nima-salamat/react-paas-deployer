@@ -69,13 +69,9 @@ function getActivePath(pathname) {
 
 function sidebarNavItemSx(theme, { overview = false, selected = false } = {}) {
   const dark = theme.palette.mode === "dark";
-  const selectedBackground = dark
-    ? `linear-gradient(118deg, ${alpha(theme.palette.primary.main, 0.2)} 0%, ${alpha(theme.palette.primary.main, 0.12)} 58%, rgba(255,255,255,0.035) 100%)`
-    : `linear-gradient(118deg, ${alpha(theme.palette.primary.main, 0.13)} 0%, ${alpha(theme.palette.primary.main, 0.075)} 58%, rgba(255,255,255,0.48) 100%)`;
+  const selectedBackground = alpha(theme.palette.primary.main, dark ? 0.14 : 0.09);
   const selectedBorder = alpha(theme.palette.primary.main, dark ? 0.3 : 0.22);
-  const selectedShadow = dark
-    ? "0 5px 14px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(0,0,0,0.18)"
-    : "0 5px 14px rgba(38,75,135,0.09), inset 0 1px 0 rgba(255,255,255,0.82), inset 0 -1px 0 rgba(60,90,130,0.055)";
+  const selectedShadow = "none";
 
   return {
     position: "relative",
@@ -115,9 +111,7 @@ function sidebarNavItemSx(theme, { overview = false, selected = false } = {}) {
       inset: 0,
       borderRadius: "inherit",
       pointerEvents: "none",
-      background: dark
-        ? "linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0.025) 1px, transparent 46%), linear-gradient(110deg, rgba(96,165,250,0.1), transparent 42%, rgba(255,255,255,0.025))"
-        : "linear-gradient(180deg, rgba(255,255,255,0.88), rgba(255,255,255,0.24) 1px, transparent 48%), linear-gradient(110deg, rgba(96,165,250,0.075), transparent 44%, rgba(255,255,255,0.22))",
+      background: "none",
     },
     "&.Mui-selected::after": {
       content: '""',
@@ -128,9 +122,7 @@ function sidebarNavItemSx(theme, { overview = false, selected = false } = {}) {
       height: 1,
       borderRadius: "999px",
       pointerEvents: "none",
-      background: dark
-        ? "linear-gradient(90deg, transparent, rgba(219,234,254,0.34), rgba(147,197,253,0.12), transparent)"
-        : "linear-gradient(90deg, transparent, rgba(255,255,255,0.9), rgba(147,197,253,0.22), transparent)",
+      background: "none",
     },
     "& .MuiListItemIcon-root": {
       minWidth: 36,
@@ -198,6 +190,7 @@ export function DashboardV1SidebarContent({ onNavigate }) {
     <Stack sx={{ height: "100%", minHeight: 0, overflow: "hidden" }}>
       <Stack
         component="header"
+        data-dashboard-surface="card"
         direction="row"
         alignItems="center"
         spacing={1.25}
@@ -219,11 +212,9 @@ export function DashboardV1SidebarContent({ onNavigate }) {
             : "linear-gradient(135deg, rgba(255,255,255,0.82), rgba(235,243,255,0.54))",
           border: "1px solid",
           borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.085 : 0.065),
-          backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
-          WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
-          boxShadow: theme.palette.mode === "dark"
-            ? "0 5px 14px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.075)"
-            : "0 5px 14px rgba(34,54,88,0.035), inset 0 1px 0 rgba(255,255,255,0.72)",
+          backdropFilter: "none",
+          WebkitBackdropFilter: "none",
+          boxShadow: "none",
           "&::before": {
             content: '""',
             position: "absolute",
@@ -239,12 +230,11 @@ export function DashboardV1SidebarContent({ onNavigate }) {
       >
         <Box
           sx={{
+            data-dashboard-surface="card"
             width: { xs: 38, sm: 40 }, height: { xs: 38, sm: 40 }, borderRadius: "12px", flexShrink: 0,
             display: "grid", placeItems: "center",
             bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.12),
-            boxShadow: theme.palette.mode === "dark"
-              ? "inset 0 1px 0 rgba(255,255,255,0.09), 0 5px 16px rgba(0,0,0,0.16)"
-              : "inset 0 1px 0 rgba(255,255,255,0.85), 0 5px 16px rgba(49,86,145,0.08)",
+            boxShadow: "none",
           }}
         >
           <Box component="img" src="/icon.svg" alt="" sx={{ width: 26, height: 26, objectFit: "contain" }} />
@@ -353,6 +343,7 @@ export function DashboardV1SidebarContent({ onNavigate }) {
 
       <Box
         component="footer"
+        data-dashboard-surface="card"
         sx={{
           position: "relative",
           isolation: "isolate",
@@ -367,34 +358,31 @@ export function DashboardV1SidebarContent({ onNavigate }) {
             : "linear-gradient(145deg, rgba(255,255,255,0.82), rgba(233,242,255,0.62))",
           border: "1px solid",
           borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.085 : 0.065),
-          backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
-          WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
-          boxShadow: theme.palette.mode === "dark"
-            ? "0 15px 36px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.065)"
-            : "0 15px 36px rgba(34,54,88,0.09), inset 0 1px 0 rgba(255,255,255,0.76)",
+          backdropFilter: "none",
+          WebkitBackdropFilter: "none",
+          boxShadow: "none",
           "&::before": {
             content: '""',
             position: "absolute",
             inset: 0,
             borderRadius: "inherit",
             pointerEvents: "none",
-            background: theme.palette.mode === "dark"
-              ? "radial-gradient(ellipse at 10% 0%, rgba(96,165,250,0.14), transparent 58%)"
-              : "radial-gradient(ellipse at 10% 0%, rgba(96,165,250,0.12), transparent 58%)",
+            background: "none",
           },
           "& > *": { position: "relative", zIndex: 1 },
         }}
       >
         <Box sx={{
+          data-dashboard-surface="card",
           p: 1.35,
           mb: 0.8,
           borderRadius: "13px",
           background: theme.palette.mode === "dark"
             ? "linear-gradient(135deg, rgba(59,130,246,0.19), rgba(124,58,237,0.085))"
             : "linear-gradient(135deg, rgba(59,130,246,0.12), rgba(124,58,237,0.055))",
-          backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(145%)",
-          WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(145%)",
-          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.075)",
+          backdropFilter: "none",
+          WebkitBackdropFilter: "none",
+          boxShadow: "none",
         }}>
           <Stack direction="row" alignItems="center" spacing={1}>
             <Box sx={{
@@ -402,7 +390,7 @@ export function DashboardV1SidebarContent({ onNavigate }) {
               borderRadius: "9px",
               bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.62 : 0.78),
               color: "primary.main",
-              backdropFilter: "blur(calc(var(--dashboard-glass-blur, 18px) * 0.55))",
+              backdropFilter: "none",
             }}>
               <SupportAgentRoundedIcon sx={{ fontSize: 18 }} />
             </Box>
@@ -468,15 +456,13 @@ const menuPaperSx = (theme) => {
     zIndex: 0,
     pointerEvents: "none",
     background: `var(--dashboard-menu-bar-background, ${fallbackBackground})`,
-    backdropFilter: "blur(var(--dashboard-menu-bar-blur, 18px)) saturate(var(--dashboard-menu-bar-saturation, 155%))",
-    WebkitBackdropFilter: "blur(var(--dashboard-menu-bar-blur, 18px)) saturate(var(--dashboard-menu-bar-saturation, 155%))",
+    backdropFilter: "none",
+    WebkitBackdropFilter: "none",
   },
   "& > *": { position: "relative", zIndex: 1 },
   position: "relative",
   isolation: "isolate",
-  boxShadow: theme.palette.mode === "dark"
-    ? "6px 0 18px rgba(0,0,0,0.16)"
-    : "6px 0 18px rgba(34,54,88,0.055)",
+  boxShadow: "none",
   });
 };
 
@@ -544,8 +530,8 @@ export default function DashboardV1Sidebar({
             zIndex: 0,
             pointerEvents: "none",
             bgcolor: "var(--dashboard-menu-bar-background)",
-            backdropFilter: "blur(var(--dashboard-menu-bar-blur, 18px)) saturate(var(--dashboard-menu-bar-saturation, 155%))",
-            WebkitBackdropFilter: "blur(var(--dashboard-menu-bar-blur, 18px)) saturate(var(--dashboard-menu-bar-saturation, 155%))",
+            backdropFilter: "none",
+            WebkitBackdropFilter: "none",
           },
           "& > *": { position: "relative", zIndex: 1 },
           "@media (prefers-reduced-motion: reduce)": { transition: "none" },
