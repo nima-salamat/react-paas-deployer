@@ -436,7 +436,10 @@ test("service detail uses semantic resource icons and distinct navigation action
   const editDialog = read("src/components/service/services/ServiceEditDialog.jsx");
   const serviceItem = read("src/components/service/services/ServiceItem.jsx");
 
-  assert.match(toolbar, /const handleBack = \(\) => navigate\("\/dashboard\/services"\);/);
+  assert.ok(detail.includes("dashboardBase={dashboardBase}"));
+  assert.ok(toolbar.includes('dashboardBase = "/dashboard"'));
+  assert.ok(toolbar.includes('const handleBack = () => navigate(`${dashboardBase}/services`);'));
+  assert.ok(!toolbar.includes('navigate("/dashboard/services")'));
   assert.doesNotMatch(toolbar, /navigate\(-1\)/);
   assert.match(navbar, /const showBack = profileMode && !serviceDetail/);
   assert.match(navbar, /serviceDetail && servicePlatform/);
