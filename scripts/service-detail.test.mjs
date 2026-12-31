@@ -857,3 +857,21 @@ test("Service Detail shares the dashboard glass background and surface preferenc
   assert.match(toolbar, /glassTokens = null/);
   assert.match(toolbar, /backdropFilter: glassTokens\?\.blur/);
 });
+
+
+test("Service Detail route scrolls independently and uses an island navbar", () => {
+  const app = read("src/App.jsx");
+  const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
+  const detail = read("src/components/service_detail/ServiceDetail.jsx");
+
+  assert.ok(app.includes('const isV1ServiceDetailPath = /^\/dashboard\/v1\/services\/[^/]+(?:\/|$)/.test(location.pathname);'));
+  assert.ok(app.includes('data-service-detail-scroll={isV1ServiceDetailPath ? "true" : undefined}'));
+  assert.ok(app.includes('overflowY: isV1ServiceDetailPath ? "auto" : "visible"'));
+  assert.ok(app.includes('serviceDetailScroller?.scrollTo({ top: 0, left: 0, behavior: "auto" })'));
+  assert.ok(navbar.includes('top: serviceDetail ? { xs: 8, sm: 12 } : 0'));
+  assert.ok(navbar.includes('calc(100% - 20px)'));
+  assert.ok(navbar.includes('borderRadius: serviceDetail ? { xs: "16px", sm: "20px" } : 0'));
+  assert.ok(navbar.includes('inset 0 1px 0'));
+  assert.ok(navbar.includes('backdropFilter: serviceDetail ? "blur(22px) saturate(175%)"'));
+  assert.ok(detail.includes('data-service-detail-page="true"'));
+});
