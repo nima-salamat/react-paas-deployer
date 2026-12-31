@@ -4099,3 +4099,23 @@ Object.assign(fa, {
   "Estimated at 730 hours": "برآورد بر اساس ۷۳۰ ساعت کارکرد",
   "The selected plan is no longer available.": "پلن انتخاب‌شده دیگر در دسترس نیست."
 });
+
+
+// V1 deployment path selection and plan filters.
+Object.assign(fa, {
+  "My project": "پروژهٔ من",
+  "What are you deploying?": "چه چیزی می‌خواهید مستقر کنید؟",
+  "Deployment type": "نوع استقرار",
+  "Bring your own source code and choose its runtime resources.": "کد پروژهٔ خودتان را وارد کنید و منابع Runtime آن را انتخاب کنید.",
+  "Launch a curated application from the catalog.": "یک اپلیکیشن آماده را از کاتالوگ راه‌اندازی کنید.",
+  "Choose one of these paths first. The matching resource plans will appear here.": "ابتدا یکی از این دو مسیر را انتخاب کنید؛ پلن‌های سازگار در همین صفحه نمایش داده می‌شوند.",
+  "Resource type": "نوع منبع",
+  "Application plans": "پلن‌های اپلیکیشن",
+  "Ready App-compatible plans": "پلن‌های سازگار با Ready App",
+  "plans": "پلن",
+  "Use plan": "استفاده از پلن",
+  "Create database": "ساخت دیتابیس",
+  "Choose a compatible Docker plan. Plans for managed database components are selected separately when configuring the Ready App.": "یک پلن سازگار با Docker انتخاب کنید. پلن اجزای دیتابیس هنگام پیکربندی Ready App جداگانه انتخاب می‌شود.",
+  "Database plans": "پلن‌های دیتابیس",
+  "No Ready App-compatible Docker plans are available.": "هیچ پلن Docker سازگار با Ready App موجود نیست."
+});
