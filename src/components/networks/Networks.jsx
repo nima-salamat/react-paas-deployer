@@ -13,6 +13,7 @@ import {
   IconButton,
   InputAdornment,
   Paper,
+  Pagination,
   Stack,
   Table,
   TableBody,
@@ -37,6 +38,7 @@ import { useLocale } from "../../i18n/LocaleProvider.jsx";
 
 const API_BASE = `https://${import.meta.env.VITE_API_BASE}`;
 const NETWORK_ROOT = `${API_BASE}/api/networks/`;
+const PAGE_SIZE = 10;
 
 const DEFAULT_FORM = { name: "", description: "" };
 
@@ -70,6 +72,8 @@ export default function Networks() {
   const isTablet = useMediaQuery(theme.breakpoints.down("md"));
 
   const [networks, setNetworks] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -79,23 +83,31 @@ export default function Networks() {
   const [formData, setFormData] = useState(DEFAULT_FORM);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const loadNetworks = useCallback(async () => {
+  const loadNetworks = useCallback(async (targetPage = page) => {
     setLoading(true);
     setError(null);
     try {
-      const resp = await apiRequest({ method: "GET", url: NETWORK_ROOT });
-      setNetworks(extractList(resp.data));
+      const params = new URLSearchParams({
+        page: String(targetPage),
+        page_size: String(PAGE_SIZE),
+      });
+      const resp = await apiRequest({ method: "GET", url: NETWORK_ROOT + "?" + params.toString() });
+      const items = extractList(resp.data);
+      setNetworks(items);
+      setTotalCount(Number(resp.data?.count) || items.length);
     } catch (err) {
-      if (err?.response?.status === 404) setNetworks([]);
-      else setError(friendlyError(err, "Unable to load networks."));
+      if (err?.response?.status === 404) {
+        setNetworks([]);
+        setTotalCount(0);
+      } else setError(friendlyError(err, "Unable to load networks."));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [page]);
 
   useEffect(() => {
-    loadNetworks();
-  }, [loadNetworks]);
+    loadNetworks(page);
+  }, [loadNetworks, page]);
 
   useEffect(() => {
     if (!success) return undefined;
@@ -103,6 +115,7 @@ export default function Networks() {
     return () => clearTimeout(t);
   }, [success]);
 
+  const pageCount = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   const normalizedSearch = searchQuery.trim().toLocaleLowerCase();
   const filteredNetworks = normalizedSearch
     ? networks.filter((network) => [network.name, network.description]
@@ -162,7 +175,9 @@ export default function Networks() {
         setSuccess("Network created.");
       }
       closeDialog();
-      await loadNetworks();
+      const targetPage = currentNetwork ? page : 1;
+      if (targetPage !== page) setPage(targetPage);
+      else await loadNetworks(targetPage);
     } catch (err) {
       setError(friendlyError(err, "Unable to save network."));
     } finally {
@@ -181,7 +196,9 @@ export default function Networks() {
       const id = network.id ?? network.pk;
       await apiRequest({ method: "DELETE", url: `${NETWORK_ROOT}${id}/` });
       setSuccess("Network deleted.");
-      await loadNetworks();
+      const nextPage = page > 1 && networks.length === 1 ? page - 1 : page;
+      if (nextPage !== page) setPage(nextPage);
+      else await loadNetworks(nextPage);
     } catch (err) {
       setError(friendlyError(err, "Unable to delete network."));
     }
@@ -282,7 +299,7 @@ export default function Networks() {
             size="small"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder={tr("Search networks…")}
+            placeholder={tr("Search networks on this page…")}
             inputProps={{ "aria-label": tr("Search networks") }}
             InputProps={{
               startAdornment: (
@@ -495,6 +512,33 @@ export default function Networks() {
             </Table>
           </TableContainer>
         </Paper>
+      )}
+
+      {pageCount > 1 && !loading && (
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={1}
+          alignItems="center"
+          justifyContent="center"
+          sx={{ mt: 2.5, pb: 1 }}
+        >
+          <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: "nowrap" }}>
+            {tr("Page")} {page} {tr("of")} {pageCount} · {totalCount.toLocaleString()} {tr("Networks")}
+          </Typography>
+          <Pagination
+            count={pageCount}
+            page={page}
+            onChange={(_, nextPage) => setPage(nextPage)}
+            disabled={loading}
+            size={isMobile ? "small" : "medium"}
+            siblingCount={isMobile ? 0 : 1}
+            boundaryCount={1}
+            showFirstButton
+            showLastButton
+            color="primary"
+            shape="rounded"
+          />
+        </Stack>
       )}
 
       {/* Create / Edit Dialog */}
