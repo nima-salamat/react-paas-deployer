@@ -144,10 +144,10 @@ function SurfaceEditor({ definition, config, globalBlur, onChange, theme, t }) {
           </Grid>
           <Grid item xs={12} sm={6}>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
-              <Typography variant="caption" color="text.secondary" fontWeight={750}>{t("Surface tint")}</Typography>
+              <Typography variant="caption" color="text.secondary" fontWeight={750}>{t("Surface opacity")}</Typography>
               <Chip size="small" label={Math.round(config.opacity * 100) + "%"} variant="outlined" sx={{ height: 22 }} />
             </Stack>
-            <Slider value={Math.round(config.opacity * 100)} onChange={(_, value) => update({ opacity: (Array.isArray(value) ? value[0] : value) / 100 })} min={12} max={96} step={2} aria-label={t("Surface tint")} />
+            <Slider value={Math.round(config.opacity * 100)} onChange={(_, value) => update({ opacity: (Array.isArray(value) ? value[0] : value) / 100 })} min={12} max={96} step={2} aria-label={t("Surface opacity")} />
           </Grid>
           <Grid item xs={12}>
             <Stack direction="row" justifyContent="flex-end">
