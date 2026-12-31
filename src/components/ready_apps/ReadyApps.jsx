@@ -16,12 +16,13 @@ import {
   Typography,
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink, useLocation } from "react-router-dom";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
 import ReadyAppBrandMark from "./ReadyAppBrandMark.jsx";
+import PlatformIcon from "../plans/PlatformIcon.jsx";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import apiRequest from "../customHooks/apiRequest";
 
@@ -70,7 +71,7 @@ function AppLogo({ app, size = 58 }) {
   );
 }
 
-function AppCard({ app }) {
+function AppCard({ app, to }) {
   const { t } = useLocale();
   return (    <TranslatedTextTree>
 
@@ -95,7 +96,7 @@ function AppCard({ app }) {
     >
       <CardActionArea
         component={RouterLink}
-        to={"/dashboard/ready-apps/" + encodeURIComponent(app.id)}
+        to={to}
         sx={{ height: "100%" }}
       >
         <CardContent sx={{ p: { xs: 2.25, md: 2.6 }, minHeight: 235, display: "flex", flexDirection: "column" }}>
@@ -151,6 +152,17 @@ function AppCard({ app }) {
 }
 
 export default function ReadyApps() {
+  const location = useLocation();
+  const isPlanCatalog = location.pathname.startsWith("/dashboard/v1/plans/catalog");
+  const selectedPlanId = new URLSearchParams(location.search).get("plan") || "";
+  const catalogBase = isPlanCatalog
+    ? "/dashboard/v1/plans/catalog"
+    : location.pathname.startsWith("/dashboard/v1")
+      ? "/dashboard/v1/ready-apps"
+      : "/dashboard/ready-apps";
+  const [selectedPlan, setSelectedPlan] = useState(null);
+  const [selectedPlanLoading, setSelectedPlanLoading] = useState(false);
+  const [selectedPlanError, setSelectedPlanError] = useState("");
   const [apps, setApps] = useState([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
@@ -162,6 +174,35 @@ export default function ReadyApps() {
     mountedRef.current = true;
     return () => { mountedRef.current = false; };
   }, []);
+
+  useEffect(() => {
+    if (!isPlanCatalog || !selectedPlanId) {
+      setSelectedPlan(null);
+      setSelectedPlanError("");
+      return undefined;
+    }
+    let active = true;
+    setSelectedPlanLoading(true);
+    setSelectedPlanError("");
+    apiRequest({
+      method: "GET",
+      url: API_ROOT + "/plans/",
+      params: { id: selectedPlanId },
+    }).then((response) => {
+      if (active) setSelectedPlan(response?.data?.data || response?.data || null);
+    }).catch((requestError) => {
+      if (!active) return;
+      setSelectedPlan(null);
+      setSelectedPlanError(String(
+        requestError?.response?.data?.detail ||
+        requestError?.response?.data?.error ||
+        "The selected resource plan could not be loaded."
+      ));
+    }).finally(() => {
+      if (active) setSelectedPlanLoading(false);
+    });
+    return () => { active = false; };
+  }, [isPlanCatalog, selectedPlanId]);
 
   const load = useCallback(async (background = false) => {
     if (background) setRefreshing(true);
@@ -212,10 +253,58 @@ export default function ReadyApps() {
       });
   }, [apps, query]);
 
+  if (isPlanCatalog && !selectedPlanId) {
+    return (
+      <TranslatedTextTree>
+        <Paper variant="outlined" sx={{ p: { xs: 2.5, md: 4 }, borderRadius: 3 }}>
+          <Stack spacing={1.2} alignItems="flex-start">
+            <AppsRoundedIcon sx={{ fontSize: 34, color: "primary.main" }} />
+            <Typography variant="h6" fontWeight={900}>Choose a resource plan first</Typography>
+            <Typography color="text.secondary" variant="body2">
+              Select the resources you want to allocate. The catalog will then use that plan for a compatible service in the Ready App.
+            </Typography>
+            <Button component={RouterLink} to="/dashboard/v1/plans" variant="contained" sx={{ mt: 0.5, fontWeight: 850 }}>
+              Choose a plan
+            </Button>
+          </Stack>
+        </Paper>
+      </TranslatedTextTree>
+    );
+  }
+
   return (    <TranslatedTextTree>
 
     <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4.5 } }}>
       <Stack spacing={3.25}>
+        {isPlanCatalog && selectedPlanId ? (
+          <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 3, bgcolor: "background.paper" }}>
+            {selectedPlanLoading ? (
+              <Skeleton variant="rounded" height={54} />
+            ) : selectedPlanError ? (
+              <Alert severity="error" action={<Button color="inherit" size="small" component={RouterLink} to="/dashboard/v1/plans">Choose another plan</Button>}>
+                {selectedPlanError}
+              </Alert>
+            ) : selectedPlan ? (
+              <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between" gap={1.25}>
+                <Stack direction="row" spacing={1.1} alignItems="center" sx={{ minWidth: 0 }}>
+                  <Box sx={{ width: 38, height: 38, borderRadius: 2, display: "grid", placeItems: "center", bgcolor: "action.hover", border: "1px solid", borderColor: "divider" }}>
+                    <PlatformIcon platformKey={selectedPlan.platform} label={selectedPlan.platform} size={23} />
+                  </Box>
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography variant="caption" color="primary.main" fontWeight={850}>SELECTED RESOURCE PLAN</Typography>
+                    <Typography fontWeight={900} noWrap>{selectedPlan.name || selectedPlan.title}</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {String(selectedPlan.platform || "").toUpperCase()} · {selectedPlan.max_cpu} vCPU · {selectedPlan.max_ram} MB RAM · {selectedPlan.max_storage} GB
+                    </Typography>
+                  </Box>
+                </Stack>
+                <Button component={RouterLink} to="/dashboard/v1/plans" variant="outlined" size="small" sx={{ fontWeight: 850, flexShrink: 0 }}>
+                  Change plan
+                </Button>
+              </Stack>
+            ) : null}
+          </Paper>
+        ) : null}
         <Stack
           direction={{ xs: "column", md: "row" }}
           spacing={2}
@@ -335,7 +424,11 @@ export default function ReadyApps() {
             }}
           >
             {visibleApps.map((app) => (
-              <AppCard key={app.id} app={app} />
+              <AppCard
+                key={app.id}
+                app={app}
+                to={catalogBase + "/" + encodeURIComponent(app.id) + location.search}
+              />
             ))}
           </Box>
         )}
