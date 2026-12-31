@@ -1,0 +1,412 @@
+import React, { useEffect, useMemo, useState } from "react";
+import {
+  Avatar, Box, Button, Chip, Divider, Drawer, IconButton, List,
+  ListItemButton, ListItemIcon, ListItemText, Stack, Tooltip, Typography, alpha,
+} from "@mui/material";
+import { useTheme } from "@mui/material/styles";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
+import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+import DashboardRoundedIcon from "@mui/icons-material/DashboardRounded";
+import HubRoundedIcon from "@mui/icons-material/HubRounded";
+import LayersRoundedIcon from "@mui/icons-material/LayersRounded";
+import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
+import MiscellaneousServicesRoundedIcon from "@mui/icons-material/MiscellaneousServicesRounded";
+import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
+import ReceiptLongRoundedIcon from "@mui/icons-material/ReceiptLongRounded";
+import SellRoundedIcon from "@mui/icons-material/SellRounded";
+import SmartToyRoundedIcon from "@mui/icons-material/SmartToyRounded";
+import SupportAgentRoundedIcon from "@mui/icons-material/SupportAgentRounded";
+import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
+import WalletRoundedIcon from "@mui/icons-material/WalletRounded";
+import ThemeMenuButton from "../layout/ThemeMenuButton.jsx";
+import LanguageSwitcher from "../layout/LanguageSwitcher.jsx";
+import AccountMenu from "../layout/AccountMenu.jsx";
+import apiRequest from "../customHooks/apiRequest";
+import { useLocale } from "../../i18n/LocaleProvider.jsx";
+
+const DASHBOARD_VERSION_KEY = "paas-dashboard-version";
+const API_ROOT = ("https://" + String(import.meta.env.VITE_API_BASE || "")).replace(/\/+$/, "");
+const SIDEBAR_WIDTH = 264;
+
+const NAV_GROUPS = [
+  {
+    label: "Build & deploy",
+    items: [
+      { label: "App catalog", path: "/dashboard/v1/ready-apps", icon: AppsRoundedIcon, match: ["/dashboard/v1/ready-apps/"] },
+      { label: "Deployments", path: "/dashboard/v1/ready-apps/installations", icon: AutoAwesomeRoundedIcon },
+      { label: "Services", path: "/dashboard/v1/services", icon: MiscellaneousServicesRoundedIcon },
+      { label: "Agents", path: "/dashboard/v1/agents", icon: SmartToyRoundedIcon },
+    ],
+  },
+  {
+    label: "Infrastructure",
+    items: [
+      { label: "Networks", path: "/dashboard/v1/networks", icon: HubRoundedIcon },
+      { label: "Volumes", path: "/dashboard/v1/volumes", icon: LayersRoundedIcon },
+    ],
+  },
+  {
+    label: "Account",
+    items: [
+      { label: "Usage & billing", path: "/dashboard/v1/usage", icon: WalletRoundedIcon },
+      { label: "Plans", path: "/dashboard/v1/plans", icon: SellRoundedIcon },
+      { label: "Support", path: "/dashboard/v1/tickets", icon: SupportAgentRoundedIcon },
+      { label: "Profile", path: "/dashboard/v1/profile", icon: PersonRoundedIcon },
+    ],
+  },
+];
+
+function getActivePath(pathname) {
+  if (pathname === "/dashboard/v1") return "/dashboard/v1";
+  if (pathname.startsWith("/dashboard/v1/ready-apps/installations")) return "/dashboard/v1/ready-apps/installations";
+  if (pathname.startsWith("/dashboard/v1/ready-apps")) return "/dashboard/v1/ready-apps";
+  if (pathname.startsWith("/dashboard/v1/services")) return "/dashboard/v1/services";
+  if (pathname.startsWith("/dashboard/v1/agents")) return "/dashboard/v1/agents";
+  if (pathname.startsWith("/dashboard/v1/networks")) return "/dashboard/v1/networks";
+  if (pathname.startsWith("/dashboard/v1/volumes")) return "/dashboard/v1/volumes";
+  if (pathname.startsWith("/dashboard/v1/usage")) return "/dashboard/v1/usage";
+  if (pathname.startsWith("/dashboard/v1/plans")) return "/dashboard/v1/plans";
+  if (pathname.startsWith("/dashboard/v1/tickets")) return "/dashboard/v1/tickets";
+  if (pathname.startsWith("/dashboard/v1/profile")) return "/dashboard/v1/profile";
+  return "/dashboard/v1";
+}
+
+function SidebarContent({ onNavigate }) {
+  const theme = useTheme();
+  const { t } = useLocale();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const activePath = getActivePath(location.pathname);
+
+  return (
+    <Stack sx={{ height: "100%", minHeight: 0 }}>
+      <Stack direction="row" alignItems="center" spacing={1.25} sx={{ px: 2.2, py: 2.4 }}>
+        <Box
+          sx={{
+            width: 42, height: 42, borderRadius: 2.5, flexShrink: 0,
+            display: "grid", placeItems: "center",
+            bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.1),
+            border: "1px solid", borderColor: alpha(theme.palette.primary.main, 0.18),
+          }}
+        >
+          <Box component="img" src="/icon.svg" alt="" sx={{ width: 27, height: 27, objectFit: "contain" }} />
+        </Box>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
+          <Typography sx={{ fontWeight: 950, letterSpacing: "-0.045em", fontSize: 16, lineHeight: 1.1 }}>
+            PaaS<span style={{ color: theme.palette.primary.main }}>.</span>
+          </Typography>
+          <Typography sx={{ mt: 0.45, color: "text.secondary", fontSize: 9.5, fontWeight: 850, letterSpacing: "0.12em" }}>
+            CONTROL PLANE
+          </Typography>
+        </Box>
+        <Chip
+          label="V1"
+          size="small"
+          color="primary"
+          variant="outlined"
+          sx={{ height: 22, fontWeight: 850, fontSize: 10 }}
+        />
+      </Stack>
+
+      <Box sx={{ px: 1.2, pb: 1.8 }}>
+        <List disablePadding>
+          <ListItemButton
+            selected={activePath === "/dashboard/v1"}
+            onClick={() => { navigate("/dashboard/v1"); onNavigate?.(); }}
+            sx={{
+              minHeight: 44, px: 1.5, borderRadius: 2.2, mb: 1.4,
+              "&.Mui-selected": {
+                bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.1),
+                color: "primary.main",
+                "&:hover": { bgcolor: alpha(theme.palette.primary.main, 0.16) },
+              },
+            }}
+          >
+            <ListItemIcon sx={{ minWidth: 36, color: activePath === "/dashboard/v1" ? "primary.main" : "text.secondary" }}>
+              <DashboardRoundedIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText
+              primary={t("Overview")}
+              primaryTypographyProps={{ fontSize: 13, fontWeight: 850 }}
+            />
+          </ListItemButton>
+
+          {NAV_GROUPS.map((group) => (
+            <Box key={group.label} sx={{ mb: 1.75 }}>
+              <Typography
+                sx={{
+                  px: 1.4, pb: 0.7, pt: 0.4,
+                  color: "text.disabled", fontSize: 9.5,
+                  fontWeight: 900, letterSpacing: "0.105em",
+                  textTransform: "uppercase",
+                }}
+              >
+                {t(group.label)}
+              </Typography>
+              <List disablePadding dense>
+                {group.items.map(({ label, path, icon: Icon, match = [] }) => {
+                  const selected = activePath === path || match.some((prefix) => location.pathname.startsWith(prefix));
+                  return (
+                    <ListItemButton
+                      key={path}
+                      selected={selected}
+                      onClick={() => { navigate(path); onNavigate?.(); }}
+                      sx={{
+                        position: "relative",
+                        minHeight: 40, px: 1.4, mb: 0.25, borderRadius: 2,
+                        color: selected ? "primary.main" : "text.secondary",
+                        "&.Mui-selected": {
+                          bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.18 : 0.075),
+                          color: "primary.main",
+                          "&:hover": { bgcolor: alpha(theme.palette.primary.main, 0.13) },
+                          "&::before": {
+                            content: '""', position: "absolute",
+                            insetBlock: 9, insetInlineStart: 0,
+                            width: 3, borderRadius: 4, bgcolor: "primary.main",
+                          },
+                        },
+                        "&:hover": { bgcolor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.055 : 0.035) },
+                      }}
+                    >
+                      <ListItemIcon sx={{ minWidth: 36, color: "inherit" }}>
+                        <Icon sx={{ fontSize: 19 }} />
+                      </ListItemIcon>
+                      <ListItemText
+                        primary={t(label)}
+                        primaryTypographyProps={{ fontSize: 12.5, fontWeight: selected ? 850 : 650 }}
+                      />
+                    </ListItemButton>
+                  );
+                })}
+              </List>
+            </Box>
+          ))}
+        </List>
+      </Box>
+
+      <Box sx={{ mt: "auto", p: 1.5 }}>
+        <Box sx={{
+          p: 1.6, mb: 1.2, borderRadius: 2.5,
+          bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.12 : 0.055),
+          border: "1px solid", borderColor: alpha(theme.palette.primary.main, 0.12),
+        }}>
+          <Stack direction="row" alignItems="center" spacing={1}>
+            <Box sx={{ width: 30, height: 30, display: "grid", placeItems: "center", borderRadius: 1.7, bgcolor: "background.paper", color: "primary.main" }}>
+              <SupportAgentRoundedIcon sx={{ fontSize: 18 }} />
+            </Box>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography sx={{ fontSize: 11.5, fontWeight: 850 }}>{t("Need a hand?")}</Typography>
+              <Typography sx={{ color: "text.secondary", fontSize: 10.5 }}>{t("Talk to support")}</Typography>
+            </Box>
+          </Stack>
+          <Button
+            fullWidth
+            size="small"
+            variant="contained"
+            onClick={() => { navigate("/dashboard/v1/tickets/new"); onNavigate?.(); }}
+            sx={{ mt: 1.25, borderRadius: 1.7, boxShadow: "none", fontSize: 11.5, fontWeight: 850 }}
+          >
+            {t("Create ticket")}
+          </Button>
+        </Box>
+        <Button
+          fullWidth
+          size="small"
+          variant="text"
+          color="inherit"
+          startIcon={<SwapHorizRoundedIcon />}
+          onClick={() => {
+            try { window.localStorage.removeItem(DASHBOARD_VERSION_KEY); } catch { /* ignore */ }
+            navigate("/dashboard", { replace: true });
+            onNavigate?.();
+          }}
+          sx={{ justifyContent: "flex-start", px: 1.2, color: "text.secondary", fontSize: 11.5, fontWeight: 750 }}
+        >
+          {t("Switch to classic dashboard")}
+        </Button>
+      </Box>
+    </Stack>
+  );
+}
+
+function pageTitle(pathname, t) {
+  if (pathname === "/dashboard/v1") return t("Overview");
+  if (pathname.startsWith("/dashboard/v1/ready-apps/installations")) return t("Deployments");
+  if (pathname.startsWith("/dashboard/v1/ready-apps")) return t("App catalog");
+  if (pathname.startsWith("/dashboard/v1/services")) return t("Services");
+  if (pathname.startsWith("/dashboard/v1/agents")) return t("Agents");
+  if (pathname.startsWith("/dashboard/v1/networks")) return t("Networks");
+  if (pathname.startsWith("/dashboard/v1/volumes")) return t("Volumes");
+  if (pathname.startsWith("/dashboard/v1/usage")) return t("Usage & billing");
+  if (pathname.startsWith("/dashboard/v1/plans")) return t("Plans");
+  if (pathname.startsWith("/dashboard/v1/tickets/new")) return t("New ticket");
+  if (pathname.startsWith("/dashboard/v1/tickets")) return t("Support");
+  if (pathname.startsWith("/dashboard/v1/profile")) return t("Profile");
+  return t("Workspace");
+}
+
+export default function DashboardV1({ themeMode = "system", onThemeModeChange }) {
+  const theme = useTheme();
+  const { t } = useLocale();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [balance, setBalance] = useState(null);
+  const title = useMemo(() => pageTitle(location.pathname, t), [location.pathname, t]);
+
+  useEffect(() => {
+    try { window.localStorage.setItem(DASHBOARD_VERSION_KEY, "v1"); } catch { /* ignore */ }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const refreshBalance = async () => {
+      if (document.visibilityState === "hidden") return;
+      try {
+        const response = await apiRequest({ method: "GET", url: API_ROOT + "/users/user/" });
+        const user = response?.data?.user || response?.data?.data?.user;
+        if (active && user?.balance != null) setBalance(String(user.balance));
+      } catch {
+        // Keep the last confirmed balance during transient API errors.
+      }
+    };
+
+    void refreshBalance();
+    const timer = window.setInterval(refreshBalance, 60000);
+    const onFocus = () => void refreshBalance();
+    const onVisible = () => { if (document.visibilityState === "visible") void refreshBalance(); };
+    const onBalanceUpdated = () => void refreshBalance();
+    window.addEventListener("focus", onFocus);
+    window.addEventListener("balance-updated", onBalanceUpdated);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onFocus);
+      window.removeEventListener("balance-updated", onBalanceUpdated);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
+
+  const navButtonSx = {
+    width: 36, height: 36, borderRadius: 2,
+    border: "1px solid", borderColor: "divider",
+    color: "text.secondary", bgcolor: "background.paper",
+  };
+
+  const header = (
+    <Box
+      component="header"
+      sx={{
+        position: "sticky", top: 0, zIndex: theme.zIndex.appBar,
+        display: "flex", alignItems: "center", gap: 1.5,
+        minHeight: { xs: 62, sm: 70 },
+        px: { xs: 1.5, sm: 2.5, lg: 3.25 },
+        borderBottom: "1px solid", borderColor: "divider",
+        bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.9 : 0.88),
+        backdropFilter: "blur(18px)",
+      }}
+    >
+      <Tooltip title={t("Open menu")}>
+        <IconButton
+          onClick={() => setMobileOpen(true)}
+          aria-label={t("Open menu")}
+          sx={{ ...navButtonSx, display: { xs: "inline-flex", md: "none" }, flexShrink: 0 }}
+        >
+          <MenuRoundedIcon fontSize="small" />
+        </IconButton>
+      </Tooltip>
+
+      <Box sx={{ minWidth: 0, flex: 1 }}>
+        <Typography sx={{ fontSize: 9.5, fontWeight: 900, color: "text.secondary", letterSpacing: "0.1em", textTransform: "uppercase", lineHeight: 1.2 }}>
+          {t("Control plane")}
+        </Typography>
+        <Typography noWrap sx={{ mt: 0.35, fontSize: { xs: 15, sm: 17 }, lineHeight: 1.15, fontWeight: 900, letterSpacing: "-0.025em" }}>
+          {title}
+        </Typography>
+      </Box>
+
+      <Chip
+        label={balance == null ? t("V1 preview") : Number(balance).toLocaleString(undefined, { maximumFractionDigits: 3 }) + " " + t("Toman")}
+        icon={<WalletRoundedIcon />}
+        onClick={() => navigate("/dashboard/v1/usage")}
+        variant="outlined"
+        sx={{
+          display: { xs: "none", sm: "inline-flex" },
+          maxWidth: 190, height: 36, borderRadius: 2,
+          fontWeight: 850, fontSize: 11.5, cursor: "pointer",
+          borderColor: "divider", bgcolor: "background.paper",
+          "& .MuiChip-icon": { color: "primary.main", fontSize: 17 },
+        }}
+      />
+
+      <Button
+        variant="contained"
+        size="medium"
+        startIcon={<AutoAwesomeRoundedIcon />}
+        onClick={() => navigate("/dashboard/v1/ready-apps")}
+        sx={{
+          flexShrink: 0, minHeight: 36, px: { xs: 1.1, sm: 1.6 },
+          borderRadius: 2, boxShadow: "none", fontWeight: 850, fontSize: 11.5,
+          "& .MuiButton-startIcon": { mr: { xs: 0.4, sm: 0.8 }, ml: { xs: 0, sm: -0.5 } },
+        }}
+      >
+        <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>{t("New deployment")}</Box>
+        <Box component="span" sx={{ display: { xs: "inline", sm: "none" } }}>{t("Deploy")}</Box>
+      </Button>
+
+      <Stack direction="row" spacing={0.6} alignItems="center" sx={{ flexShrink: 0 }}>
+        <LanguageSwitcher buttonSx={navButtonSx} />
+        <ThemeMenuButton themeMode={themeMode} onThemeModeChange={onThemeModeChange} buttonSx={navButtonSx} />
+        <AccountMenu profilePath="/dashboard/v1/profile" size={32} buttonSx={{ border: "1px solid", borderColor: "divider" }} />
+      </Stack>
+    </Box>
+  );
+
+  return (
+    <Box sx={{ display: "flex", minHeight: "100vh", width: "100%", bgcolor: "background.default", color: "text.primary", overflowX: "clip" }}>
+      <Drawer
+        variant="temporary"
+        anchor={theme.direction === "rtl" ? "right" : "left"}
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        ModalProps={{ keepMounted: true }}
+        sx={{
+          display: { xs: "block", md: "none" },
+          "& .MuiDrawer-paper": { width: SIDEBAR_WIDTH, maxWidth: "86vw", boxSizing: "border-box", border: 0, borderInlineEnd: "1px solid", borderColor: "divider" },
+        }}
+      >
+        <SidebarContent onNavigate={() => setMobileOpen(false)} />
+      </Drawer>
+
+      <Box
+        component="aside"
+        sx={{
+          display: { xs: "none", md: "block" },
+          width: SIDEBAR_WIDTH, flexShrink: 0, minHeight: "100vh",
+          borderInlineEnd: "1px solid", borderColor: "divider",
+          bgcolor: theme.palette.mode === "dark" ? alpha(theme.palette.background.paper, 0.96) : "#fbfcff",
+        }}
+      >
+        <Box sx={{ position: "sticky", top: 0, height: "100vh", overflowY: "auto" }}>
+          <SidebarContent />
+        </Box>
+      </Box>
+
+      <Box sx={{ minWidth: 0, flex: 1, display: "flex", flexDirection: "column" }}>
+        {header}
+        <Box component="main" sx={{ width: "100%", minWidth: 0, flex: 1, px: { xs: 1.5, sm: 2.5, lg: 3.25 }, py: { xs: 2, sm: 2.5, lg: 3 }, boxSizing: "border-box" }}>
+          <Box sx={{ width: "100%", maxWidth: 1580, mx: "auto", minWidth: 0 }}>
+            <Outlet />
+          </Box>
+        </Box>
+        <Box component="footer" sx={{ px: { xs: 2, sm: 3 }, py: 1.5, borderTop: "1px solid", borderColor: "divider", color: "text.disabled" }}>
+          <Typography variant="caption" sx={{ fontSize: 10.5 }}>
+            PaaS Deployer · {t("Control plane")}
+          </Typography>
+        </Box>
+      </Box>
+    </Box>
+  );
+}
