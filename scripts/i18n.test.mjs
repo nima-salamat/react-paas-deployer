@@ -23,6 +23,12 @@ test("translates Persian UI labels and preserves surrounding whitespace", () => 
   assert.equal(translateText("Installed Apps", "fa"), "اپلیکیشن‌های نصب‌شده");
   assert.equal(translateText("New app", "fa"), "اپلیکیشن جدید");
   assert.equal(translateText("Search plans…", "fa"), "جست‌وجوی پلن…");
+  assert.equal(translateText("Search networks…", "fa"), "جستجوی شبکه‌ها…");
+  assert.equal(translateText("Search volumes by name, path or service…", "fa"), "جستجوی Volumeها بر اساس نام، مسیر یا سرویس…");
+  assert.equal(translateText("Search agents by name, description or status…", "fa"), "جستجوی ایجنت‌ها بر اساس نام، توضیحات یا وضعیت…");
+  assert.equal(translateText("No networks match your search.", "fa"), "شبکه‌ای با این عبارت جستجو پیدا نشد.");
+  assert.equal(translateText("No volumes match your search.", "fa"), "Volumeای با این عبارت جستجو پیدا نشد.");
+  assert.equal(translateText("No Agents match your search.", "fa"), "ایجنتی با این عبارت جستجو پیدا نشد.");
 });
 
 test("React locale preference is connected to the account language API", async () => {
