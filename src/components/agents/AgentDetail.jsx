@@ -220,7 +220,7 @@ export default function AgentDetail() {
   };
 
   if (loading) return <Box sx={{ minHeight: "50vh", display: "flex", alignItems: "center", justifyContent: "center" }}><CircularProgress /></Box>;
-  if (!agent) return <Container maxWidth="md" sx={{ py: 6 }}><Alert severity="error" sx={{ borderRadius: "9px" }}>{tr(error || "Agent not found.")}</Alert><Button startIcon={<ArrowBackRoundedIcon />} onClick={() => navigate("/dashboard/agents")} sx={{ mt: 2 }}>{tr("Back to Agents")}</Button></Container>;
+  if (!agent) return <Container maxWidth="md" sx={{ py: 6 }}><Alert severity="error" sx={{ borderRadius: "12px" }}>{tr(error || "Agent not found.")}</Alert><Button startIcon={<ArrowBackRoundedIcon />} onClick={() => navigate("/dashboard/agents")} sx={{ mt: 2 }}>{tr("Back to Agents")}</Button></Container>;
 
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 3.5 } }}>
@@ -260,7 +260,7 @@ export default function AgentDetail() {
           </Stack>
         </Stack>
 
-        {error ? <Alert severity="error" sx={{ borderRadius: "9px" }} action={<IconButton color="inherit" onClick={load}><RefreshRoundedIcon /></IconButton>}>{tr(error)}</Alert> : null}
+        {error ? <Alert severity="error" sx={{ borderRadius: "12px" }} action={<IconButton color="inherit" onClick={load}><RefreshRoundedIcon /></IconButton>}>{tr(error)}</Alert> : null}
 
         <Paper variant="outlined" sx={{ borderRadius: "14px", overflow: "hidden" }}>
           <Tabs value={tab} onChange={(e, value) => setTab(value)} variant="scrollable" scrollButtons="auto" sx={{ px: 1.5 }}>
@@ -273,7 +273,7 @@ export default function AgentDetail() {
 
           {tab === 0 ? (
             <Box sx={{ p: { xs: 2, md: 3 } }}>
-              <Alert severity="warning" sx={{ mb: 2, borderRadius: "9px" }}>
+              <Alert severity="warning" sx={{ mb: 2, borderRadius: "12px" }}>
                 Deleting this Agent is permanent. Its credentials, enrollment tokens and idempotency records are removed with it. A revoked Agent can still be deleted.
               </Alert>
               <Stack spacing={2.25}>
@@ -301,7 +301,7 @@ export default function AgentDetail() {
 
           {tab === 1 ? (
             <Box sx={{ p: { xs: 2, md: 3 } }}>
-              <Alert severity="info" sx={{ mb: 2, borderRadius: "9px" }}>{tr("Grant only the permissions the automation client actually needs. Destructive and high-risk scopes are marked.")}</Alert>
+              <Alert severity="info" sx={{ mb: 2, borderRadius: "12px" }}>{tr("Grant only the permissions the automation client actually needs. Destructive and high-risk scopes are marked.")}</Alert>
               <AgentScopePicker
                 groups={groupedScopes}
                 selectedScopes={draft.scopes}
@@ -319,7 +319,7 @@ export default function AgentDetail() {
                 <Button variant="contained" startIcon={<KeyRoundedIcon />} onClick={() => setIssueOpen(true)} disabled={saving || agent.status !== "active"} sx={{ borderRadius: "9px" }}>{tr("Issue new token")}</Button>
                 <Button variant="outlined" onClick={rotate} disabled={saving || agent.status !== "active"} sx={{ borderRadius: "9px" }}>{tr("Rotate all credentials")}</Button>
               </Stack>
-              <Alert severity="warning" sx={{ mb: 2, borderRadius: "9px" }}>{tr("Plaintext access tokens are never listed here. A newly issued or rotated token is shown once only.")}</Alert>
+              <Alert severity="warning" sx={{ mb: 2, borderRadius: "12px" }}>{tr("Plaintext access tokens are never listed here. A newly issued or rotated token is shown once only.")}</Alert>
               <Stack spacing={1}>
                 {credentials.length ? credentials.map((credential) => (
                   <Paper key={credential.id} variant="outlined" sx={{ p: 1.75, borderRadius: "9px" }}>
@@ -478,14 +478,14 @@ export default function AgentDetail() {
         </DialogTitle>
         <DialogContent dividers sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
           <Stack spacing={1.5}>
-            <Alert severity="info" sx={{ borderRadius: "9px" }}>
+            <Alert severity="info" sx={{ borderRadius: "12px" }}>
               {tr("Click Copy setup prompt below, then paste it into your AI coding assistant or automation client.")}
             </Alert>
-            <Alert severity="warning" sx={{ borderRadius: "9px" }}>
+            <Alert severity="warning" sx={{ borderRadius: "12px" }}>
               {tr("This generated file contains a short-lived, single-use enrollment token. Copy or save it only where the automation client can use it, and do not publish it.")}
             </Alert>
             {manifestCopied ? (
-              <Alert severity="success" icon={<CheckRoundedIcon />} sx={{ borderRadius: "9px" }}>
+              <Alert severity="success" icon={<CheckRoundedIcon />} sx={{ borderRadius: "12px" }}>
                 {tr("Prompt copied. Paste it into your AI assistant to get started.")}
               </Alert>
             ) : null}
@@ -558,7 +558,7 @@ export default function AgentDetail() {
       <Dialog open={tokenDialog.open} onClose={() => setTokenDialog({ open: false, token: "", title: "", warning: "" })} fullWidth maxWidth="md">
         <DialogTitle sx={{ fontWeight: 850 }}>{tokenDialog.title}</DialogTitle>
         <DialogContent dividers>
-          <Alert severity="warning" sx={{ mb: 2, borderRadius: "9px" }}>{tokenDialog.warning}</Alert>
+          <Alert severity="warning" sx={{ mb: 2, borderRadius: "12px" }}>{tokenDialog.warning}</Alert>
           <Box sx={{ p: 1.5, border: "1px solid", borderColor: "divider", borderRadius: "9px", bgcolor: "action.hover", fontFamily: "ui-monospace, monospace", wordBreak: "break-all" }}>{tokenDialog.token || "Token unavailable"}</Box>
         </DialogContent>
         <DialogActions sx={{ px: 3, py: 2 }}><Button startIcon={copied ? <CheckRoundedIcon /> : <ContentCopyRoundedIcon />} onClick={copyToken} disabled={!tokenDialog.token}>{tr(copied ? "Copied" : "Copy token")}</Button><Button variant="contained" onClick={() => setTokenDialog({ open: false, token: "", title: "", warning: "" })}>{tr("Done")}</Button></DialogActions>
