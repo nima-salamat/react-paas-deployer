@@ -7,6 +7,9 @@ import {
   Paper,
   Button,
   Card,
+  Chip,
+  CircularProgress,
+  IconButton,
   CardActionArea,
   CardContent,
   Container,
@@ -74,7 +77,8 @@ function AppLogo({ app, size = 58 }) {
 }
 
 function AppCard({ app, to }) {
-  const { t } = useLocale();
+  const { t, language } = useLocale();
+  const locale = language === "fa" ? "fa-IR" : "en-US";
   return (    <TranslatedTextTree>
 
     <Card
@@ -259,33 +263,53 @@ export default function ReadyApps() {
 
   return (    <TranslatedTextTree>
 
-    <Container maxWidth="lg" sx={{ py: { xs: 1.25, md: 1.75 } }}>
-      <Stack spacing={1.6}>
+    <Container maxWidth="lg" sx={{ py: 0 }}>
+      <Stack spacing={1.7}>
         {isPlanCatalog ? (
           <DeploymentWorkspaceBar value="ready">
             <Stack
               direction="row"
-              spacing={0.8}
+              spacing={0.7}
               alignItems="center"
-              sx={{ width: { xs: "100%", sm: "auto" } }}
+              sx={{ width: { xs: "100%", sm: "auto" }, minWidth: 0 }}
             >
-              <Button
-                variant="outlined"
+              <Chip
                 size="small"
-                startIcon={<RefreshRoundedIcon />}
+                variant="outlined"
+                label={visibleApps.length.toLocaleString(locale) + " " + t("Apps")}
+                sx={{ flexShrink: 0 }}
+              />
+              <IconButton
+                size="small"
                 onClick={() => load(true)}
                 disabled={loading || refreshing}
-                sx={{ flex: { xs: 1, sm: "initial" }, minHeight: 36, borderRadius: 1.8, px: 1.35, fontWeight: 800 }}
+                aria-label={t("Refresh")}
+                title={t("Refresh")}
+                sx={{
+                  width: 36,
+                  height: 36,
+                  flexShrink: 0,
+                  border: "1px solid",
+                  borderColor: "divider",
+                  borderRadius: 1.8,
+                }}
               >
-                {refreshing ? "Refreshing…" : "Refresh"}
-              </Button>
+                {refreshing ? <CircularProgress size={18} /> : <RefreshRoundedIcon fontSize="small" />}
+              </IconButton>
               <Button
                 component={RouterLink}
                 to={dashboardBase + "/ready-apps/installations"}
                 variant="outlined"
                 size="small"
                 startIcon={<Inventory2OutlinedIcon />}
-                sx={{ flex: { xs: 1, sm: "initial" }, minHeight: 36, borderRadius: 1.8, px: 1.35, fontWeight: 850 }}
+                sx={{
+                  flex: { xs: 1, sm: "initial" },
+                  minWidth: 0,
+                  minHeight: 36,
+                  borderRadius: 1.8,
+                  px: 1.35,
+                  fontWeight: 850,
+                }}
               >
                 Deployed Apps
               </Button>
@@ -337,7 +361,7 @@ export default function ReadyApps() {
           sx={{
             width: "100%",
             "& .MuiOutlinedInput-root": {
-              borderRadius: 2.5,
+              borderRadius: 2,
               bgcolor: "background.paper",
             },
           }}
