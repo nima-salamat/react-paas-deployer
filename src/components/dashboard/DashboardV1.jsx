@@ -13,6 +13,7 @@ import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import MiscellaneousServicesRoundedIcon from "@mui/icons-material/MiscellaneousServicesRounded";
 import PersonRoundedIcon from "@mui/icons-material/PersonRounded";
 import SellRoundedIcon from "@mui/icons-material/SellRounded";
+import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
 import SmartToyRoundedIcon from "@mui/icons-material/SmartToyRounded";
 import SupportAgentRoundedIcon from "@mui/icons-material/SupportAgentRounded";
 import SwapHorizRoundedIcon from "@mui/icons-material/SwapHorizRounded";
@@ -48,7 +49,6 @@ const NAV_GROUPS = [
     label: "Account",
     items: [
       { label: "Usage & billing", path: "/dashboard/v1/usage", icon: WalletRoundedIcon },
-      { label: "Plans", path: "/dashboard/v1/plans", icon: SellRoundedIcon },
       { label: "Support", path: "/dashboard/v1/tickets", icon: SupportAgentRoundedIcon },
       { label: "Profile", path: "/dashboard/v1/profile", icon: PersonRoundedIcon },
     ],
