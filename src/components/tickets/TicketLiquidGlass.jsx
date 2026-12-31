@@ -35,6 +35,7 @@ export default function TicketLiquidGlass({ children, className, style, ...props
   return (
     <Glass
       {...props}
+      data-ticket-liquid-glass="true"
       className={className}
       radius={typeof borderRadius === "number" ? borderRadius : undefined}
       optics={TICKET_LIQUID_GLASS_OPTICS}

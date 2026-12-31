@@ -216,7 +216,7 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
   },
   // Clip each source of light at the rounded widget boundary. Backdrop blur and
   // gradients may render inside the card; element filters and outside shadows may not.
-  '[data-dashboard-version="v1"] main :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"])):not([data-service-detail-sticky="true"])': {
+  '[data-dashboard-version="v1"] main :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"])):not([data-service-detail-sticky="true"]):not([data-ticket-liquid-glass="true"])': {
     position: "relative !important",
     isolation: "isolate !important",
     overflow: "hidden !important",
@@ -225,7 +225,7 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     filter: "none !important",
     WebkitFilter: "none !important",
   },
-  '[data-dashboard-version="v1"] main :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"])):not([data-service-detail-sticky="true"])::before, [data-dashboard-version="v1"] main :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"])):not([data-service-detail-sticky="true"])::after': {
+  '[data-dashboard-version="v1"] main :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"])):not([data-service-detail-sticky="true"]):not([data-ticket-liquid-glass="true"])::before, [data-dashboard-version="v1"] main :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"])):not([data-service-detail-sticky="true"]):not([data-ticket-liquid-glass="true"])::after': {
     filter: "none !important",
     WebkitFilter: "none !important",
   },

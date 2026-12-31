@@ -842,3 +842,11 @@ test("ticket create and conversation surfaces use liquid glass without a white o
   assert.doesNotMatch(create, /NoGlowGlass/);
   assert.doesNotMatch(detail, /NoGlowGlass/);
 });
+
+test("dashboard card containment leaves ticket liquid-glass refraction enabled", () => {
+  const dashboard = read("src/components/dashboard/DashboardV1.jsx");
+  const glass = read("src/components/tickets/TicketLiquidGlass.jsx");
+
+  assert.match(glass, /data-ticket-liquid-glass="true"/);
+  assert.match(dashboard, /:not\(\[data-ticket-liquid-glass="true"\]\)/);
+});
