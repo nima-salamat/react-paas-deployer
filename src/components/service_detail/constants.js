@@ -15,7 +15,8 @@ export const LOG_PAGE_SIZE = 100;
 export const DEPLOY_LOG_PAGE_SIZE = 50;
 /** Poll interval fallback for deploy logs while a deploy is active. */
 export const DEPLOY_LOG_POLL_INTERVAL = 4000;
-export const DEFAULT_REFRESH_INTERVAL_MS = 2000;
+// Keep status data responsive without issuing five API requests every two seconds.
+export const DEFAULT_REFRESH_INTERVAL_MS = 5000;
 /** @deprecated use LOG_BUFFER_MAX */
 export const SERVICE_LOG_MAX_LINES = LOG_BUFFER_MAX;
 

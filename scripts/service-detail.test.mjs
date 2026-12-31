@@ -844,7 +844,9 @@ test("Service Detail shares the dashboard glass background and surface preferenc
   assert.match(detail, /getServiceDetailGlassTokens\(dashboardAppearance, "card", theme\)/);
   assert.match(detail, /getServiceDetailGlassTokens\(dashboardAppearance, "navbar", theme\)/);
   assert.match(detail, /\.MuiPaper-root:not\(\[data-service-detail-glass-exempt='true'\]\)/);
-  assert.match(detail, /backdropFilter: `blur\(\$\{detailGlass\.blur\}\) saturate\(\$\{detailGlass\.saturation\}\) !important`/);
+  assert.match(detail, /backdropFilter: "none !important"/);
+  assert.match(detail, /MuiPaper-root\\[data-service-detail-glass-visible='true'\\]/);
+  assert.match(detail, /backdropFilter: `blur\\(\\$\\{detailGlass\\.blur\\}\\) saturate\\(\\$\\{detailGlass\\.saturation\\}\\) !important`/);
   assert.match(detail, /data-service-detail-glass-variant='success'/);
   assert.match(detail, /data-service-detail-glass-variant='primary'/);
   assert.match(detail, /data-service-detail-glass-variant='info'/);
@@ -861,6 +863,21 @@ test("Service Detail shares the dashboard glass background and surface preferenc
   assert.match(toolbar, /backdropFilter: glassTokens\?\.blur/);
 });
 
+
+test("Service Detail only blurs top-level glass surfaces in and near the active viewport", () => {
+  const detail = read("src/components/service_detail/ServiceDetail.jsx");
+  const constants = read("src/components/service_detail/constants.js");
+
+  assert.match(detail, /new IntersectionObserver/);
+  assert.match(detail, /root: scrollRoot \\|\\| null/);
+  assert.match(detail, /rootMargin: "160px 0px"/);
+  assert.match(detail, /data-service-detail-glass-visible/);
+  assert.match(detail, /parentElement\\?\\.closest\\("\\.MuiPaper-root"\\)/);
+  assert.match(detail, /new MutationObserver/);
+  assert.match(detail, /data-service-detail-glass-fallback/);
+  assert.match(detail, /backgroundAttachment: "scroll"/);
+  assert.match(constants, /DEFAULT_REFRESH_INTERVAL_MS = 5000/);
+});
 
 test("Service Detail stays inside the V1 dashboard shell and transitions the existing sidebar away", () => {
   const app = read("src/App.jsx");

@@ -116,6 +116,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
   const [dashboardAppearance, setDashboardAppearance] = useState(readDashboardAppearance);
+  const serviceDetailPageRef = useRef(null);
 
   useEffect(() => {
     const syncAppearance = () => setDashboardAppearance(readDashboardAppearance());
@@ -124,6 +125,68 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
     return () => {
       window.removeEventListener(DASHBOARD_APPEARANCE_EVENT, syncAppearance);
       window.removeEventListener("storage", syncAppearance);
+    };
+  }, []);
+
+  // Backdrop filters are expensive paint/compositing effects. Only blur top-level
+  // Paper surfaces inside or close to the active scroll viewport. Nested Paper
+  // surfaces keep their glass fill and border without stacking more blur layers.
+  useEffect(() => {
+    const page = serviceDetailPageRef.current;
+    if (!page) return undefined;
+
+    if (typeof IntersectionObserver === "undefined") {
+      page.setAttribute("data-service-detail-glass-fallback", "true");
+      return () => page.removeAttribute("data-service-detail-glass-fallback");
+    }
+
+    const scrollRoot = page.closest('[data-dashboard-v1-scroll="content"]');
+    const observedSurfaces = new Set();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.setAttribute("data-service-detail-glass-visible", "true");
+        } else {
+          entry.target.removeAttribute("data-service-detail-glass-visible");
+        }
+      });
+    }, {
+      root: scrollRoot || null,
+      rootMargin: "160px 0px",
+      threshold: 0,
+    });
+
+    const observePaper = (node) => {
+      if (!node || node.nodeType !== 1 || !node.matches?.(".MuiPaper-root")) return;
+      if (node.hasAttribute("data-service-detail-glass-exempt")) return;
+      if (node.parentElement?.closest(".MuiPaper-root")) return;
+      if (observedSurfaces.has(node)) return;
+      observedSurfaces.add(node);
+      observer.observe(node);
+    };
+
+    const observeTree = (node) => {
+      observePaper(node);
+      node.querySelectorAll?.(".MuiPaper-root").forEach(observePaper);
+    };
+
+    observeTree(page);
+
+    const mutationObserver = typeof MutationObserver === "undefined"
+      ? null
+      : new MutationObserver((records) => {
+          records.forEach((record) => {
+            record.addedNodes.forEach(observeTree);
+          });
+        });
+    mutationObserver?.observe(page, { childList: true, subtree: true });
+
+    return () => {
+      mutationObserver?.disconnect();
+      observer.disconnect();
+      observedSurfaces.forEach((surface) => {
+        surface.removeAttribute("data-service-detail-glass-visible");
+      });
     };
   }, []);
 
@@ -1878,6 +1941,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
   return (
     <TranslatedTextTree>
     <Box
+      ref={serviceDetailPageRef}
       data-service-detail-page="true"
       sx={{
         minHeight: dashboardBase === "/dashboard/v1" ? "100%" : {
@@ -1892,7 +1956,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
         backgroundSize: "cover",
         backgroundPosition: "center top",
         backgroundRepeat: "no-repeat",
-        backgroundAttachment: "fixed",
+        backgroundAttachment: "scroll",
         pb: { xs: 9, md: 2 },
         "& > header": {
           background: `${navbarGlass.background} !important`,
@@ -1905,10 +1969,14 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
           borderRadius: `${detailGlass.radius} !important`,
           background: `${detailGlass.background} !important`,
           borderColor: `${detailGlass.border} !important`,
-          backdropFilter: `blur(${detailGlass.blur}) saturate(${detailGlass.saturation}) !important`,
-          WebkitBackdropFilter: `blur(${detailGlass.blur}) saturate(${detailGlass.saturation}) !important`,
+          backdropFilter: "none !important",
+          WebkitBackdropFilter: "none !important",
           boxShadow: `${detailGlass.shadow} !important`,
           transition: "border-color 180ms ease, box-shadow 180ms ease, background 180ms ease",
+        },
+        "& .MuiPaper-root[data-service-detail-glass-visible='true']:not([data-service-detail-glass-exempt='true']), &[data-service-detail-glass-fallback='true'] .MuiPaper-root:not([data-service-detail-glass-exempt='true'])": {
+          backdropFilter: `blur(${detailGlass.blur}) saturate(${detailGlass.saturation}) !important`,
+          WebkitBackdropFilter: `blur(${detailGlass.blur}) saturate(${detailGlass.saturation}) !important`,
         },
         "& .MuiPaper-root[data-service-detail-glass-variant='success']": {
           background: (t) => `linear-gradient(145deg, ${alpha(t.palette.success.main, t.palette.mode === "dark" ? 0.16 : 0.1)}, ${detailGlass.background}) !important`,

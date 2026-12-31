@@ -301,7 +301,7 @@ test("home and dashboard account triggers share the same account menu", () => {
   assert.match(dashboardNavbar, /import AccountMenu from "\.\.\/layout\/AccountMenu\.jsx"/);
   assert.match(navbar, /<AccountMenu[\s\S]*profilePath="\/profile"/);
   assert.match(dashboardNavbar, /<AccountMenu[\s\S]*profilePath=\{dashboardBase \+ "\/profile"\}/);
-  assert.match(dashboardNavbar, /homePath="\/" /);
+  assert.ok(dashboardNavbar.includes('homePath="/"'));
   assert.match(accountMenu, /Profile/);
   assert.match(accountMenu, /Sign out/);
   assert.match(accountMenu, /Confirm logout/);
