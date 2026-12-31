@@ -67,6 +67,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
   const { id, section } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
+  const dashboardBase = location.pathname.startsWith("/dashboard/v1") ? "/dashboard/v1" : "/dashboard";
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
 
@@ -100,7 +101,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
     const normalizedTab = normalizeServiceTab(tab) || "overview";
     const normalizedHash = String(hash || "").trim().replace(/^#/, "");
     const target = {
-      pathname: `/dashboard/services/${id}/${normalizedTab}`,
+      pathname: `${dashboardBase}/services/${id}/${normalizedTab}`,
       hash: normalizedHash ? `#${encodeURIComponent(normalizedHash)}` : "",
     };
     const sameLocation =
@@ -362,7 +363,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
       setActiveTab(targetTab);
     }
 
-    const canonicalPath = `/dashboard/services/${id}/${targetTab}`;
+    const canonicalPath = `${dashboardBase}/services/${id}/${targetTab}`;
     const hasValidSection = Boolean(urlTab && allowedTabs.includes(urlTab));
     const targetHash = hasValidSection ? location.hash : "";
 
@@ -1911,7 +1912,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
             </Typography>
             <Button
               variant="outlined"
-              onClick={() => navigate("/dashboard/services")}
+              onClick={() => navigate(dashboardBase + "/services")}
               sx={{ borderRadius: 2, fontWeight: 800 }}
             >
               Back to services
