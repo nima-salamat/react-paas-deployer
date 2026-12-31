@@ -284,7 +284,7 @@ export default function Networks() {
   return (
     <Container maxWidth="lg" sx={{ display: "flex", flexDirection: "column", minHeight: { xs: "calc(100dvh - 86px)", sm: "calc(100dvh - 102px)", lg: "calc(100dvh - 110px)" }, py: { xs: 1, sm: 1.5 }, px: { xs: 1.5, sm: 3 } }}>
       <Paper
-        className="dashboard-page-toolbar"
+        
         elevation={0}
         sx={{
           p: { xs: 0.75, sm: 0.9 },
