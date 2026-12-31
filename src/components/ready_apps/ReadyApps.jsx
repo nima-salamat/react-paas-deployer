@@ -255,25 +255,6 @@ export default function ReadyApps() {
       });
   }, [apps, query]);
 
-  if (isPlanCatalog && !selectedPlanId) {
-    return (
-      <TranslatedTextTree>
-        <Paper variant="outlined" sx={{ p: { xs: 2.5, md: 4 }, borderRadius: 3 }}>
-          <Stack spacing={1.2} alignItems="flex-start">
-            <AppsRoundedIcon sx={{ fontSize: 34, color: "primary.main" }} />
-            <Typography variant="h6" fontWeight={900}>Choose a resource plan first</Typography>
-            <Typography color="text.secondary" variant="body2">
-              Select the resources you want to allocate. The catalog will then use that plan for a compatible service in the Ready App.
-            </Typography>
-            <Button component={RouterLink} to="/dashboard/v1/plans?mode=ready" variant="contained" sx={{ mt: 0.5, fontWeight: 850 }}>
-              Choose a plan
-            </Button>
-          </Stack>
-        </Paper>
-      </TranslatedTextTree>
-    );
-  }
-
   return (    <TranslatedTextTree>
 
     <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4.5 } }}>
@@ -283,7 +264,7 @@ export default function ReadyApps() {
             {selectedPlanLoading ? (
               <Skeleton variant="rounded" height={54} />
             ) : selectedPlanError ? (
-              <Alert severity="error" action={<Button color="inherit" size="small" component={RouterLink} to="/dashboard/v1/plans?mode=ready">Choose another plan</Button>}>
+              <Alert severity="error" action={<Button color="inherit" size="small" component={RouterLink} to="/dashboard/v1/plans/catalog">Choose another plan</Button>}>
                 {selectedPlanError}
               </Alert>
             ) : selectedPlan ? (
@@ -321,14 +302,25 @@ export default function ReadyApps() {
               {isPlanCatalog ? "Ready App catalog" : "App Library"}
             </Typography>
             <Typography color="text.secondary" sx={{ mt: 1, maxWidth: 520 }}>
-              {isPlanCatalog ? "Choose a curated application. Your selected resource plan will be assigned to a compatible component." : "Pick an app. Configure it. Ship it."}
+              {isPlanCatalog ? "Choose a ready-to-run application. Configure its service plans, then deploy it." : "Pick an app. Configure it. Ship it."}
             </Typography>
           </Box>
 
           <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems="stretch">
+            {isPlanCatalog ? (
+              <Button
+                component={RouterLink}
+                to="/dashboard/v1/plans?mode=project"
+                variant="outlined"
+                startIcon={<TerminalRoundedIcon />}
+                sx={{ borderRadius: 2, px: 1.7, py: 1, fontWeight: 850 }}
+              >
+                My project
+              </Button>
+            ) : null}
             <Button
               variant="outlined"
-              startIcon={<RefreshRoundedIcon />}
+              startIcon={<RefreshRoundedIcon />
               onClick={() => load(true)}
               disabled={loading || refreshing}
               sx={{ borderRadius: 2, px: 1.7, py: 1, fontWeight: 800 }}
