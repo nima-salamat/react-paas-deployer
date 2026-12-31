@@ -177,15 +177,15 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   const overview = read("src/components/dashboard/DashboardOverview.jsx");
   const overviewV1 = read("src/components/dashboard/DashboardV1Overview.jsx");
 
-  assert.match(dashboard, /height:\s*\{\s*xs:\s*62,\s*sm:\s*66\s*\}/);
-  assert.match(dashboard, /minHeight:\s*\{\s*xs:\s*62,\s*sm:\s*66\s*\}/);
+  assert.match(dashboardSidebar, /height:\s*\{\s*xs:\s*62,\s*sm:\s*66\s*\}/);
+  assert.match(dashboardSidebar, /minHeight:\s*\{\s*xs:\s*62,\s*sm:\s*66\s*\}/);
   assert.match(dashboard, /minHeight:\s*\{\s*xs:\s*62,\s*sm:\s*68\s*\}/);
-  assert.match(dashboard, /PaaS Deployer/);
+  assert.match(dashboardSidebar, /PaaS Deployer/);
   assert.ok(dashboard.includes("getDashboardBackgroundAsset(theme.palette.mode, appearance.background)"));
   assert.ok(read("src/components/dashboard/dashboardAppearance.js").includes("export function getDashboardBackgroundAsset"));
   assert.match(dashboard, /blur\(var\(--dashboard-glass-blur, 18px\)\) saturate\(180%\)/);
   assert.match(dashboard, /blur\(var\(--dashboard-glass-blur, 18px\)\) saturate\(165%\)/);
-  assert.match(dashboard, /component="footer"/);
+  assert.match(dashboardSidebar, /component="footer"/);
   assert.doesNotMatch(dashboard, /dashboard-page-toolbar/);
   assert.match(dashboard, /function pageIcon\(pathname, search\)/);
   assert.match(dashboard, /const PageIcon = pageIcon\(location\.pathname, location\.search\)/);
