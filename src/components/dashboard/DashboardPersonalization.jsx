@@ -5,7 +5,6 @@ import {
   Switch, Typography,
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
-import BrushRoundedIcon from "@mui/icons-material/BrushRounded";
 import BlurOnRoundedIcon from "@mui/icons-material/BlurOnRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
@@ -189,20 +188,9 @@ export default function DashboardPersonalization() {
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
       <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} justifyContent="space-between" spacing={1.2} sx={{ mb: 2 }}>
-        <Stack direction="row" alignItems="center" spacing={1.1}>
-          <Box sx={{
-            width: 42, height: 42, display: "grid", placeItems: "center",
-            borderRadius: "13px", color: "primary.main",
-            bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.19 : 0.095),
-            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.18)",
-          }}>
-            <BrushRoundedIcon />
-          </Box>
-          <Box sx={{ minWidth: 0 }}>
-            <Typography component="h1" variant="h5" sx={{ fontWeight: 950 }}>{t("Personalization")}</Typography>
-            <Typography variant="body2" color="text.secondary">{t("Tune the look and feel of your dashboard. Changes are previewed immediately and saved in this browser.")}</Typography>
-          </Box>
-        </Stack>
+        <Typography variant="body2" color="text.secondary">
+          {t("Tune the look and feel of your dashboard. Changes are previewed immediately and saved in this browser.")}
+        </Typography>
         <Button size="small" color="inherit" startIcon={<RestartAltRoundedIcon />} onClick={() => update(DEFAULT_DASHBOARD_APPEARANCE)} sx={{ alignSelf: { xs: "flex-start", sm: "center" }, color: "text.secondary", fontWeight: 800 }}>
           {t("Reset all")}
         </Button>
