@@ -1135,6 +1135,43 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             overflowX: "hidden",
             overscrollBehaviorY: "contain",
             WebkitOverflowScrolling: "touch",
+            scrollbarWidth: "thin",
+            scrollbarColor: theme.palette.mode === "dark"
+              ? "rgba(126, 166, 255, 0.58) transparent"
+              : "rgba(74, 112, 190, 0.48) transparent",
+            "&::-webkit-scrollbar": {
+              width: 8,
+              height: 8,
+              background: "transparent",
+            },
+            "&::-webkit-scrollbar-track": {
+              background: "transparent",
+              borderRadius: "999px",
+              marginBlock: "8px",
+            },
+            "&::-webkit-scrollbar-thumb": {
+              borderRadius: "999px",
+              border: "2px solid transparent",
+              backgroundClip: "padding-box",
+              minHeight: 42,
+              background: theme.palette.mode === "dark"
+                ? "linear-gradient(180deg, rgba(145, 180, 255, 0.68), rgba(82, 119, 210, 0.48))"
+                : "linear-gradient(180deg, rgba(91, 132, 207, 0.58), rgba(65, 101, 177, 0.42))",
+              transition: "background 160ms ease",
+            },
+            "&::-webkit-scrollbar-thumb:hover": {
+              background: theme.palette.mode === "dark"
+                ? "linear-gradient(180deg, rgba(173, 199, 255, 0.88), rgba(101, 139, 230, 0.72))"
+                : "linear-gradient(180deg, rgba(77, 123, 210, 0.78), rgba(57, 91, 164, 0.66))",
+            },
+            "&::-webkit-scrollbar-button": {
+              display: "none",
+              width: 0,
+              height: 0,
+            },
+            "&::-webkit-scrollbar-corner": {
+              background: "transparent",
+            },
             px: { xs: 1.25, sm: 2, lg: 2.5 }, py: { xs: 1.5, sm: 2, lg: 2.5 },
             boxSizing: "border-box",
             "& .MuiContainer-root": { width: "100%", maxWidth: "none", px: "0 !important" },
