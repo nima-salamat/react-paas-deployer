@@ -130,7 +130,7 @@ export default function TicketList() {
       </Stack>
 
       <Paper
-        className="dashboard-page-toolbar"
+        
         variant="outlined"
         sx={{ p: { xs: 1, sm: 1.25 }, mb: 2 }}
       >
