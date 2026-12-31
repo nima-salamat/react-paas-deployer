@@ -62,7 +62,7 @@ export default function ChatComposer({
 
   return (
     <Box
-      data-dashboard-surface="ticket-composer"
+      data-ticket-composer="true"
       sx={{
         minWidth: 0,
         position: "relative",
@@ -72,18 +72,14 @@ export default function ChatComposer({
         border: 1,
         borderColor: "divider",
         borderRadius: "18px",
-        bgcolor: "background.paper",
+        bgcolor: "transparent",
         backgroundImage: "none",
-        backdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
-        WebkitBackdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
-        transition: "border-color 150ms ease, box-shadow 150ms ease",
+        transition: "border-color 150ms ease",
         "&:focus-within": {
           borderColor: "primary.main",
-          boxShadow: (theme) => `0 0 0 3px ${theme.palette.mode === "dark" ? "rgba(138,180,255,0.16)" : "rgba(47,102,255,0.12)"}`,
+          boxShadow: (theme) => `inset 0 0 0 1px ${theme.palette.primary.main}`,
         },
-        boxShadow: (theme) => theme.palette.mode === "dark"
-          ? "0 3px 10px rgba(0,0,0,.16)"
-          : "0 3px 10px rgba(15,23,42,.04)",
+        boxShadow: "none",
         px: { xs: 0.75, sm: 1 },
         py: { xs: 0.6, sm: 0.8 },
       }}

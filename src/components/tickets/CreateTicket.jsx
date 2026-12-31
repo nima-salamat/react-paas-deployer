@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
   Alert, Box, Button, CircularProgress, FormControl, IconButton, InputLabel,
-  LinearProgress, MenuItem, Paper, Select, Stack, TextField, Tooltip, Typography,
+  LinearProgress, MenuItem, Select, Stack, TextField, Tooltip, Typography,
 } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
@@ -13,6 +13,7 @@ import { useLocale } from "../../i18n/LocaleProvider.jsx";
 import { TICKETS_API, unwrapData, unwrapList } from "./api";
 import SimpleHtmlEditor, { htmlToPlain } from "./SimpleHtmlEditor";
 import PendingFilesBar from "./PendingFilesBar";
+import NoGlowGlass from "../NoGlowGlass.jsx";
 
 const fieldSx = {
   "& .MuiOutlinedInput-root": { borderRadius: "12px" },
@@ -166,24 +167,12 @@ export default function CreateTicket() {
         </Box>
       </Stack>
 
-      <Paper
-        component="form"
-        onSubmit={submit}
-        variant="outlined"
-        data-dashboard-surface="ticket-panel"
-        sx={{
-          p: { xs: 1.75, sm: 2.5, md: 3 },
-          borderRadius: "18px",
-          position: "relative",
-          isolation: "isolate",
-          overflow: "hidden",
-          backgroundClip: "padding-box",
-          backgroundImage: "none",
-          backdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
-          WebkitBackdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
-          boxShadow: "0 4px 12px rgba(15,23,42,0.045)",
-        }}
-      >
+      <NoGlowGlass data-ticket-glass="create" style={{ borderRadius: 18 }}>
+        <Box
+          component="form"
+          onSubmit={submit}
+          sx={{ p: { xs: 1.75, sm: 2.5, md: 3 } }}
+        >
         <Stack spacing={{ xs: 2.25, sm: 2.75 }}>
           <Box>
             <Typography variant="subtitle1" fontWeight={800}>{tr("Ticket details")}</Typography>
@@ -268,7 +257,7 @@ export default function CreateTicket() {
               <Typography variant="body2" fontWeight={800}>{tr("Message")}</Typography>
               <Typography variant="caption" color="text.secondary">{tr("You can format text and attach files.")}</Typography>
             </Stack>
-            <Box sx={{ border: 1, borderColor: "divider", borderRadius: "14px", overflow: "hidden", bgcolor: "background.paper" }}>
+            <Box sx={{ border: 1, borderColor: "divider", borderRadius: "14px", overflow: "hidden", bgcolor: "transparent" }}>
               <SimpleHtmlEditor
                 value={body}
                 onChange={setBody}
@@ -338,7 +327,8 @@ export default function CreateTicket() {
             </Button>
           </Stack>
         </Stack>
-      </Paper>
+        </Box>
+      </NoGlowGlass>
     </Box>
   );
 }

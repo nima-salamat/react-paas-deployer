@@ -311,8 +311,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.56 : 0.7),
             border: "1px solid " + alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.07 : 0.055),
             boxShadow: theme.palette.mode === "dark"
-              ? "0 16px 40px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.035)"
-              : "0 16px 40px rgba(36,55,86,0.09), inset 0 1px 0 rgba(255,255,255,0.58)",
+              ? "inset 0 1px 0 rgba(255,255,255,0.06), inset 0 -1px 0 rgba(0,0,0,0.14)"
+              : "inset 0 1px 0 rgba(255,255,255,0.82), inset 0 -1px 0 rgba(36,55,86,0.04)",
             overflow: "hidden",
           },
         },
@@ -329,8 +329,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
             WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
             boxShadow: theme.palette.mode === "dark"
-              ? "0 24px 70px rgba(0,0,0,0.42), inset 0 1px 0 rgba(255,255,255,0.045)"
-              : "0 24px 70px rgba(15,23,42,0.16), inset 0 1px 0 rgba(255,255,255,0.64)",
+              ? "0 5px 14px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.045)"
+              : "0 5px 14px rgba(15,23,42,0.055), inset 0 1px 0 rgba(255,255,255,0.64)",
           },
         },
       },
@@ -371,7 +371,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
           contained: {
             boxShadow: "none",
             "&:hover": {
-              boxShadow: "0 5px 16px " + alpha(theme.palette.primary.main, 0.14),
+              boxShadow: "none",
               transform: "translateY(-1px)",
             },
           },
@@ -428,7 +428,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             transition: "background-color 140ms ease, color 140ms ease, box-shadow 140ms ease",
             "&.Mui-selected": {
               fontWeight: 900,
-              boxShadow: "0 2px 8px " + alpha(theme.palette.primary.main, 0.16),
+              boxShadow: "inset 0 0 0 1px " + alpha(theme.palette.primary.main, 0.2),
             },
           },
         },
@@ -448,8 +448,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
             WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
             boxShadow: theme.palette.mode === "dark"
-              ? "0 18px 48px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.055)"
-              : "0 18px 48px rgba(23,42,72,0.15), inset 0 1px 0 rgba(255,255,255,0.72)",
+              ? "0 4px 12px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.055)"
+              : "0 4px 12px rgba(23,42,72,0.045), inset 0 1px 0 rgba(255,255,255,0.72)",
           },
         },
       },
@@ -462,7 +462,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.74 : 0.82),
             backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
             WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
-            boxShadow: theme.palette.mode === "dark" ? "0 18px 48px rgba(0,0,0,0.34)" : "0 18px 48px rgba(23,42,72,0.14)",
+            boxShadow: theme.palette.mode === "dark" ? "0 4px 12px rgba(0,0,0,0.18)" : "0 4px 12px rgba(23,42,72,0.045)",
           },
         },
       },
@@ -483,7 +483,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             color: theme.palette.text.primary,
             backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(145%)",
             WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(145%)",
-            boxShadow: theme.palette.mode === "dark" ? "0 8px 24px rgba(0,0,0,0.28)" : "0 8px 24px rgba(26,43,70,0.12)",
+            boxShadow: theme.palette.mode === "dark" ? "0 2px 6px rgba(0,0,0,0.18)" : "0 2px 6px rgba(26,43,70,0.045)",
           },
         },
       },
@@ -771,16 +771,16 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
               borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.07 : 0.052),
               backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.54 : 0.68),
               boxShadow: theme.palette.mode === "dark"
-                ? "0 4px 12px rgba(0,0,0,0.11), inset 0 1px 0 rgba(255,255,255,0.035)"
-                : "0 4px 12px rgba(34,52,80,0.035), inset 0 1px 0 rgba(255,255,255,0.58)",
+                ? "inset 0 1px 0 rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.1)"
+                : "inset 0 1px 0 rgba(255,255,255,0.74), inset 0 -1px 0 rgba(34,52,80,0.035)",
             },
             "& .MuiCard-root": {
               borderRadius: V1_RADIUS.surface,
               borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.075 : 0.055),
               backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.5 : 0.66),
               boxShadow: theme.palette.mode === "dark"
-                ? "0 5px 14px rgba(0,0,0,0.11)"
-                : "0 5px 14px rgba(39,61,97,0.035)",
+                ? "inset 0 1px 0 rgba(255,255,255,0.045)"
+                : "inset 0 1px 0 rgba(255,255,255,0.72)",
             },
             "& .MuiCardActionArea-root": {
               transition: "background-color 150ms ease",
@@ -837,7 +837,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             },
             "& .MuiDialog-paper": {
               borderRadius: V1_RADIUS.dialog, border: "1px solid", borderColor: "divider",
-              boxShadow: "0 24px 70px rgba(15,23,42,0.18)",
+              boxShadow: "0 5px 14px rgba(15,23,42,0.055)",
             },
             "& .MuiDialogTitle-root": { px: { xs: 2.25, sm: 3 }, pt: 2.5, pb: 1, fontWeight: 900, letterSpacing: "-0.02em" },
             "& .MuiDialogContent-root": { px: { xs: 2.25, sm: 3 }, py: 2 },

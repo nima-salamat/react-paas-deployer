@@ -382,3 +382,59 @@ testFn("My Services toolbar removes duplicate headings and keeps search, filters
   assert.ok(toolbar.includes('key: "shared_by_me"'));
   assert.ok(services.includes('py: { xs: 1, sm: 1.75 }'));
 });
+
+
+testFn("Manage Ready App opens the matching catalog item rather than the Installed Apps list", () => {
+  const serviceItem = read("src/components/service/services/ServiceItem.jsx");
+  assert.match(serviceItem, /const catalogId = String\(s\?\.source_config\?\.catalog_id/);
+  assert.match(serviceItem, /to=\{catalogId[\s\S]*?plans\/catalog\//);
+  assert.match(serviceItem, /s\.application_instance_id[\s\S]*?ready-apps\/installations/);
+  assert.match(serviceItem, /useLocation/);
+});
+
+testFn("Ready App overview is compact and uses one no-glow Glass surface without changing its install wizard", () => {
+  const detail = read("src/components/ready_apps/ReadyAppDetail.jsx");
+  const glass = read("src/components/NoGlowGlass.jsx");
+  assert.match(detail, /NoGlowGlass/);
+  assert.match(detail, /App overview/);
+  assert.match(detail, /Included components/);
+  assert.match(detail, /App information/);
+  assert.match(detail, /initialPlanId=\{selectedPlanId\}/);
+  assert.match(detail, /onOpenInstallation=\{\(installationId\)/);
+  assert.match(glass, /import \{ Glass \} from "@samasante\/liquid-glass"/);
+  assert.match(glass, /frost: 4/);
+  assert.match(glass, /sheen: 0/);
+  assert.match(glass, /glow: 0/);
+  assert.match(glass, /specular: 0/);
+  assert.match(glass, /boxShadow: "none"/);
+});
+
+testFn("Ready App cleanup remains actionable when installation details fail to load or the run is cancelled", () => {
+  const detail = read("src/components/ready_apps/ReadyAppInstallation.jsx");
+  assert.match(detail, /if \(!installation\)[\s\S]*?Cleanup is still available[\s\S]*?onClick=\{\(\) => setActionDialog\("delete"\)\}/);
+  assert.match(detail, /"running", "stopping", "stopped", "degraded", "failed", "cancelled"[\s\S]*?Cleanup/);
+  assert.match(detail, /method: "DELETE"[\s\S]*?\/installations\//);
+});
+
+testFn("ticket create and chat use the actual no-glow Liquid Glass material", () => {
+  const create = read("src/components/tickets/CreateTicket.jsx");
+  const detail = read("src/components/tickets/TicketDetail.jsx");
+  const composer = read("src/components/tickets/ChatComposer.jsx");
+  const glass = read("src/components/NoGlowGlass.jsx");
+  assert.match(create, /<NoGlowGlass[\s\S]*?data-ticket-glass="create"/);
+  assert.match(create, /component="form"/);
+  assert.match(detail, /<NoGlowGlass[\s\S]*?data-ticket-glass="detail"/);
+  assert.match(detail, /overflowY: "auto"/);
+  assert.match(composer, /data-ticket-composer="true"/);
+  assert.doesNotMatch(composer, /backdropFilter|WebkitBackdropFilter|0 3px 10px/);
+  assert.match(composer, /inset 0 0 0 1px/);
+  assert.match(glass, /glow: 0/);
+  assert.match(glass, /sheen: 0/);
+});
+
+testFn("V1 cards and dashboard overlays avoid wide diffuse Liquid Glass halos", () => {
+  const dashboard = read("src/components/dashboard/DashboardV1.jsx");
+  assert.doesNotMatch(dashboard, /0 16px 40px|0 24px 70px|0 18px 48px|0 8px 24px rgba\(0,0,0,0\.28\)/);
+  assert.match(dashboard, /inset 0 1px 0 rgba\(255,255,255,0\.06\)/);
+  assert.match(dashboard, /0 4px 12px rgba\(0,0,0,0\.18\)/);
+});

@@ -11,6 +11,7 @@ import { useTicketNotify } from "./TicketNotifyContext";
 import MessageBubble from "./MessageBubble";
 import ChatComposer from "./ChatComposer";
 import { htmlToPlain } from "./SimpleHtmlEditor";
+import NoGlowGlass from "../NoGlowGlass.jsx";
 
 const STATUS_COLOR = {
   open: "info", in_progress: "warning", waiting_user: "secondary",
@@ -203,9 +204,7 @@ export default function TicketDetail() {
 
   return (
     <Box
-      data-dashboard-surface="ticket-panel"
       sx={{
-        // The V1 Outlet shell now has a definite height; keep this panel bounded to it.
         height: isV1DashboardRoute ? "100%" : {
           xs: "calc(100dvh - 56px)",
           sm: "calc(100dvh - 62px)",
@@ -217,22 +216,18 @@ export default function TicketDetail() {
         width: "100%",
         maxWidth: 1120,
         mx: "auto",
-        display: "flex",
-        flexDirection: "column",
-        overflow: "hidden",
-        isolation: "isolate",
-        backgroundClip: "padding-box",
-        boxSizing: "border-box",
-        border: "1px solid",
-        borderColor: "divider",
-        borderRadius: { xs: 0, sm: "16px" },
-        bgcolor: (theme) => alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.58 : 0.72),
-        backgroundImage: "none",
-        backdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
-        WebkitBackdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
-        boxShadow: "0 4px 12px rgba(15,23,42,0.045)",
       }}
     >
+      <NoGlowGlass data-ticket-glass="detail" style={{ height: "100%", borderRadius: 16 }}>
+        <Box sx={{
+          width: "100%",
+          height: "100%",
+          minHeight: 0,
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+          boxSizing: "border-box",
+        }}>
       {/* Header */}
       <Stack
         direction="row"
@@ -313,7 +308,8 @@ export default function TicketDetail() {
             sending={sending}
           />
         )}
-      </Box>
+        </Box>
+      </NoGlowGlass>
     </Box>
   );
 }
