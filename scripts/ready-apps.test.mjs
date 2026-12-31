@@ -150,8 +150,8 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.doesNotMatch(shell, /label: "Deployments"/);
   assert.ok(accountMenu.includes("balance = undefined"));
   assert.ok(accountMenu.includes('aria-label={t("Account credit")}'));
-  assert.ok(accountMenu.includes('justifyContent: "space-between"'));
-  assert.ok(accountMenu.includes('minWidth: preferences ? 306 : 270'));
+  assert.ok(accountMenu.includes('justifyContent="space-between"'));
+  assert.ok(accountMenu.includes('minWidth: preferences ? "min(306px, calc(100vw - 24px))" : "min(270px, calc(100vw - 24px))"'));
   assert.ok(!accountMenu.includes('<Typography sx={{ fontSize: 10.5, fontWeight: 750, whiteSpace: "nowrap" }}>'));
   assert.ok(accountMenu.includes('Number(balance).toLocaleString(undefined, { maximumFractionDigits: 3 })'));
   assert.ok(accountMenu.includes('key={theme.direction}'));
