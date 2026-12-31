@@ -56,7 +56,7 @@ function PlanMetric({ icon: Icon, label, value }) {
   return (
     <Stack direction="row" spacing={0.75} alignItems="center" sx={{ minWidth: 0 }}>
       <Box sx={{
-        width: 27, height: 27, borderRadius: 1.6, flexShrink: 0,
+        width: 27, height: 27, borderRadius: "9px", flexShrink: 0,
         display: "grid", placeItems: "center", color: "primary.main",
         bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.16 : 0.075),
       }}>
@@ -83,7 +83,7 @@ function PlanCard({ plan, mode, onSelect, t, locale }) {
       variant="outlined"
       sx={{
         minWidth: 0, height: "100%", display: "flex", flexDirection: "column",
-        p: { xs: 1.55, sm: 1.8 }, borderRadius: 2.75,
+        p: { xs: 1.55, sm: 1.8 }, borderRadius: "14px",
         transition: "transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease",
         "&:hover": {
           transform: "translateY(-2px)",
@@ -95,7 +95,7 @@ function PlanCard({ plan, mode, onSelect, t, locale }) {
       }}
     >
       <Stack direction="row" alignItems="center" spacing={1.05}>
-        <Box sx={{ width: 38, height: 38, flexShrink: 0, borderRadius: 1.9, display: "grid", placeItems: "center", bgcolor: "action.hover", border: "1px solid", borderColor: "divider" }}>
+        <Box sx={{ width: 38, height: 38, flexShrink: 0, borderRadius: "9px", display: "grid", placeItems: "center", bgcolor: "action.hover", border: "1px solid", borderColor: "divider" }}>
           <PlatformIcon platformKey={plan.platform} label={plan.platform} size={23} />
         </Box>
         <Box sx={{ minWidth: 0, flex: 1 }}>
@@ -135,7 +135,7 @@ function PlanCard({ plan, mode, onSelect, t, locale }) {
               variant="contained"
               onClick={() => onSelect(plan)}
               endIcon={<ArrowForwardRoundedIcon />}
-              sx={{ flexShrink: 0, borderRadius: 1.8, fontWeight: 900, whiteSpace: "nowrap" }}
+              sx={{ flexShrink: 0, borderRadius: "9px", fontWeight: 900, whiteSpace: "nowrap" }}
             >
               {t(mode === "ready" ? "Browse apps" : isDatabase ? "Create database" : "Use plan")}
             </Button>
@@ -386,7 +386,7 @@ export default function DeploymentPlans() {
                 variant="outlined"
                 sx={{
                   minWidth: 0,
-                  borderRadius: 3.5,
+                  borderRadius: "14px",
                   overflow: "hidden",
                   transition: "border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease",
                   "&:hover": {
@@ -401,7 +401,7 @@ export default function DeploymentPlans() {
                     <Stack direction="row" alignItems="center" justifyContent="space-between">
                       <Box
                         sx={{
-                          width: 52, height: 52, borderRadius: 2.6,
+                          width: 52, height: 52, borderRadius: "10px",
                           display: "grid", placeItems: "center",
                           color: "primary.main",
                           bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.09),
@@ -432,7 +432,7 @@ export default function DeploymentPlans() {
                 variant="outlined"
                 sx={{
                   minWidth: 0,
-                  borderRadius: 3.5,
+                  borderRadius: "14px",
                   overflow: "hidden",
                   transition: "border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease",
                   "&:hover": {
@@ -447,7 +447,7 @@ export default function DeploymentPlans() {
                     <Stack direction="row" alignItems="center" justifyContent="space-between">
                       <Box
                         sx={{
-                          width: 52, height: 52, borderRadius: 2.6,
+                          width: 52, height: 52, borderRadius: "10px",
                           display: "grid", placeItems: "center",
                           color: "secondary.main",
                           bgcolor: (theme) => alpha(theme.palette.secondary.main, theme.palette.mode === "dark" ? 0.2 : 0.09),
@@ -503,7 +503,7 @@ export default function DeploymentPlans() {
                     height: { xs: 32, sm: 36 },
                     border: "1px solid",
                     borderColor: "divider",
-                    borderRadius: 1.8,
+                    borderRadius: "9px",
                     flexShrink: 0,
                   }}
                 >
@@ -597,7 +597,7 @@ export default function DeploymentPlans() {
                 minHeight: 40,
                 flexShrink: 0,
                 px: 1.1,
-                borderRadius: 2,
+                borderRadius: "9px",
                 fontSize: 11.5,
                 fontWeight: 800,
                 whiteSpace: "nowrap",
@@ -659,7 +659,7 @@ export default function DeploymentPlans() {
               ))}
             </Box>
           ) : (
-            <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 4 }, borderRadius: 2.75, textAlign: "center" }}>
+            <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 4 }, borderRadius: "14px", textAlign: "center" }}>
               <SearchRoundedIcon sx={{ fontSize: 32, color: "text.disabled" }} />
               <Typography variant="subtitle1" fontWeight={900} sx={{ mt: 0.7 }}>{t("No matching plans")}</Typography>
               <Typography variant="body2" color="text.secondary" sx={{ mt: 0.4 }}>
@@ -694,7 +694,7 @@ export default function DeploymentPlans() {
               },
             }}
           >
-            <Box sx={{ width: 38, height: 4, borderRadius: 4, bgcolor: "action.disabled", mx: "auto", mb: 1.8 }} />
+            <Box sx={{ width: 38, height: 4, borderRadius: "4px", bgcolor: "action.disabled", mx: "auto", mb: 1.8 }} />
             <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 0.35 }}>
               <Typography variant="subtitle1" fontWeight={900}>{t("Filter by platform")}</Typography>
               <Chip size="small" variant="outlined" label={platforms.length.toLocaleString(locale)} />
@@ -719,7 +719,7 @@ export default function DeploymentPlans() {
                     sx={{
                       minHeight: 46,
                       justifyContent: "space-between",
-                      borderRadius: 2,
+                      borderRadius: "9px",
                       px: 1.5,
                       fontWeight: selected ? 850 : 700,
                       borderColor: selected ? "primary.main" : "divider",
