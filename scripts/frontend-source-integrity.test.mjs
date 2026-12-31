@@ -290,7 +290,7 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.ok(navbar.includes('homePath={serviceDetail ? "/" : null}'));
   assert.ok(navbar.includes("new ResizeObserver"));
   assert.ok(navbar.includes('balance={serviceDetail && !showInlineCredit ? balance : undefined}'));
-  assert.doesNotMatch(navbar, /<Tooltip title={t\\("Home"\\)}>/);
+  assert.ok(!navbar.includes('<Tooltip title={t("Home")}>'));
   assert.ok(accountMenu.includes("homePath = null"));
   assert.ok(accountMenu.includes("<HomeOutlinedIcon"));
   assert.ok(accountMenu.includes("{homePath ? ("));
