@@ -153,6 +153,7 @@ function PlanCard({ plan, selected, isCurrent, onSelect, onClearSelection }) {
   return (
     <Paper
       elevation={0}
+      data-service-detail-glass-variant={isCurrent ? "success" : selected ? "primary" : undefined}
       onClick={handleClick}
       sx={{
         p: 2, borderRadius: 2, border: "2px solid", cursor: "pointer",
@@ -217,6 +218,7 @@ function NetworkCard({ network, isAttached, onAttach, onDetach, loading }) {
   return (
     <Paper
       variant="outlined"
+      data-service-detail-glass-variant={isAttached ? "info" : undefined}
       sx={{
         p: 1.5, borderRadius: 2,
         borderColor: isAttached ? "info.main" : "divider",
@@ -1427,6 +1429,7 @@ export default function SettingsPanel({
       {/* ═══════════════ DANGER ZONE ═══════════════ */}
       <Paper
         id="danger-zone"
+        data-service-detail-glass-variant="danger"
         elevation={0}
         sx={{
           scrollMarginTop: { xs: 12, md: 16 },
