@@ -118,8 +118,12 @@ export default function AccountMenu({
       sx={{
         p: 0.25,
         borderRadius: 99,
-        border: "1px solid",
-        borderColor: alpha(theme.palette.divider, 0.95),
+        border: 0,
+        borderColor: "transparent",
+        bgcolor: "transparent",
+        "&:hover": {
+          bgcolor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.1 : 0.055),
+        },
         ...buttonSx,
       }}
       aria-label={ariaLabel}
@@ -229,19 +233,17 @@ export default function AccountMenu({
                     flexShrink: 0,
                     px: 0.9,
                     py: 0.55,
-                    border: "1px solid",
-                    borderColor: alpha(theme.palette.text.primary, 0.07),
+                    border: 0,
                     borderRadius: "9px",
-                    bgcolor: alpha(theme.palette.background.paper, 0.48),
+                    bgcolor: "transparent",
                     backdropFilter: "blur(var(--dashboard-glass-blur, 18px))",
                     color: "text.primary",
                     direction: "ltr",
                     fontVariantNumeric: "tabular-nums",
                     cursor: "pointer",
-                    transition: "background-color 140ms ease, border-color 140ms ease, transform 140ms ease",
+                    transition: "background-color 140ms ease, transform 140ms ease",
                     "&:hover": {
                       bgcolor: "action.hover",
-                      borderColor: "primary.main",
                       transform: "translateY(-1px)",
                     },
                     "&:focus-visible": {

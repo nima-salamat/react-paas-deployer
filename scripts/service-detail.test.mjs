@@ -963,6 +963,26 @@ test("Service Detail returns directly to the services route in the active dashbo
   assert.ok(!toolbar.includes('navigate("/dashboard/services")'));
 });
 
+test("Dashboard navbar uses borderless glass controls for profile and credit", () => {
+  const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
+  const accountMenu = read("src/components/layout/AccountMenu.jsx");
+
+  assert.match(navbar, /const navButtonSx = \{[\\s\\S]*?border: 0,[\\s\\S]*?bgcolor: "transparent"/);
+  assert.match(navbar, /border: 0,[\\s\\S]*?borderBottom: serviceDetail \? 0 : "1px solid"/);
+  const creditStart = navbar.indexOf('aria-label={balance == null ? t("Open usage and credit")');
+  const creditEnd = navbar.indexOf("</Box>", creditStart);
+  const creditControl = navbar.slice(creditStart, creditEnd);
+  assert.ok(creditStart >= 0 && creditEnd > creditStart);
+  assert.match(creditControl, /border: 0/);
+  assert.match(creditControl, /bgcolor: "transparent"/);
+  assert.doesNotMatch(creditControl, /borderColor: "primary.main"/);
+  const profileStart = accountMenu.indexOf("const trigger = (");
+  const profileEnd = accountMenu.indexOf("</IconButton>", profileStart);
+  const profileTrigger = accountMenu.slice(profileStart, profileEnd);
+  assert.match(profileTrigger, /border: 0/);
+  assert.match(profileTrigger, /borderColor: "transparent"/);
+});
+
 test("Dashboard and Service Detail share one account menu with Home and preferences", () => {
   const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
   const dashboard = read("src/components/dashboard/DashboardV1.jsx");

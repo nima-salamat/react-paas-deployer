@@ -140,12 +140,12 @@ export default function DashboardNavbar({
   const navButtonSx = {
     width: { xs: 36, sm: 38 },
     height: { xs: 36, sm: 38 },
-    border: "1px solid",
-    borderColor: alpha(theme.palette.divider, 0.95),
+    border: 0,
+    borderColor: "transparent",
     color: "text.secondary",
-    bgcolor: alpha(theme.palette.background.paper, 0.55),
+    bgcolor: "transparent",
     "&:hover": {
-      bgcolor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.07 : 0.035),
+      bgcolor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.1 : 0.055),
       color: "text.primary",
     },
   };
@@ -165,9 +165,11 @@ export default function DashboardNavbar({
         maxWidth: serviceDetail ? 1600 : "100%",
         mx: serviceDetail ? "auto" : 0,
         mt: 0,
-        border: serviceDetail ? "1px solid" : 0,
-        borderBottom: serviceDetail ? "1px solid" : "1px solid",
-        borderColor: alpha(theme.palette.divider, serviceDetail ? 0.72 : 0.95),
+        // Keep the glass island visually seamless; only the regular dashboard
+        // header retains its bottom separator.
+        border: 0,
+        borderBottom: serviceDetail ? 0 : "1px solid",
+        borderColor: alpha(theme.palette.divider, 0.95),
         borderRadius: serviceDetail ? { xs: "16px", sm: "20px" } : 0,
         overflow: serviceDetail ? "hidden" : "visible",
         boxShadow: serviceDetail
@@ -292,18 +294,17 @@ export default function DashboardNavbar({
                     alignItems: "center",
                     justifyContent: "center",
                     gap: 0.65,
-                    border: "1px solid",
-                    borderColor: alpha(theme.palette.divider, 0.95),
+                    border: 0,
+                    borderColor: "transparent",
                     borderRadius: 99,
-                    bgcolor: alpha(theme.palette.background.paper, 0.55),
+                    bgcolor: "transparent",
                     color: "text.primary",
                     cursor: "pointer",
                     whiteSpace: "nowrap",
                     overflow: "hidden",
                     flexShrink: 0,
                     "&:hover": {
-                      bgcolor: alpha(theme.palette.primary.main, 0.08),
-                      borderColor: "primary.main",
+                      bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.16 : 0.09),
                     },
                   }}
                 >
