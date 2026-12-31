@@ -51,6 +51,10 @@ testFn("Ready Apps lists expose manual refresh and retry failed catalog requests
   }
 
   const wizard = read("src/components/ready_apps/ReadyAppWizard.jsx");
+  const overview = read("src/components/dashboard/DashboardV1Overview.jsx");
+  const networks = read("src/components/networks/Networks.jsx");
+  const volumes = read("src/components/volumes/Volumes.jsx");
+  const usage = read("src/components/dashboard/UsagePage.jsx");
   assert.match(wizard, /VisibilityRoundedIcon/);
   assert.match(wizard, /VisibilityOffRoundedIcon/);
   assert.match(wizard, /Show password/);
@@ -137,6 +141,17 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   const app = read("src/App.jsx");
   const shell = read("src/components/dashboard/DashboardV1.jsx");
   assert.ok(shell.includes('isDeploymentArea ? t("Deployment") : t("Control plane")'));
+  assert.ok(shell.includes('shape: { borderRadius: 8 }'));
+  assert.ok(shell.includes('surface: "14px"'));
+  assert.ok(shell.includes('table: "12px"'));
+  assert.ok(shell.includes('field: "9px"'));
+  assert.ok(shell.includes('"& .MuiPaper-root"'));
+  assert.ok(shell.includes('"& .MuiTableContainer-root"'));
+  assert.ok(overview.includes('borderRadius: "14px"'));
+  assert.ok(plans.includes('borderRadius: "14px"'));
+  assert.ok(networks.includes('borderRadius: "14px"'));
+  assert.ok(volumes.includes('borderRadius: "14px"'));
+  assert.ok(usage.includes('borderRadius: "4px"'));
   assert.ok(shell.includes('color: isDeploymentArea ? "primary.main" : "text.primary"'));
   assert.ok(shell.includes('return t("Ready Apps")'));
   assert.ok(shell.includes('t("Application plans")'));
@@ -175,8 +190,8 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(plans.includes('onClick={() => navigate("/dashboard/v1/plans/catalog")}'));
   assert.ok(plans.includes('<DeploymentWorkspaceBar value="project">'));
   assert.ok(workspaceBar.includes('<DeploymentPathSwitcher value={value} fullWidth />'));
-  assert.ok(workspaceBar.includes('borderRadius: { xs: 3.5, sm: 2.75 }'));
-  assert.ok(pathSwitcher.includes('borderRadius: { xs: "13px !important", sm: "10px !important" }'));
+  assert.ok(workspaceBar.includes('borderRadius: "14px"'));
+  assert.ok(pathSwitcher.includes('borderRadius: { xs: "12px !important", sm: "10px !important" }'));
   assert.ok(pathSwitcher.includes('t("New app")'));
   assert.doesNotMatch(pathSwitcher, /t\("My project"\)/);
   assert.ok(plans.includes('const isMobile = useMediaQuery((theme) => theme.breakpoints.down("sm"));'));
