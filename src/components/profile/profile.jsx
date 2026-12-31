@@ -1243,7 +1243,7 @@ const Profile = ({ embedded = false }) => {
     {
       id: "profile-interface",
       label: "Interface",
-      description: "Cursor, glass and background preferences",
+      description: "Cursor display preferences",
       icon: TuneRoundedIcon,
     },
     {
