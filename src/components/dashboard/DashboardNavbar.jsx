@@ -152,17 +152,30 @@ export default function DashboardNavbar({
       component="header"
       sx={{
         position: "sticky",
-        top: 0,
+        top: serviceDetail ? { xs: 8, sm: 12 } : 0,
         zIndex: theme.zIndex.appBar,
-        width: "100%",
-        borderBottom: "1px solid",
-        borderColor: alpha(theme.palette.divider, 0.95),
+        width: serviceDetail
+          ? { xs: "calc(100% - 20px)", sm: "calc(100% - 32px)" }
+          : "100%",
+        maxWidth: serviceDetail ? 1600 : "100%",
+        mx: serviceDetail ? "auto" : 0,
+        mt: serviceDetail ? { xs: 1, sm: 1.5 } : 0,
+        border: serviceDetail ? "1px solid" : 0,
+        borderBottom: serviceDetail ? "1px solid" : "1px solid",
+        borderColor: alpha(theme.palette.divider, serviceDetail ? 0.72 : 0.95),
+        borderRadius: serviceDetail ? { xs: "16px", sm: "20px" } : 0,
+        overflow: serviceDetail ? "hidden" : "visible",
+        boxShadow: serviceDetail
+          ? theme.palette.mode === "dark"
+            ? "0 14px 36px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.09)"
+            : "0 14px 36px rgba(34,54,88,0.09), inset 0 1px 0 rgba(255,255,255,0.82)"
+          : "none",
         bgcolor: alpha(
           theme.palette.background.paper,
-          theme.palette.mode === "dark" ? 0.92 : 0.88
+          theme.palette.mode === "dark" ? (serviceDetail ? 0.58 : 0.92) : (serviceDetail ? 0.62 : 0.88)
         ),
-        backdropFilter: "blur(20px)",
-        WebkitBackdropFilter: "blur(20px)",
+        backdropFilter: serviceDetail ? "blur(22px) saturate(175%)" : "blur(20px)",
+        WebkitBackdropFilter: serviceDetail ? "blur(22px) saturate(175%)" : "blur(20px)",
       }}
     >
       <Box
