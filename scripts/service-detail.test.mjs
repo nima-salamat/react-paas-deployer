@@ -1198,3 +1198,22 @@ test("service detail glass lighting remains inside each card rather than bleedin
   assert.match(shadows, /layered:[\s\S]*?inset 0 0 16px/);
   assert.doesNotMatch(shadows, /(?:^|,\s*)0 (?:[1-9]\d*)px/);
 });
+
+test("service detail tab sidebar remains sticky and is excluded from dashboard card containment", () => {
+  const dashboard = read("src/components/dashboard/DashboardV1.jsx");
+  const sidebar = read("src/components/service_detail/components/TabSidebar.jsx");
+
+  assert.match(sidebar, /data-service-detail-sticky="true"/);
+  assert.match(sidebar, /data-service-detail-glass-exempt="true"/);
+  assert.match(sidebar, /position: "sticky"/);
+  assert.match(sidebar, /top: 92/);
+  assert.match(sidebar, /overflow: "auto"/);
+
+  // Dashboard card containment must not force position: relative on this
+  // sticky navigation surface or clip its own scrolling area.
+  assert.match(dashboard, /:not\(\[data-service-detail-sticky="true"\]\)/);
+  assert.match(
+    dashboard,
+    /main :is\(\.MuiPaper-root, \.MuiCard-root[\s\S]*?\):not\(\[data-service-detail-sticky="true"\]\)/,
+  );
+});

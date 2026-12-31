@@ -32,6 +32,8 @@ export default function TabSidebar({
     <TranslatedTextTree>
       <Paper
         elevation={0}
+        data-service-detail-sticky="true"
+        data-service-detail-glass-exempt="true"
         sx={{
           position: "sticky",
           // The fixed Service Detail navbar ends at ~76px on desktop.
