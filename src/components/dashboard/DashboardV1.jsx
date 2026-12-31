@@ -194,7 +194,27 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
   '[data-dashboard-version="v1"] main .MuiPaper-root .MuiPaper-outlined:not([data-dashboard-surface]), [data-dashboard-version="v1"] main .MuiPaper-root .MuiCard-root:not([data-dashboard-surface])': {
     backdropFilter: "none !important",
     WebkitBackdropFilter: "none !important",
-    boxShadow: "inset 0 1px 0 rgba(255,255,255,0.045), inset 0 -1px 0 rgba(15,23,42,0.025) !important",
+    boxShadow: "none !important",
+  },
+  // All content surfaces share the same glow boundary. Blur/filter output is
+  // disabled and clipped to the rounded surface so rectangular filter bounds
+  // cannot bleed into neighbouring widgets.
+  '[data-dashboard-version="v1"] main :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"]))': {
+    position: "relative !important",
+    isolation: "isolate !important",
+    overflow: "hidden !important",
+    backgroundClip: "padding-box",
+    backdropFilter: "none !important",
+    WebkitBackdropFilter: "none !important",
+    filter: "none !important",
+    WebkitFilter: "none !important",
+    boxShadow: "none !important",
+  },
+  '[data-dashboard-version="v1"] main :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"]))::before, [data-dashboard-version="v1"] main :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"]))::after': {
+    filter: "none !important",
+    WebkitFilter: "none !important",
+    boxShadow: "none !important",
+    backgroundImage: "none !important",
   },
 };
 function pageTitle(pathname, search, t) {
@@ -778,18 +798,22 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             },
             "& .MuiPaper-outlined": {
               borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.07 : 0.052),
-              backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.54 : 0.68),
-              boxShadow: theme.palette.mode === "dark"
-                ? "inset 0 1px 0 rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.1)"
-                : "inset 0 1px 0 rgba(255,255,255,0.74), inset 0 -1px 0 rgba(34,52,80,0.035)",
+              backgroundColor: theme.palette.background.paper + " !important",
+              backgroundImage: "none !important",
+              backdropFilter: "none !important",
+              WebkitBackdropFilter: "none !important",
+              filter: "none !important",
+              boxShadow: "none !important",
             },
             "& .MuiCard-root": {
               borderRadius: V1_RADIUS.surface,
               borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.075 : 0.055),
-              backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.5 : 0.66),
-              boxShadow: theme.palette.mode === "dark"
-                ? "inset 0 1px 0 rgba(255,255,255,0.045)"
-                : "inset 0 1px 0 rgba(255,255,255,0.72)",
+              backgroundColor: theme.palette.background.paper + " !important",
+              backgroundImage: "none !important",
+              backdropFilter: "none !important",
+              WebkitBackdropFilter: "none !important",
+              filter: "none !important",
+              boxShadow: "none !important",
             },
             "& .MuiCardActionArea-root": {
               transition: "background-color 150ms ease",
@@ -824,12 +848,12 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
               overflow: "hidden",
               border: "1px solid",
               borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.075 : 0.055),
-              backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.52 : 0.68),
-              backdropFilter: "blur(var(--dashboard-card-blur, 18px)) saturate(var(--dashboard-card-saturation, 155%))",
-              WebkitBackdropFilter: "blur(var(--dashboard-card-blur, 18px)) saturate(var(--dashboard-card-saturation, 155%))",
-              boxShadow: theme.palette.mode === "dark"
-                ? "inset 0 1px 0 rgba(255,255,255,0.055), inset 0 -1px 0 rgba(0,0,0,0.12)"
-                : "inset 0 1px 0 rgba(255,255,255,0.78), inset 0 -1px 0 rgba(35,60,100,0.04)",
+              backgroundColor: theme.palette.background.paper + " !important",
+              backgroundImage: "none !important",
+              backdropFilter: "none !important",
+              WebkitBackdropFilter: "none !important",
+              filter: "none !important",
+              boxShadow: "none !important",
               transition: "background-color 160ms ease, border-color 160ms ease",
             },
             // Generic glass panels (such as the Overview "Recent services" panel)
@@ -839,9 +863,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
               transform: "translateY(-1px)",
               borderColor: alpha(theme.palette.primary.main, 0.24),
               backgroundColor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.065 : 0.035),
-              boxShadow: theme.palette.mode === "dark"
-                ? "inset 0 1px 0 rgba(255,255,255,0.075), inset 0 -1px 0 rgba(0,0,0,0.14)"
-                : "inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(35,60,100,0.045)",
+              boxShadow: "none !important",
               "@media (prefers-reduced-motion: reduce)": { transform: "none" },
             },
             "& .MuiDialog-paper": {

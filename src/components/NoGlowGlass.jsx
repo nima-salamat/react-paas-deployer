@@ -2,8 +2,8 @@ import React from "react";
 import { Glass } from "@samasante/liquid-glass";
 import { alpha, useTheme } from "@mui/material/styles";
 
-// Use the library for the glass material, but disable its decorative glow and
-// rim optics. Reflection stays inside the rounded surface; no external halo.
+// Keep the shared Glass wrapper for layout compatibility, but disable its
+// refraction, frost, specular rim and every emitted glow. The surface stays matte.
 export const NO_GLOW_GLASS_OPTICS = Object.freeze({
   strength: 0,
   depth: 0,
@@ -11,9 +11,9 @@ export const NO_GLOW_GLASS_OPTICS = Object.freeze({
   bend: 0,
   bendWidth: 0,
   dispersion: 0,
-  frost: 4,
+  frost: 0,
   brightness: 0,
-  saturate: 1.08,
+  saturate: 1,
   specular: 0,
   sheen: 0,
   glow: 0,
@@ -27,7 +27,8 @@ export default function NoGlowGlass({
   ...props
 }) {
   const theme = useTheme();
-  const dark = theme.palette.mode === "dark";
+  const borderRadius = style?.borderRadius ?? 18;
+  const clipRadius = typeof borderRadius === "number" ? `${borderRadius}px` : borderRadius;
 
   return (
     <Glass
@@ -39,10 +40,17 @@ export default function NoGlowGlass({
         position: "relative",
         isolation: "isolate",
         overflow: "hidden",
+        contain: "paint",
+        clipPath: `inset(0 round ${clipRadius})`,
+        WebkitClipPath: `inset(0 round ${clipRadius})`,
         backgroundClip: "padding-box",
-        borderRadius: 18,
+        borderRadius,
         border: "1px solid " + alpha(theme.palette.divider, 0.88),
-        backgroundColor: alpha(theme.palette.background.paper, dark ? 0.6 : 0.78),
+        backgroundColor: theme.palette.background.paper,
+        backdropFilter: "none",
+        WebkitBackdropFilter: "none",
+        filter: "none",
+        WebkitFilter: "none",
         boxShadow: "none",
         ...style,
       }}
