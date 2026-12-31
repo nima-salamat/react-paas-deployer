@@ -27,6 +27,8 @@ const AgentDetail = lazy(() => import("./components/agents/AgentDetail.jsx"));
 const Dashboard = lazy(() => import("./components/dashboard/Dashboard.jsx"));
 const DashboardV1 = lazy(() => import("./components/dashboard/DashboardV1.jsx"));
 const DashboardV1Overview = lazy(() => import("./components/dashboard/DashboardV1Overview.jsx"));
+const DeploymentStudio = lazy(() => import("./components/dashboard/DeploymentStudio.jsx"));
+const DeploymentPlans = lazy(() => import("./components/dashboard/DeploymentPlans.jsx"));
 const DashboardOverview = lazy(() => import("./components/dashboard/DashboardOverview.jsx"));
 const UsagePage = lazy(() => import("./components/dashboard/UsagePage.jsx"));
 const ReadyApps = lazy(() => import("./components/ready_apps/ReadyApps.jsx"));
@@ -105,6 +107,19 @@ function LegacyServiceRedirect() {
 function TicketDetailRedirect() {
   const { id } = useParams();
   return <Navigate to={`/dashboard/tickets/${id}`} replace />;
+}
+
+function DashboardV1ReadyAppRedirect() {
+  const { id } = useParams();
+  const location = useLocation();
+  const target = "/dashboard/v1/plans/catalog" + (id ? "/" + id : "");
+  return (
+    <Navigate
+      to={target + location.search + location.hash}
+      replace
+      state={location.state}
+    />
+  );
 }
 
 function DashboardV1Mode({ children }) {
@@ -470,16 +485,20 @@ export function App({ prerender = false }) {
               <Route path="dashboard/v1" element={<DashboardV1 themeMode={themeMode} onThemeModeChange={handleThemeModeChange} />}>
                 <Route index element={<DashboardV1Overview />} />
                 <Route path="usage" element={<UsagePage />} />
-                <Route path="ready-apps" element={<ReadyApps />} />
+                <Route path="ready-apps" element={<Navigate to="/dashboard/v1/plans/catalog" replace />} />
                 <Route path="ready-apps/installations" element={<ReadyAppInstallations />} />
                 <Route path="ready-apps/installations/:id" element={<ReadyAppInstallation />} />
-                <Route path="ready-apps/:id" element={<ReadyAppDetail />} />
+                <Route path="ready-apps/:id" element={<DashboardV1ReadyAppRedirect />} />
                 <Route path="services" element={<Services />} />
                 <Route path="agents" element={<Agents />} />
                 <Route path="agents/:id" element={<AgentDetail />} />
                 <Route path="networks" element={<Networks />} />
                 <Route path="volumes" element={<Volumes />} />
-                <Route path="plans" element={<Plans />} />
+                <Route path="plans" element={<DeploymentStudio />}>
+                  <Route index element={<DeploymentPlans />} />
+                  <Route path="catalog" element={<ReadyApps />} />
+                  <Route path="catalog/:id" element={<ReadyAppDetail />} />
+                </Route>
                 <Route path="tickets" element={<TicketList />} />
                 <Route path="tickets/new" element={<CreateTicket />} />
                 <Route path="tickets/:id" element={<TicketDetail />} />
