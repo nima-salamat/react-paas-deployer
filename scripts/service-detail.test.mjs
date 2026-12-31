@@ -535,9 +535,10 @@ test("dashboard theme, cursor selection, service identity badges and wizard icon
   assert.match(deleteDialog, /\["failed", "error"\]\.includes\(status\)/);
   assert.match(dashboardOverview, /error: "Failed"/);
   assert.match(dashboardOverview, /\["failed", "error"\]\.includes\(status\)/);
-  assert.match(toolbar, /gridTemplateColumns:[\s\S]*minmax\(220px, 1fr\)/);
+  assert.match(toolbar, /flex: 1, minWidth: 0/);
+  assert.match(toolbar, /direction=\{\{ xs: "column", md: "row" \}\}/);
   assert.match(toolbar, /WidgetsOutlinedIcon/);
-  assert.match(toolbar, /startIcon={<AppsOutlinedIcon/);
+  assert.match(toolbar, /<AppsOutlinedIcon sx=\{\{ fontSize: 18 \}\} \/>/);
   assert.match(plans, /SellOutlinedIcon/);
   assert.doesNotMatch(plans, /LayersOutlinedIcon/);
   assert.match(plansPreview, /SellOutlinedIcon/);
