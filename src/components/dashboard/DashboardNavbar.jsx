@@ -169,6 +169,13 @@ export default function DashboardNavbar({
   const navButtonSx = {
     width: { xs: 36, sm: 38 },
     height: { xs: 36, sm: 38 },
+    minWidth: { xs: 36, sm: 38 },
+    p: 0,
+    flexShrink: 0,
+    display: "inline-flex",
+    alignItems: "center",
+    justifyContent: "center",
+    boxSizing: "border-box",
     border: 0,
     borderColor: "transparent",
     color: "text.secondary",
@@ -258,11 +265,23 @@ export default function DashboardNavbar({
             )}
 
             {serviceDetail && servicePlatform ? (
-              <PlatformIcon
-                platformKey={servicePlatform}
-                label={servicePlatform}
-                size={20}
-              />
+              <Box
+                sx={{
+                  width: { xs: 36, sm: 38 },
+                  height: { xs: 36, sm: 38 },
+                  display: "grid",
+                  placeItems: "center",
+                  flex: "0 0 auto",
+                  borderRadius: "50%",
+                  bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.14 : 0.08),
+                }}
+              >
+                <PlatformIcon
+                  platformKey={servicePlatform}
+                  label={servicePlatform}
+                  size={20}
+                />
+              </Box>
             ) : (
               <Box
                 component="img"
@@ -305,7 +324,16 @@ export default function DashboardNavbar({
             </Box>
           </Stack>
 
-          <Stack direction="row" alignItems="center" spacing={{ xs: 0.4, sm: 0.75 }} sx={{ flexShrink: 0 }}>
+          <Stack
+            direction="row"
+            alignItems="center"
+            spacing={{ xs: 0.35, sm: 0.7 }}
+            sx={{
+              flexShrink: 0,
+              minWidth: 0,
+              "& > *": { flexShrink: 0 },
+            }}
+          >
             {serviceDetail && onRefresh ? (
               <>
                 <Tooltip title={t("Refresh service data")} arrow>
@@ -336,9 +364,10 @@ export default function DashboardNavbar({
                     aria-haspopup="menu"
                     aria-expanded={refreshMenuOpen ? "true" : undefined}
                     sx={{
-                      minWidth: 0,
-                      height: { xs: 34, sm: 36 },
-                      px: { xs: 0.55, sm: 0.8 },
+                      height: { xs: 36, sm: 38 },
+                      minWidth: { xs: 52, sm: 58 },
+                      px: { xs: 0.65, sm: 0.9 },
+                      boxSizing: "border-box",
                       borderRadius: 99,
                       color: autoRefreshOff ? "text.secondary" : "primary.main",
                       fontWeight: 800,
@@ -397,6 +426,7 @@ export default function DashboardNavbar({
                     height: { xs: 36, sm: 38 },
                     minWidth: { xs: 36, sm: 112 },
                     maxWidth: { xs: 36, sm: 164 },
+                    boxSizing: "border-box",
                     px: { xs: 0.5, sm: 1 },
                     display: "inline-flex",
                     alignItems: "center",

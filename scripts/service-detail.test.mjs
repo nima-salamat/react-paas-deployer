@@ -1084,7 +1084,7 @@ test("Service Detail top chrome remains compact and exposes refresh settings wit
   assert.match(navbar, /maxWidth: serviceDetail \? 1360 : "100%"/);
   assert.match(navbar, /onRefresh = null/);
   assert.match(detail, /<DashboardNavbar[\s\S]*?onRefresh=\{handleManualRefresh\}/);
-  assert.match(controls, /maxWidth: 1080/);
+  assert.match(controls, /maxWidth: "100%"/);
   assert.match(controls, /flex: "1 1 220px"/);
   assert.doesNotMatch(detail, /<ServiceToolbar/);
 });
@@ -1100,4 +1100,35 @@ test("desktop runtime summary avoids repeating the service title while retaining
   assert.match(controls, /service-header-status/);
   assert.match(controls, /ServicePlatformBadge/);
   assert.match(navbar, /serviceName = ""/);
+});
+
+
+test("Service Detail aligns runtime controls and every tab panel to the same full-width content rail", () => {
+  const detail = read("src/components/service_detail/ServiceDetail.jsx");
+  const controls = read("src/components/service_detail/components/GlobalServiceControls.jsx");
+  const overview = read("src/components/service_detail/components/OverviewPanel.jsx");
+  const deploys = read("src/components/service_detail/components/CreateDeployPanel.jsx");
+  const logs = read("src/components/service_detail/components/LogsPanel.jsx");
+  const settings = read("src/components/service_detail/components/SettingsPanel.jsx");
+
+  assert.match(detail, /Every service tab and the shared runtime controls use one[\s\S]*?"\& > \*":/);
+  assert.match(detail, /maxWidth: "100%"/);
+  assert.match(controls, /maxWidth: "100%",\s*mx: 0/);
+  for (const panel of [overview, deploys, logs, settings]) {
+    assert.match(panel, /maxWidth: "100%", width: "100%"/);
+  }
+  assert.doesNotMatch(controls, /maxWidth: 1080|mx: "auto"/);
+  assert.doesNotMatch(overview, /maxWidth: 960/);
+  assert.doesNotMatch(deploys, /maxWidth: 960/);
+  assert.doesNotMatch(logs, /maxWidth: 960/);
+  assert.doesNotMatch(settings, /maxWidth: 960/);
+});
+
+test("Dashboard navbar action slots share consistent touch targets and responsive alignment", () => {
+  const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
+  assert.match(navbar, /minWidth: \{ xs: 36, sm: 38 \}/);
+  assert.match(navbar, /height: \{ xs: 36, sm: 38 \}/);
+  assert.match(navbar, /minWidth: \{ xs: 52, sm: 58 \}/);
+  assert.match(navbar, /"& > \*":\s*\{ flexShrink: 0 \}/);
+  assert.match(navbar, /width: \{ xs: 36, sm: 38 \}[\s\S]*?placeItems: "center"/);
 });

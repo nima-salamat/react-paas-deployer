@@ -261,7 +261,7 @@ export default function CreateDeployPanel({
           sm: "repeat(2, minmax(0, 1fr))",
         },
         gap: { xs: 1.5, sm: 2 },
-        maxWidth: 960,
+        maxWidth: "100%",
       }}
     >
       {deploys.map((deploy) => {
@@ -314,7 +314,7 @@ export default function CreateDeployPanel({
 
   return (
     <TranslatedTextTree>
-    <Stack spacing={2.5} sx={{ maxWidth: 960 }}>
+    <Stack spacing={2.5} sx={{ maxWidth: "100%", width: "100%", minWidth: 0 }}>
 
       <Dialog
         open={wizardOpen}

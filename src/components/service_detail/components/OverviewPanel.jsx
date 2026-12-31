@@ -389,7 +389,7 @@ export default function OverviewPanel({
 
   return (
     <TranslatedTextTree>
-    <Stack spacing={2.5} sx={{ maxWidth: 960, width: "100%" }}>
+    <Stack spacing={2.5} sx={{ maxWidth: "100%", width: "100%", minWidth: 0 }}>
       {!hideServiceIdentity ? (
       <SectionCard
         icon={<DnsIcon color="primary" fontSize="small" />}

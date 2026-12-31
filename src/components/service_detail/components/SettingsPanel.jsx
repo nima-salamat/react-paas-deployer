@@ -962,7 +962,7 @@ export default function SettingsPanel({
 
   return (
     <TranslatedTextTree>
-    <Stack spacing={2.5} sx={{ maxWidth: 960 }}>
+    <Stack spacing={2.5} sx={{ maxWidth: "100%", width: "100%", minWidth: 0 }}>
       {error && <Alert severity="error" sx={{ borderRadius: 2 }}>{t(error)}</Alert>}
       {volumeActionError ? (
         <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>{t(volumeActionError)}</Alert>

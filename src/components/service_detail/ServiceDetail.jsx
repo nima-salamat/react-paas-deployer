@@ -2161,7 +2161,27 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
           </Box>
         ) : null}
 
-        <Box sx={{ flex: 1, minWidth: 0, width: "100%" }}>
+        <Box
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            width: "100%",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "stretch",
+            // Every service tab and the shared runtime controls use one
+            // horizontal content rail. Child panels must not center or cap
+            // themselves independently.
+            "& > *": {
+              width: "100%",
+              maxWidth: "100%",
+              minWidth: 0,
+              mx: 0,
+              alignSelf: "stretch",
+              boxSizing: "border-box",
+            },
+          }}
+        >
           <GlobalServiceControls
             canStartService={canStartService}
             canRebuildService={canRebuildService}

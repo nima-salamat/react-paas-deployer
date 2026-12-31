@@ -223,8 +223,10 @@ export default function GlobalServiceControls({
       elevation={0}
       sx={{
         width: "100%",
-        maxWidth: 1080,
-        mx: "auto",
+        maxWidth: "100%",
+        mx: 0,
+        minWidth: 0,
+        boxSizing: "border-box",
         p: compact ? { xs: 1.25, sm: 1.5 } : { xs: 1.5, sm: 1.75 },
         borderRadius: 2.5,
         mb: compact ? 1.25 : 1.5,

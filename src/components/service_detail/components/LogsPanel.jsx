@@ -37,7 +37,7 @@ export default function LogsPanel({
 
   return (
     <TranslatedTextTree>
-    <Stack spacing={2.5} sx={{ maxWidth: 960, width: "100%" }}>
+    <Stack spacing={2.5} sx={{ maxWidth: "100%", width: "100%", minWidth: 0 }}>
       <LogPanel
         title={t("Service logs")}
         subtitle={t("Live stream + retained history")}
