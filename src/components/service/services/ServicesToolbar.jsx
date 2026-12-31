@@ -52,7 +52,7 @@ export default function ServicesToolbar({
   return (
     <TranslatedTextTree>
       <Paper
-        className="dashboard-page-toolbar"
+        
         elevation={0}
         sx={{
           p: { xs: 0.75, sm: 0.9 },
