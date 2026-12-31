@@ -5,7 +5,6 @@ import {
 } from "@mui/material";
 import { ThemeProvider, createTheme, useTheme } from "@mui/material/styles";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
-import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import DashboardRoundedIcon from "@mui/icons-material/DashboardRounded";
 import HubRoundedIcon from "@mui/icons-material/HubRounded";
@@ -32,7 +31,7 @@ const NAV_GROUPS = [
   {
     label: "Build & deploy",
     items: [
-      { label: "App catalog", path: "/dashboard/v1/ready-apps", icon: AppsRoundedIcon, match: ["/dashboard/v1/ready-apps/"] },
+      { label: "Plans & deploy", path: "/dashboard/v1/plans", icon: SellOutlinedIcon, match: ["/dashboard/v1/plans/catalog"] },
       { label: "Deployments", path: "/dashboard/v1/ready-apps/installations", icon: AutoAwesomeRoundedIcon },
       { label: "Services", path: "/dashboard/v1/services", icon: MiscellaneousServicesRoundedIcon },
       { label: "Agents", path: "/dashboard/v1/agents", icon: SmartToyRoundedIcon },
@@ -59,7 +58,7 @@ const NAV_GROUPS = [
 function getActivePath(pathname) {
   if (pathname === "/dashboard/v1") return "/dashboard/v1";
   if (pathname.startsWith("/dashboard/v1/ready-apps/installations")) return "/dashboard/v1/ready-apps/installations";
-  if (pathname.startsWith("/dashboard/v1/ready-apps")) return "/dashboard/v1/ready-apps";
+  if (pathname.startsWith("/dashboard/v1/ready-apps")) return "/dashboard/v1/ready-apps/installations";
   if (pathname.startsWith("/dashboard/v1/services")) return "/dashboard/v1/services";
   if (pathname.startsWith("/dashboard/v1/agents")) return "/dashboard/v1/agents";
   if (pathname.startsWith("/dashboard/v1/networks")) return "/dashboard/v1/networks";
@@ -232,13 +231,13 @@ function SidebarContent({ onNavigate }) {
 function pageTitle(pathname, t) {
   if (pathname === "/dashboard/v1") return t("Overview");
   if (pathname.startsWith("/dashboard/v1/ready-apps/installations")) return t("Deployments");
-  if (pathname.startsWith("/dashboard/v1/ready-apps")) return t("App catalog");
+  if (pathname.startsWith("/dashboard/v1/plans/catalog")) return t("Ready App catalog");
   if (pathname.startsWith("/dashboard/v1/services")) return t("Services");
   if (pathname.startsWith("/dashboard/v1/agents")) return t("Agents");
   if (pathname.startsWith("/dashboard/v1/networks")) return t("Networks");
   if (pathname.startsWith("/dashboard/v1/volumes")) return t("Volumes");
   if (pathname.startsWith("/dashboard/v1/usage")) return t("Usage & billing");
-  if (pathname.startsWith("/dashboard/v1/plans")) return t("Plans");
+  if (pathname.startsWith("/dashboard/v1/plans")) return t("Plans & deploy");
   if (pathname.startsWith("/dashboard/v1/tickets/new")) return t("New ticket");
   if (pathname.startsWith("/dashboard/v1/tickets")) return t("Support");
   if (pathname.startsWith("/dashboard/v1/profile")) return t("Profile");
@@ -427,7 +426,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
         variant="contained"
         size="medium"
         startIcon={<AutoAwesomeRoundedIcon />}
-        onClick={() => navigate("/dashboard/v1/ready-apps")}
+        onClick={() => navigate("/dashboard/v1/plans")}
         sx={{
           flexShrink: 0, minHeight: 36, px: { xs: 1.1, sm: 1.6 },
           borderRadius: 2, boxShadow: "none", fontWeight: 850, fontSize: 11.5,
