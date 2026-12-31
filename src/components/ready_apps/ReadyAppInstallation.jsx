@@ -427,7 +427,7 @@ export default function ReadyAppInstallation() {
         onClick={() => navigate(dashboardBase + "/ready-apps/installations")}
         sx={{ mb: 2 }}
       >
-        Deployed Apps
+        Installed Apps
       </Button>
 
       <Stack spacing={2}>
@@ -505,7 +505,7 @@ export default function ReadyAppInstallation() {
 
           {deletionPending ? (
             <Alert severity="warning" sx={{ mt: 2, borderRadius: 2 }}>
-              This installation is being cleaned up and will disappear from Deployed Apps when all managed resources are safely removed.
+              This installation is being cleaned up and will disappear from Installed Apps when all managed resources are safely removed.
             </Alert>
           ) : null}
 
