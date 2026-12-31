@@ -360,7 +360,7 @@ export default function DeploymentPlans() {
           </Typography>
         </Box>
         <Stack direction="row" alignItems="center" gap={0.7}>
-          <Chip size="small" variant="outlined" label={filteredPlans.length.toLocaleString(locale) + " " + t("plans")} />
+          {mode ? <Chip size="small" variant="outlined" label={filteredPlans.length.toLocaleString(locale) + " " + t("plans")} /> : null}
           <IconButton onClick={() => loadPlans(true)} disabled={loading || refreshing} aria-label={t("Refresh plans")} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
             {refreshing ? <CircularProgress size={18} /> : <RefreshRoundedIcon fontSize="small" />}
           </IconButton>
@@ -421,6 +421,12 @@ export default function DeploymentPlans() {
           </ToggleButton>
         </ToggleButtonGroup>
 
+        {!mode ? (
+          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.05 }}>
+            {t("Choose one of these paths first. The matching resource plans will appear here.")}
+          </Typography>
+        ) : null}
+
         {mode === "project" ? (
           <Stack direction="row" alignItems="center" gap={0.75} sx={{ mt: 1.15 }}>
             <Typography variant="caption" color="text.secondary" fontWeight={750}>{t("Resource type")}:</Typography>
@@ -443,6 +449,8 @@ export default function DeploymentPlans() {
         )}
       </Paper>
 
+      {mode ? (
+        <>
       {createdService ? (
         <Alert
           severity={createdService.partial ? "warning" : "success"}
@@ -548,6 +556,8 @@ export default function DeploymentPlans() {
           notifyOnSuccess
         />
       </Suspense>
+        </>
+      ) : null}
     </Stack>
   );
 }
