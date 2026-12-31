@@ -182,7 +182,10 @@ const Layout = ({
     dashboardVersion = "";
   }
   if (dashboardVersion === "v1" && isDashboardPath && !isV1Path) {
-    const suffix = location.pathname.slice("/dashboard".length);
+    let suffix = location.pathname.slice("/dashboard".length);
+    if (suffix.startsWith("/service/")) {
+      suffix = "/services/" + suffix.slice("/service/".length);
+    }
     return (
       <Navigate
         to={"/dashboard/v1" + suffix + location.search + location.hash}
