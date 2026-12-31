@@ -28,9 +28,6 @@ export class MouseFollower {
     this.active = true;
     this.hasReceivedFirstMove = false;
     document.addEventListener("mousemove", this.onMouseMove, { passive: true });
-    if (this.smoothness < 1) {
-      this.rafId = requestAnimationFrame(this.loop);
-    }
   }
 
   stop() {
@@ -64,14 +61,36 @@ export class MouseFollower {
       this.smoothX = this.rawX;
       this.smoothY = this.rawY;
       this.onFrame?.(this.rawX, this.rawY);
+      return;
+    }
+
+    // Schedule frames only while the ring is catching up with the pointer.
+    // Do not keep an idle requestAnimationFrame loop alive for the whole app.
+    if (this.rafId === null) {
+      this.rafId = requestAnimationFrame(this.loop);
     }
   }
 
   loop() {
-    if (!this.active) return;
-    this.smoothX += (this.rawX - this.smoothX) * this.smoothness;
-    this.smoothY += (this.rawY - this.smoothY) * this.smoothness;
+    if (!this.active) {
+      this.rafId = null;
+      return;
+    }
+
+    const deltaX = this.rawX - this.smoothX;
+    const deltaY = this.rawY - this.smoothY;
+    this.smoothX += deltaX * this.smoothness;
+    this.smoothY += deltaY * this.smoothness;
     this.onFrame?.(this.smoothX, this.smoothY);
+
+    if (Math.abs(deltaX) <= 0.12 && Math.abs(deltaY) <= 0.12) {
+      this.smoothX = this.rawX;
+      this.smoothY = this.rawY;
+      this.onFrame?.(this.smoothX, this.smoothY);
+      this.rafId = null;
+      return;
+    }
+
     this.rafId = requestAnimationFrame(this.loop);
   }
 }

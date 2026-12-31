@@ -569,8 +569,7 @@
   pointer-events: none;
   opacity: 0;
   visibility: hidden;
-  mix-blend-mode: difference;
-  contain: layout style paint;
+  contain: layout style;
 }
 
 .custom-cursor.is-visible {
@@ -584,6 +583,7 @@
   top: 0;
   border-radius: 999px;
   pointer-events: none;
+  mix-blend-mode: difference;
   will-change: transform;
   backface-visibility: hidden;
   transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);

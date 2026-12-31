@@ -145,9 +145,22 @@ export default function CustomCursor() {
     };
 
     const handleUp = () => root.classList.remove("is-pressed");
-    const handleLeave = () => hide();
+    const handleLeave = () => {
+      hide();
+      // Stop the animation loop while the pointer is outside the document.
+      // Keeping a hidden, full-viewport cursor layer in motion can force
+      // unnecessary compositing work over backdrop-filter surfaces.
+      follower.stop();
+    };
+    const handleEnter = () => {
+      if (!document.hidden) follower.start();
+    };
+    const handleFocus = () => {
+      if (!document.hidden) follower.start();
+    };
     const handleVisibility = () => {
-      if (document.hidden) hide();
+      if (document.hidden) handleLeave();
+      else handleEnter();
     };
 
     window.addEventListener("mousemove", handleMove, { passive: true });
@@ -155,6 +168,8 @@ export default function CustomCursor() {
     window.addEventListener("pointerup", handleUp, { passive: true });
     window.addEventListener("pointercancel", handleUp, { passive: true });
     window.addEventListener("blur", handleLeave);
+    window.addEventListener("focus", handleFocus);
+    document.addEventListener("mouseenter", handleEnter);
     document.addEventListener("mouseleave", handleLeave);
     document.addEventListener("visibilitychange", handleVisibility);
 
@@ -167,6 +182,8 @@ export default function CustomCursor() {
       window.removeEventListener("pointerup", handleUp);
       window.removeEventListener("pointercancel", handleUp);
       window.removeEventListener("blur", handleLeave);
+      window.removeEventListener("focus", handleFocus);
+      document.removeEventListener("mouseenter", handleEnter);
       document.removeEventListener("mouseleave", handleLeave);
       document.removeEventListener("visibilitychange", handleVisibility);
       root.classList.remove(
