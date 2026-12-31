@@ -28,10 +28,10 @@ export default function DeploymentPathSwitcher({ value, fullWidth = false }) {
       size="small"
       aria-label={t("Deployment type")}
       sx={{
-        width: fullWidth ? "100%" : "auto",
+        width: fullWidth ? { xs: "100%", sm: "auto" } : "auto",
         gap: 0.75,
         "& .MuiToggleButtonGroup-grouped": {
-          flex: fullWidth ? 1 : "0 1 auto",
+          flex: fullWidth ? { xs: 1, sm: "0 1 auto" } : "0 1 auto",
           minWidth: 0,
           border: "1px solid",
           borderColor: "divider",
