@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import {
   Box, Button, Chip, Drawer, GlobalStyles, IconButton, List,
-  ListItemButton, ListItemIcon, ListItemText, Stack, Tooltip, Typography, alpha,
+  ListItemButton, ListItemIcon, ListItemText, Skeleton, Stack, Tooltip, Typography, alpha,
 } from "@mui/material";
 import { ThemeProvider, createTheme, useTheme } from "@mui/material/styles";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
@@ -25,6 +25,7 @@ import AccountPreferences from "../layout/AccountPreferences.jsx";
 import apiRequest from "../customHooks/apiRequest";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
 import { DASHBOARD_APPEARANCE_EVENT, DASHBOARD_SURFACES, getDashboardBackgroundAsset, readDashboardAppearance } from "./dashboardAppearance.js";
+import { prefetchDashboardRoute } from "./dashboardRoutePrefetch.js";
 
 const DASHBOARD_VERSION_KEY = "paas-dashboard-version";
 const API_ROOT = ("https://" + String(import.meta.env.VITE_API_BASE || "")).replace(/\/+$/, "");
@@ -277,7 +278,7 @@ function sidebarNavItemSx(theme, { overview = false, selected = false } = {}) {
   };
 }
 
-function SidebarNavItem({ selected, overview = false, onClick, children }) {
+function SidebarNavItem({ selected, overview = false, onClick, onPrefetch, children }) {
   const theme = useTheme();
 
   return (
@@ -286,6 +287,9 @@ function SidebarNavItem({ selected, overview = false, onClick, children }) {
       data-dashboard-surface="nav-item"
       aria-current={selected ? "page" : undefined}
       onClick={onClick}
+      onMouseEnter={onPrefetch}
+      onFocus={onPrefetch}
+      onTouchStart={onPrefetch}
       sx={sidebarNavItemSx(theme, { overview, selected })}
     >
       {children}
@@ -384,6 +388,7 @@ function SidebarContent({ onNavigate }) {
           <SidebarNavItem
             selected={activePath === "/dashboard/v1"}
             overview
+            onPrefetch={() => { void prefetchDashboardRoute("/dashboard/v1"); }}
             onClick={() => { navigate("/dashboard/v1"); onNavigate?.(); }}
           >
             <ListItemIcon>
@@ -414,6 +419,7 @@ function SidebarContent({ onNavigate }) {
                     <SidebarNavItem
                       key={path}
                       selected={selected}
+                      onPrefetch={() => { void prefetchDashboardRoute(path); }}
                       onClick={() => { navigate(path); onNavigate?.(); }}
                     >
                       <ListItemIcon>
@@ -1212,7 +1218,20 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
           }}
         >
           <Box sx={{ width: "100%", maxWidth: 1580, mx: "auto", minWidth: 0 }}>
-            <Outlet />
+            <Suspense
+              fallback={
+                <Stack spacing={2} sx={{ py: { xs: 0.5, sm: 1 } }}>
+                  <Skeleton variant="rounded" height={76} sx={{ borderRadius: "14px" }} />
+                  <Skeleton variant="rounded" height={42} sx={{ borderRadius: "12px", width: { xs: "100%", sm: "68%" } }} />
+                  <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))" }, gap: 1.5 }}>
+                    <Skeleton variant="rounded" height={190} sx={{ borderRadius: "14px" }} />
+                    <Skeleton variant="rounded" height={190} sx={{ borderRadius: "14px" }} />
+                  </Box>
+                </Stack>
+              }
+            >
+              <Outlet />
+            </Suspense>
           </Box>
         </Box>
       </Box>
