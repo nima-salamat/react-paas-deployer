@@ -156,9 +156,8 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(shell.includes('navigate("/dashboard/v1/plans")'));
 
   assert.ok(plans.includes("What would you like to deploy?"));
-  assert.ok(plans.includes('onClick={() => chooseMode("project")}'));
-  assert.ok(plans.includes('onClick={() => chooseMode("ready")}'));
-  assert.ok(plans.includes("const chooseMode = (nextMode)"));
+  assert.ok(plans.includes('onClick={() => navigate("/dashboard/v1/plans?mode=project&resource=" + resourceKind)}'));
+  assert.ok(plans.includes('onClick={() => navigate("/dashboard/v1/plans/catalog")}'));
   assert.ok(plans.includes('<DeploymentPathSwitcher value="project" />'));
   assert.ok(plans.includes('const mode = searchParams.get("mode") === "project" ? "project" : ""'));
   assert.ok(plans.includes("minHeight: \"calc(100dvh - 180px)\""));
@@ -180,6 +179,7 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(catalog.includes("Deployed Apps"));
   assert.ok(catalog.includes("startIcon={<RefreshRoundedIcon />}"));
   assert.doesNotMatch(catalog, /Choose a resource plan first/);
+  assert.ok(catalog.includes("const { t } = useLocale();"));
   assert.ok(catalog.includes("Ready Apps"));
   assert.ok(catalog.includes('<DeploymentPathSwitcher value="ready" fullWidth />'));
   assert.ok(pathSwitcher.includes("value === \"ready\" ? \"secondary\" : \"primary\""));
