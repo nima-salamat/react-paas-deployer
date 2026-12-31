@@ -50,6 +50,8 @@ import PersonIcon from "@mui/icons-material/Person";
 import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
 import VerifiedRoundedIcon from "@mui/icons-material/VerifiedRounded";
 import PhotoLibraryIcon from "@mui/icons-material/PhotoLibrary";
+import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
+import DevicesRoundedIcon from "@mui/icons-material/DevicesRounded";
 import StarIcon from "@mui/icons-material/Star";
 import BrokenImageIcon from "@mui/icons-material/BrokenImage";
 import InsertEmoticonIcon from "@mui/icons-material/InsertEmoticon";
@@ -63,6 +65,14 @@ import { useLocation, useNavigate } from "react-router-dom";
 import apiRequest from "../customHooks/apiRequest";
 import { useProfiles, resolveProfileImageUrl } from "./profileContext";
 const API_BASE = `https://${import.meta.env.VITE_API_BASE}/users/`;
+
+const PROFILE_SECTION_IDS = [
+  "profile-account",
+  "profile-interface",
+  "profile-photos",
+  "profile-security",
+  "profile-sessions",
+];
 
 const EDITOR_SIZE_DESKTOP = 360;
 const EDITOR_SIZE_MOBILE = 280;
@@ -344,6 +354,7 @@ const Profile = ({ embedded = false }) => {
   const theme = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
+  const isV1DashboardProfile = location.pathname.startsWith("/dashboard/v1/profile");
   // Desktop only for OS file drag-and-drop (not tablet / phone)
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"), { noSsr: true });
   const isMobileViewport = useMediaQuery(theme.breakpoints.down("sm"), { noSsr: true });
@@ -428,6 +439,7 @@ const Profile = ({ embedded = false }) => {
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const [deletePasswordDialogOpen, setDeletePasswordDialogOpen] = useState(false);
   const [previewImageSrc, setPreviewImageSrc] = useState(null);
+  const [activeProfileSection, setActiveProfileSection] = useState("profile-account");
 
   // Email changes are handled by the verified contact-change flow.
   const [emailChangeOpen, setEmailChangeOpen] = useState(false);
@@ -520,10 +532,53 @@ const Profile = ({ embedded = false }) => {
   }, [success]);
 
   useEffect(() => {
-    if (!error) return undefined;
-    const t = setTimeout(() => setError(""), 4500);
-    return () => clearTimeout(t);
-  }, [error]);
+    if (!isV1DashboardProfile || typeof window === "undefined") return undefined;
+
+    const scrollRoot = document.querySelector('[data-dashboard-v1-scroll="content"]');
+    const sections = PROFILE_SECTION_IDS
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    if (typeof IntersectionObserver === "undefined" || !sections.length) {
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target?.id) {
+          setActiveProfileSection(visible[0].target.id);
+        }
+      },
+      {
+        root: scrollRoot || null,
+        rootMargin: "-88px 0px -58% 0px",
+        threshold: 0,
+      }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+
+    const syncFromHash = () => {
+      const hash = decodeURIComponent(window.location.hash.slice(1));
+      if (PROFILE_SECTION_IDS.includes(hash)) {
+        setActiveProfileSection(hash);
+        window.requestAnimationFrame(() => {
+          document.getElementById(hash)?.scrollIntoView({ block: "start" });
+        });
+      }
+    };
+
+    window.addEventListener("hashchange", syncFromHash);
+    syncFromHash();
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("hashchange", syncFromHash);
+    };
+  }, [isV1DashboardProfile]);
 
   // Keep latest blob URLs for unmount cleanup
   const originalPreviewUrlRef = useRef(originalPreviewUrl);
@@ -1151,6 +1206,38 @@ const Profile = ({ embedded = false }) => {
   };
 
   const canUpload = Boolean(newImageFile || originalFile);
+  const profileNavigation = [
+    {
+      id: "profile-account",
+      label: "Account details",
+      description: "Username, contact details and personal information",
+      icon: PersonIcon,
+    },
+    {
+      id: "profile-interface",
+      label: "Interface",
+      description: "Cursor and display preferences",
+      icon: TuneRoundedIcon,
+    },
+    {
+      id: "profile-photos",
+      label: "Profile photos",
+      description: "Your photo gallery and primary picture",
+      icon: PhotoLibraryIcon,
+    },
+    {
+      id: "profile-security",
+      label: "Password & security",
+      description: "Password sign-in and account protection",
+      icon: LockIcon,
+    },
+    {
+      id: "profile-sessions",
+      label: "Active sessions",
+      description: "Devices and browsers signed in to your account",
+      icon: DevicesRoundedIcon,
+    },
+  ];
 
   return (
     <LocalizationProvider dateAdapter={AdapterDateFns}>
@@ -1158,7 +1245,7 @@ const Profile = ({ embedded = false }) => {
       {fromDashboard && !embedded && (
         <DashboardNavbar profileMode onBack={handleBackToDashboard} />
       )}
-      <Container maxWidth="md" sx={{ py: { xs: 2, sm: 4 } }}>
+      <Container maxWidth={isV1DashboardProfile ? "xl" : "md"} sx={{ py: { xs: 1.5, sm: 2.5, lg: 3 } }}>
         {/* Hero Section */}
         <Paper elevation={0} sx={{ ...sectionPaper, mb: 3 }}>
           <Stack
@@ -1238,8 +1325,145 @@ const Profile = ({ embedded = false }) => {
           </Stack>
         )}
 
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: isV1DashboardProfile
+              ? { xs: "minmax(0, 1fr)", md: "228px minmax(0, 1fr)" }
+              : "minmax(0, 1fr)",
+            alignItems: "start",
+            gap: { xs: 1.25, sm: 1.75, md: 2.25 },
+          }}
+        >
+          {isV1DashboardProfile && (
+            <Box
+              component="nav"
+              aria-label={t("Profile sections")}
+              sx={{
+                position: "sticky",
+                top: { xs: 0, md: 16 },
+                zIndex: (theme) => theme.zIndex.appBar - 1,
+                alignSelf: "start",
+                minWidth: 0,
+              }}
+            >
+              <Paper
+                variant="outlined"
+                sx={{
+                  p: { xs: 0.55, md: 1.35 },
+                  borderRadius: "14px",
+                  bgcolor: (theme) => alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.96 : 0.94),
+                  backdropFilter: "blur(18px)",
+                  WebkitBackdropFilter: "blur(18px)",
+                  boxShadow: { xs: "0 5px 22px rgba(15,23,42,0.07)", md: "0 8px 28px rgba(15,23,42,0.045)" },
+                }}
+              >
+                <Typography
+                  sx={{
+                    display: { xs: "none", md: "block" },
+                    px: 1.1,
+                    pt: 0.4,
+                    pb: 1,
+                    color: "text.disabled",
+                    fontSize: 10,
+                    fontWeight: 900,
+                    letterSpacing: "0.1em",
+                    textTransform: "uppercase",
+                  }}
+                >
+                  {t("Profile settings")}
+                </Typography>
+                <Stack
+                  direction={{ xs: "row", md: "column" }}
+                  spacing={0.45}
+                  sx={{
+                    minWidth: 0,
+                    overflowX: { xs: "auto", md: "visible" },
+                    overflowY: "hidden",
+                    scrollbarWidth: "none",
+                    WebkitOverflowScrolling: "touch",
+                    "&::-webkit-scrollbar": { display: "none" },
+                  }}
+                >
+                  {profileNavigation.map(({ id, label, description, icon: Icon }) => {
+                    const selected = activeProfileSection === id;
+                    return (
+                      <Button
+                        key={id}
+                        component="a"
+                        href={`#${id}`}
+                        aria-current={selected ? "location" : undefined}
+                        color="inherit"
+                        startIcon={<Icon sx={{ fontSize: 18 }} />}
+                        sx={{
+                          flexShrink: 0,
+                          width: { xs: "auto", md: "100%" },
+                          minWidth: { xs: "max-content", md: 0 },
+                          minHeight: { xs: 42, md: 54 },
+                          px: { xs: 1.25, md: 1.1 },
+                          py: { xs: 0.65, md: 0.85 },
+                          borderRadius: "9px",
+                          justifyContent: "flex-start",
+                          textAlign: "start",
+                          whiteSpace: "nowrap",
+                          color: selected ? "primary.main" : "text.secondary",
+                          bgcolor: selected
+                            ? (theme) => alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.09)
+                            : "transparent",
+                          "&:hover": {
+                            bgcolor: selected
+                              ? (theme) => alpha(theme.palette.primary.main, 0.14)
+                              : "action.hover",
+                          },
+                          "& .MuiButton-startIcon": {
+                            mr: { xs: 0.7, md: 1.1 },
+                            ml: 0,
+                            color: "inherit",
+                          },
+                        }}
+                      >
+                        <Box sx={{ minWidth: 0, textAlign: "start" }}>
+                          <Typography
+                            component="span"
+                            sx={{
+                              display: "block",
+                              fontSize: { xs: 11.5, md: 12.5 },
+                              lineHeight: 1.25,
+                              fontWeight: selected ? 850 : 700,
+                            }}
+                          >
+                            {t(label)}
+                          </Typography>
+                          <Typography
+                            component="span"
+                            sx={{
+                              display: { xs: "none", md: "block" },
+                              mt: 0.35,
+                              color: "text.secondary",
+                              fontSize: 10.5,
+                              lineHeight: 1.35,
+                              fontWeight: 450,
+                              whiteSpace: "normal",
+                            }}
+                          >
+                            {t(description)}
+                          </Typography>
+                        </Box>
+                      </Button>
+                    );
+                  })}
+                </Stack>
+              </Paper>
+            </Box>
+          )}
+
+          <Box sx={{ minWidth: 0, display: "grid", gap: { xs: 1.5, sm: 1.8 } }}>
         {/* User Info Form */}
-        <Paper elevation={0} sx={{ ...sectionPaper, mb: 3 }}>
+        <Box
+          id="profile-account"
+          sx={{ minWidth: 0, scrollMarginTop: { xs: "82px", md: "24px" } }}
+        >
+          <Paper elevation={0} sx={{ ...sectionPaper, mb: 0 }}>
           <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
             <PersonIcon color="primary" />
             <Typography variant="h6" fontWeight={800}>
@@ -1391,22 +1615,33 @@ const Profile = ({ embedded = false }) => {
               </Button>
             )}
           </Stack>
-        </Paper>
+          </Paper>
+        </Box>
 
-        <Paper elevation={0} sx={{ ...sectionPaper, mb: 3 }}>
-          <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
-            <Typography variant="h6" fontWeight={800}>
-              Interface
-            </Typography>
+        <Box
+          id="profile-interface"
+          sx={{ minWidth: 0, scrollMarginTop: { xs: "82px", md: "24px" } }}
+        >
+          <Paper elevation={0} sx={{ ...sectionPaper, mb: 0 }}>
+            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
+              <TuneRoundedIcon color="primary" />
+              <Typography variant="h6" fontWeight={800}>
+                Interface
+              </Typography>
           </Stack>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
             {t("Choose how the mouse cursor is displayed. This preference is stored locally in this browser.")}
           </Typography>
           <CursorPreferencePicker />
-        </Paper>
+          </Paper>
+        </Box>
 
         {/* Photos List */}
-        <Paper elevation={0} sx={{ ...sectionPaper, mb: 3 }}>
+        <Box
+          id="profile-photos"
+          sx={{ minWidth: 0, scrollMarginTop: { xs: "82px", md: "24px" } }}
+        >
+          <Paper elevation={0} sx={{ ...sectionPaper, mb: 0 }}>
           <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
             <PhotoLibraryIcon color="primary" />
             <Typography variant="h6" fontWeight={800}>
@@ -1565,10 +1800,15 @@ const Profile = ({ embedded = false }) => {
               ? "Edits are ready — they will be applied when you upload."
               : "Order is assigned automatically. The #1 photo is set as primary.")}
           </Typography>
-        </Paper>
+          </Paper>
+        </Box>
 
         {/* Security Section */}
-        <Paper elevation={0} sx={{ ...sectionPaper }}>
+        <Box
+          id="profile-security"
+          sx={{ minWidth: 0, scrollMarginTop: { xs: "82px", md: "24px" } }}
+        >
+          <Paper elevation={0} sx={{ ...sectionPaper, mb: 0 }}>
           <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1 }}>
             <LockIcon color="primary" />
             <Typography variant="h6" fontWeight={800}>
@@ -1612,10 +1852,24 @@ const Profile = ({ embedded = false }) => {
               </Button>
             )}
           </Stack>
-        </Paper>
+          </Paper>
+        </Box>
 
-        <Box sx={{ mt: 2 }}>
-          <SessionManager />
+        <Box
+          id="profile-sessions"
+          sx={{ minWidth: 0, scrollMarginTop: { xs: "82px", md: "24px" } }}
+        >
+          <Paper elevation={0} sx={{ ...sectionPaper, mb: 0 }}>
+            <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.5 }}>
+              <DevicesRoundedIcon color="primary" />
+              <Typography variant="h6" fontWeight={800}>
+                {t("Active sessions")}
+              </Typography>
+            </Stack>
+            <SessionManager />
+          </Paper>
+        </Box>
+          </Box>
         </Box>
 
         {/* Photo Preview Dialog */}
