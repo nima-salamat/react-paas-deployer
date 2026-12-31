@@ -206,19 +206,24 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
     dashboard.indexOf("function sidebarNavItemSx"),
     dashboard.indexOf("function SidebarContent")
   );
-  assert.doesNotMatch(dashboard, /import \\{ Glass \\} from "@samasante\\/liquid-glass"/);
-  assert.doesNotMatch(dashboard, /SIDEBAR_ACTIVE_GLASS_OPTICS|<Glass/);
+  assert.ok(!dashboard.includes('import { Glass } from "@samasante/liquid-glass";'));
+  assert.ok(!dashboard.includes("SIDEBAR_ACTIVE_GLASS_OPTICS"));
+  assert.ok(!dashboard.includes("<Glass"));
   assert.ok(activeNavStyles.includes("function sidebarNavItemSx"));
   assert.ok(activeNavStyles.includes("height: overview ? 46 : 42"));
   assert.ok(activeNavStyles.includes("minHeight: overview ? 46 : 42"));
   assert.ok(activeNavStyles.includes("maxHeight: overview ? 46 : 42"));
-  assert.ok(activeNavStyles.includes('py: 0'));
+  assert.ok(activeNavStyles.includes("py: 0"));
   assert.ok(activeNavStyles.includes('"&.Mui-selected::before"'));
   assert.ok(activeNavStyles.includes('"&.Mui-selected::after"'));
-  assert.ok(activeNavStyles.includes("transition: \\"color 140ms ease, background-color 140ms ease, border-color 140ms ease\\""));
-  assert.doesNotMatch(activeNavStyles, /transform|backdropFilter|WebkitBackdropFilter|filter:/);
-  assert.match(dashboard, /<SidebarNavItem[\\s\\S]*?selected=\\{activePath === "\\/dashboard\\/v1"\\}/);
-  assert.match(dashboard, /<SidebarNavItem[\\s\\S]*?selected=\\{selected\\}/);
+  assert.ok(activeNavStyles.includes('transition: "color 140ms ease, background-color 140ms ease, border-color 140ms ease"'));
+  assert.ok(!activeNavStyles.includes("transform"));
+  assert.ok(!activeNavStyles.includes("backdropFilter"));
+  assert.ok(!activeNavStyles.includes("WebkitBackdropFilter"));
+  assert.ok(!activeNavStyles.includes("filter:"));
+  assert.ok(dashboard.includes('selected={activePath === "/dashboard/v1"}'));
+  assert.ok(dashboard.includes("selected={selected}"));
+  assert.ok(dashboard.includes('aria-current={selected ? "page" : undefined}'));
   assert.ok(dashboard.includes('backdropFilter: "none"'));
   assert.ok(dashboard.includes('"& > *": { position: "relative", zIndex: 1 }'));
   assert.ok(dashboard.includes("getDashboardBackgroundAsset(theme.palette.mode, appearance.background)"));
