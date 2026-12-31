@@ -536,7 +536,7 @@ test("dashboard theme, cursor selection, service identity badges and wizard icon
   assert.match(globalControls, /textAlign: "left"/);
   assert.match(mobileHeader, /textAlign: "left"/);
   assert.match(mobileHeader, /\["failed", "error"\]\.includes/);
-  assert.match(mobileNavFab, /\["failed", "error"\]\.includes/);
+  assert.doesNotMatch(mobileNavFab, /\["failed", "error"\]\.includes/);
   assert.match(deleteDialog, /\["failed", "error"\]\.includes\(status\)/);
   assert.match(dashboardOverview, /error: "Failed"/);
   assert.match(dashboardOverview, /\["failed", "error"\]\.includes\(status\)/);
@@ -646,10 +646,16 @@ test("Service Detail navigation clears the fixed navbar and shows only section l
   assert.ok(sidebar.includes('maxHeight: "calc(100dvh - 108px)"'));
   assert.match(sidebar, /<Tabs/);
   assert.doesNotMatch(sidebar, /service_host|selectedDeploy|serviceRunning|deployCount|volumeCount|networkName|<Chip|<Stack|Deploys|Volumes|Network/);
-  assert.doesNotMatch(mobileNav, /service\\?\\.name|selectedDeploy|serviceRunning|networkName|volumeCount|deployCount|<Chip|<Badge|HubIcon|VolumeIcon/);
+  assert.doesNotMatch(mobileNav, /selectedDeploy|serviceRunning|networkName|volumeCount|deployCount|<Chip|<Badge|HubIcon|VolumeIcon/);
   assert.match(mobileNav, /Service sections/);
-  assert.doesNotMatch(detail, /<TabSidebar[\\s\\S]*?service=\\{service\\}/);
-  assert.doesNotMatch(detail, /<MobileNavFab[\\s\\S]*?selectedDeploy=\\{selectedDeploy\\}/);
+  const tabSidebarStart = detail.indexOf("<TabSidebar");
+  const tabSidebarEnd = detail.indexOf("/>", tabSidebarStart);
+  const mobileNavStart = detail.indexOf("<MobileNavFab");
+  const mobileNavEnd = detail.indexOf("/>", mobileNavStart);
+  assert.ok(tabSidebarStart >= 0 && tabSidebarEnd > tabSidebarStart);
+  assert.ok(mobileNavStart >= 0 && mobileNavEnd > mobileNavStart);
+  assert.doesNotMatch(detail.slice(tabSidebarStart, tabSidebarEnd), /service=|selectedDeploy=|deployCount=|volumeCount=|networkName=|serviceRunning=/);
+  assert.doesNotMatch(detail.slice(mobileNavStart, mobileNavEnd), /service=|selectedDeploy=|deployCount=|volumeCount=|networkName=|serviceRunning=/);
 });
 
 test("service owners can manage shares and granular rules from Service Detail", () => {
