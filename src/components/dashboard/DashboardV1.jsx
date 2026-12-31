@@ -310,16 +310,33 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
     ? "/dashboard/v1/" + legacyTab
     : null;
   const v1Theme = useMemo(() => createTheme(theme, {
-    shape: { borderRadius: 8 },
+    shape: { borderRadius: 10 },
+    typography: {
+      fontFamily: '"Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif',
+      button: { fontWeight: 750, textTransform: "none" },
+      h4: { fontWeight: 900, letterSpacing: "-0.035em" },
+      h5: { fontWeight: 850, letterSpacing: "-0.03em" },
+      h6: { fontWeight: 850, letterSpacing: "-0.025em" },
+    },
     components: {
       MuiPaper: {
         styleOverrides: {
-          root: { borderRadius: V1_RADIUS.surface },
-          outlined: { borderRadius: V1_RADIUS.surface, borderColor: theme.palette.divider },
+          root: { borderRadius: V1_RADIUS.surface, backgroundImage: "none" },
+          outlined: {
+            borderRadius: V1_RADIUS.surface,
+            borderColor: theme.palette.divider,
+            backgroundImage: "none",
+          },
         },
       },
       MuiCard: {
-        styleOverrides: { root: { borderRadius: V1_RADIUS.surface } },
+        styleOverrides: {
+          root: {
+            borderRadius: V1_RADIUS.surface,
+            backgroundImage: "none",
+            overflow: "hidden",
+          },
+        },
       },
       MuiDialog: {
         styleOverrides: {
@@ -356,12 +373,37 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
       },
       MuiButton: {
         styleOverrides: {
-          root: { borderRadius: V1_RADIUS.control, fontWeight: 750, textTransform: "none" },
-          contained: { boxShadow: "none", "&:hover": { boxShadow: "none" } },
+          root: {
+            borderRadius: V1_RADIUS.control,
+            fontWeight: 750,
+            textTransform: "none",
+            transition: "background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease",
+            "&:focus-visible": {
+              outline: "3px solid " + alpha(theme.palette.primary.main, 0.24),
+              outlineOffset: 2,
+            },
+          },
+          contained: {
+            boxShadow: "none",
+            "&:hover": {
+              boxShadow: "0 5px 16px " + alpha(theme.palette.primary.main, 0.14),
+              transform: "translateY(-1px)",
+            },
+          },
         },
       },
       MuiIconButton: {
-        styleOverrides: { root: { borderRadius: V1_RADIUS.control } },
+        styleOverrides: {
+          root: {
+            borderRadius: V1_RADIUS.control,
+            transition: "background-color 150ms ease, color 150ms ease, border-color 150ms ease",
+            "&:hover": { backgroundColor: theme.palette.action.hover },
+            "&:focus-visible": {
+              outline: "3px solid " + alpha(theme.palette.primary.main, 0.24),
+              outlineOffset: 2,
+            },
+          },
+        },
       },
       MuiToggleButton: {
         styleOverrides: { root: { borderRadius: V1_RADIUS.control } },
@@ -390,6 +432,33 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
       },
       MuiTabs: {
         styleOverrides: { indicator: { height: 3, borderRadius: "3px" } },
+      },
+      MuiPaginationItem: {
+        styleOverrides: {
+          root: {
+            minWidth: 34,
+            height: 34,
+            borderRadius: V1_RADIUS.control,
+            fontWeight: 750,
+            transition: "background-color 140ms ease, color 140ms ease, box-shadow 140ms ease",
+            "&.Mui-selected": {
+              fontWeight: 900,
+              boxShadow: "0 2px 8px " + alpha(theme.palette.primary.main, 0.16),
+            },
+          },
+        },
+      },
+      MuiMenu: {
+        styleOverrides: {
+          paper: {
+            marginTop: 4,
+            border: "1px solid " + theme.palette.divider,
+            borderRadius: V1_RADIUS.nested,
+            boxShadow: theme.palette.mode === "dark"
+              ? "0 16px 44px rgba(0,0,0,0.34)"
+              : "0 16px 44px rgba(15,23,42,0.14)",
+          },
+        },
       },
     },
   }), [theme]);
@@ -610,11 +679,36 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             "& .MuiPaper-root .MuiPaper-root": {
               borderRadius: V1_RADIUS.nested,
             },
-            "& .MuiPaper-outlined": {
-              borderColor: "divider",
-              boxShadow: "0 2px 10px rgba(15,23,42,0.025)",
+            "& .dashboard-page-toolbar": {
+              border: "1px solid",
+              borderColor: alpha(theme.palette.divider, theme.palette.mode === "dark" ? 0.9 : 0.82),
+              borderRadius: V1_RADIUS.surface,
+              bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.94 : 0.92),
+              boxShadow: theme.palette.mode === "dark"
+                ? "0 5px 18px rgba(0,0,0,0.14)"
+                : "0 5px 18px rgba(15,23,42,0.035)",
+              backdropFilter: "blur(14px)",
             },
-            "& .MuiCard-root": { borderRadius: V1_RADIUS.surface },
+            "& .dashboard-page-toolbar .MuiOutlinedInput-root": {
+              bgcolor: "action.hover",
+              transition: "background-color 140ms ease, box-shadow 140ms ease",
+              "&:hover": { bgcolor: "action.selected" },
+              "&.Mui-focused": { bgcolor: "background.paper" },
+            },
+            "& .MuiPaper-outlined": {
+              borderColor: alpha(theme.palette.divider, theme.palette.mode === "dark" ? 0.9 : 0.86),
+              boxShadow: theme.palette.mode === "dark"
+                ? "0 2px 10px rgba(0,0,0,0.14)"
+                : "0 2px 10px rgba(15,23,42,0.035)",
+            },
+            "& .MuiCard-root": {
+              borderRadius: V1_RADIUS.surface,
+              borderColor: alpha(theme.palette.divider, theme.palette.mode === "dark" ? 0.9 : 0.86),
+            },
+            "& .MuiCardActionArea-root": {
+              transition: "background-color 150ms ease",
+              "&:hover": { bgcolor: alpha(theme.palette.primary.main, 0.035) },
+            },
             "& .MuiTableContainer-root": {
               maxWidth: "100%",
               borderRadius: V1_RADIUS.table,
@@ -629,9 +723,29 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             "& .MuiTableCell-root": { borderColor: "divider", py: 1.25 },
             "& .MuiTableBody-root .MuiTableRow-root": {
               transition: "background-color 140ms ease",
+              "&:nth-of-type(even)": {
+                bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.025 : 0.012),
+              },
               "&:last-child .MuiTableCell-root": { borderBottom: 0 },
             },
-            "& .MuiTableBody-root .MuiTableRow-root:hover": { bgcolor: "action.hover" },
+            "& .MuiTableBody-root .MuiTableRow-root:hover": {
+              bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.09 : 0.045),
+            },
+            "& .MuiPagination-ul": { gap: 0.35 },
+            "& .dashboard-interactive-card": {
+              transition: "transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease",
+              "&:hover": {
+                transform: "translateY(-2px)",
+                borderColor: alpha(theme.palette.primary.main, 0.32),
+                boxShadow: theme.palette.mode === "dark"
+                  ? "0 12px 28px rgba(0,0,0,0.24)"
+                  : "0 12px 28px rgba(15,23,42,0.07)",
+              },
+              "@media (prefers-reduced-motion: reduce)": {
+                transition: "none",
+                "&:hover": { transform: "none" },
+              },
+            },
             "& .MuiDialog-paper": {
               borderRadius: V1_RADIUS.dialog, border: "1px solid", borderColor: "divider",
               boxShadow: "0 24px 70px rgba(15,23,42,0.18)",
