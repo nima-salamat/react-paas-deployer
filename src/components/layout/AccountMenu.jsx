@@ -8,6 +8,7 @@ import {
   DialogContent,
   DialogContentText,
   DialogTitle,
+  Divider,
   IconButton,
   Menu,
   MenuItem,
@@ -50,6 +51,7 @@ export default function AccountMenu({
   tooltip = null,
   buttonSx = {},
   showLogoutDialog = true,
+  preferences = null,
 }) {
   const theme = useTheme();
   const navigate = useNavigate();
@@ -140,8 +142,10 @@ export default function AccountMenu({
           paper: {
             sx: {
               mt: 0.75,
-              minWidth: 210,
-              borderRadius: 2.5,
+              minWidth: preferences ? 258 : 210,
+              maxWidth: "min(300px, calc(100vw - 24px))",
+              borderRadius: "14px",
+              py: 0.6,
               border: "1px solid",
               borderColor: "divider",
             },
@@ -158,6 +162,14 @@ export default function AccountMenu({
             </Typography>
           </Stack>
         </MenuItem>
+
+        {preferences ? (
+          <>
+            <Divider sx={{ my: 0.7, borderColor: "divider" }} />
+            <Box sx={{ px: 0.35 }}>{preferences}</Box>
+            <Divider sx={{ my: 0.7, borderColor: "divider" }} />
+          </>
+        ) : null}
 
         {!hideProfile && (
           <MenuItem onClick={handleProfile}>
