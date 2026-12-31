@@ -248,9 +248,9 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(studio.includes("<Outlet />"));
   assert.doesNotMatch(studio, /<Tabs|<Tab/);
 
-  assert.ok(shell.includes('label: "Plans & deploy", path: "/dashboard/v1/plans"'));
-  assert.equal((shell.match(/path: "\/dashboard\/v1\/plans"/g) || []).length, 1);
-  assert.ok(!shell.includes('label: "App catalog"'));
+  assert.ok(sidebar.includes('label: "Plans & deploy", path: "/dashboard/v1/plans"'));
+  assert.equal((sidebar.match(/path: "\/dashboard\/v1\/plans"/g) || []).length, 1);
+  assert.ok(!sidebar.includes('label: "App catalog"'));
   assert.ok(shell.includes('navigate("/dashboard/v1/plans")'));
 
   assert.ok(plans.includes("What would you like to deploy?"));
