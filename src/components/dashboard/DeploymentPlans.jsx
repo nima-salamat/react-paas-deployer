@@ -654,7 +654,7 @@ export default function DeploymentPlans() {
             <Box sx={{ width: 38, height: 4, borderRadius: 4, bgcolor: "action.disabled", mx: "auto", mb: 1.8 }} />
             <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 0.35 }}>
               <Typography variant="subtitle1" fontWeight={900}>{t("Filter by platform")}</Typography>
-              <Chip size="small" variant="outlined" label={platforms.length.toLocaleString(locale) + " " + t("platforms")} />
+              <Chip size="small" variant="outlined" label={platforms.length.toLocaleString(locale)} />
             </Stack>
             <Typography variant="caption" color="text.secondary" sx={{ mb: 1.3 }}>
               {t("Choose a platform to narrow the available plans.")}
