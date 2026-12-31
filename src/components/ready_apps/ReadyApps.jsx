@@ -318,7 +318,7 @@ export default function ReadyApps() {
                   fontWeight: 850,
                 }}
               >
-                Deployed Apps
+                Installed Apps
               </Button>
             </Stack>
           </DeploymentWorkspaceBar>
