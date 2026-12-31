@@ -13,7 +13,7 @@ import TerminalRoundedIcon from "@mui/icons-material/TerminalRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import StorageRoundedIcon from "@mui/icons-material/StorageRounded";
 import MemoryRoundedIcon from "@mui/icons-material/MemoryRounded";
-import { LuCpu } from "react-icons/lu";
+import DeveloperBoardRoundedIcon from "@mui/icons-material/DeveloperBoardRounded";
 import apiRequest from "../customHooks/apiRequest";
 import PlatformIcon from "../plans/PlatformIcon.jsx";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
@@ -107,7 +107,7 @@ function PlanCard({ plan, mode, onSelect, t, locale }) {
       </Stack>
 
       <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 1.25, mt: 1.85 }}>
-        <PlanMetric icon={LuCpu} label="CPU" value={plan.max_cpu != null ? plan.max_cpu + " vCPU" : "—"} />
+        <PlanMetric icon={DeveloperBoardRoundedIcon} label="CPU" value={plan.max_cpu != null ? plan.max_cpu + " vCPU" : "—"} />
         <PlanMetric icon={MemoryRoundedIcon} label="RAM" value={plan.max_ram != null ? Number(plan.max_ram).toLocaleString(locale) + " MB" : "—"} />
         <PlanMetric icon={StorageRoundedIcon} label="Storage" value={plan.max_storage != null ? Number(plan.max_storage).toLocaleString(locale) + " GB" : "—"} />
         <PlanMetric icon={StorageRoundedIcon} label="Storage type" value={t(plan.storage_type || "—")} />
@@ -148,7 +148,7 @@ export default function DeploymentPlans() {
   const { t, language } = useLocale();
   const locale = language === "fa" ? "fa-IR" : "en-US";
   const [searchParams, setSearchParams] = useSearchParams();
-  const mode = searchParams.get("mode") === "ready" ? "ready" : "project";
+  const mode = ["ready", "project"].includes(searchParams.get("mode")) ? searchParams.get("mode") : "";
   const resourceKind = searchParams.get("resource") === "db" ? "db" : "app";
 
   const [plans, setPlans] = useState([]);
@@ -266,7 +266,7 @@ export default function DeploymentPlans() {
     setSearchParams(next, { replace: true });
   };
 
-  const chooseMode = (_, nextMode) => {
+  const chooseMode = (nextMode) => {
     if (!nextMode) return;
     setPlatform("all");
     updateSearch({
