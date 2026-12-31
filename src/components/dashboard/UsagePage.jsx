@@ -109,7 +109,7 @@ function CalendarMonth({
   const monthLabel = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(month.date);
 
   return (
-    <Box sx={{ minWidth: 0, p: { xs: 1.35, sm: 1.6 }, border: "1px solid", borderColor: "divider", borderRadius: 2.5, bgcolor: "background.default" }}>
+    <Box sx={{ minWidth: 0, p: { xs: 1.35, sm: 1.6 }, border: "1px solid", borderColor: "divider", borderRadius: "14px", bgcolor: "background.default" }}>
       <Stack direction="row" alignItems="baseline" justifyContent="space-between" gap={1} sx={{ mb: 1.3 }}>
         <Typography variant="subtitle1" fontWeight={850} sx={{ textTransform: "capitalize" }}>{monthLabel}</Typography>
         <Typography variant="caption" color="text.secondary" fontWeight={750} sx={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
@@ -145,7 +145,7 @@ function CalendarMonth({
             return (
               <Box key={cell.key} aria-hidden="true" sx={{
                 aspectRatio: "1 / 1", display: "grid", placeItems: "center",
-                borderRadius: 1.25, color: "text.disabled", opacity: 0.35,
+                borderRadius: "4px", color: "text.disabled", opacity: 0.35,
                 fontSize: { xs: 10, sm: 11 }, userSelect: "none",
               }}>
                 {new Date(cell.date + "T12:00:00").getDate().toLocaleString(locale)}
@@ -164,7 +164,7 @@ function CalendarMonth({
                 sx={{
                   appearance: "none", border: "1px solid",
                   borderColor: isSelected ? "primary.main" : cell.amount > 0 ? alpha(theme.palette.success.main, 0.34) : "divider",
-                  borderRadius: 1.25, aspectRatio: "1 / 1", p: 0,
+                  borderRadius: "4px", aspectRatio: "1 / 1", p: 0,
                   display: "grid", placeItems: "center", minWidth: 0,
                   width: "100%", cursor: "pointer", fontFamily: "inherit",
                   fontSize: { xs: 10, sm: 11 }, fontWeight: isSelected ? 900 : cell.amount > 0 ? 750 : 550,
@@ -292,7 +292,7 @@ export default function UsagePage() {
             </ToggleButtonGroup>
             <Tooltip title={t("Refresh")} arrow>
               <span>
-                <IconButton onClick={load} disabled={loading} aria-label={t("Refresh")} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
+                <IconButton onClick={load} disabled={loading} aria-label={t("Refresh")} sx={{ border: "1px solid", borderColor: "divider", borderRadius: "9px" }}>
                   <RefreshRoundedIcon fontSize="small" />
                 </IconButton>
               </span>
@@ -310,7 +310,7 @@ export default function UsagePage() {
           variant="outlined"
           sx={{
             p: { xs: 1.75, sm: 2.25, md: 2.5 },
-            borderRadius: 3,
+            borderRadius: "14px",
             minWidth: 0,
             background: theme.palette.mode === "dark"
               ? "linear-gradient(120deg, " + alpha(theme.palette.primary.main, 0.12) + ", " + theme.palette.background.paper + " 52%)"
@@ -321,7 +321,7 @@ export default function UsagePage() {
             <Grid size={{ xs: 12, md: 4 }}>
               <Stack spacing={0.5} sx={{ minWidth: 0, pr: { md: 2 } }}>
                 <Stack direction="row" spacing={1} alignItems="center">
-                  <Box sx={{ width: 36, height: 36, display: "grid", placeItems: "center", borderRadius: 1.8, color: "primary.main", bgcolor: (t) => alpha(t.palette.primary.main, t.palette.mode === "dark" ? 0.2 : 0.12) }}>
+                  <Box sx={{ width: 36, height: 36, display: "grid", placeItems: "center", borderRadius: "9px", color: "primary.main", bgcolor: (t) => alpha(t.palette.primary.main, t.palette.mode === "dark" ? 0.2 : 0.12) }}>
                     <AccountBalanceWalletOutlinedIcon fontSize="small" />
                   </Box>
                   <Typography variant="body2" color="text.secondary" fontWeight={750}>{t("Available credit")}</Typography>
@@ -364,7 +364,7 @@ export default function UsagePage() {
           </Grid>
         </Paper>
 
-        <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2.25 }, borderRadius: 3, minWidth: 0 }}>
+        <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2.25 }, borderRadius: "14px", minWidth: 0 }}>
           <Stack
             direction={{ xs: "column", md: "row" }}
             justifyContent="space-between"
@@ -427,7 +427,7 @@ export default function UsagePage() {
                   <Typography variant="caption" color="text.secondary">{t("Less")}</Typography>
                   {[0.14, 0.28, 0.44, 0.62, 0.82].map((opacity) => (
                     <Box key={opacity} sx={{
-                      width: 13, height: 13, borderRadius: 0.7,
+                      width: 13, height: 13, borderRadius: "4px",
                       bgcolor: alpha(theme.palette.success.main, opacity),
                       border: "1px solid", borderColor: alpha(theme.palette.success.main, 0.24),
                     }} />
@@ -441,7 +441,7 @@ export default function UsagePage() {
                     alignItems="center"
                     justifyContent="space-between"
                     gap={2}
-                    sx={{ p: 1.3, px: 1.6, borderRadius: 2, bgcolor: "action.hover", minWidth: { sm: 330 } }}
+                    sx={{ p: 1.3, px: 1.6, borderRadius: "10px", bgcolor: "action.hover", minWidth: { sm: 330 } }}
                   >
                     <Stack spacing={0.2} sx={{ minWidth: 0 }}>
                       <Typography variant="caption" color="text.secondary">{t("Selected day")}</Typography>
@@ -474,7 +474,7 @@ export default function UsagePage() {
           )}
         </Paper>
 
-        <Paper variant="outlined" sx={{ borderRadius: 3, overflow: "hidden", minWidth: 0 }}>
+        <Paper variant="outlined" sx={{ borderRadius: "14px", overflow: "hidden", minWidth: 0 }}>
           <Box sx={{ p: { xs: 1.5, sm: 2 }, pb: 1.25 }}>
             <Stack direction="row" alignItems="center" spacing={1}>
               <ReceiptLongOutlinedIcon color="action" fontSize="small" />
