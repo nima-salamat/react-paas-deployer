@@ -33,7 +33,7 @@ export default function DeploymentStudio() {
 
       <Tabs
         value={onCatalog ? "catalog" : "plans"}
-        onChange={(_, value) => navigate(value === "catalog" ? BASE + "/catalog" : BASE)}
+        onChange={(_, value) => navigate((value === "catalog" ? BASE + "/catalog" : BASE) + location.search)}
         variant="scrollable"
         allowScrollButtonsMobile
         sx={{
