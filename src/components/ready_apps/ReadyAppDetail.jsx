@@ -121,6 +121,28 @@ export default function ReadyAppDetail() {
     };
   }, [id]);
 
+  if (isPlanCatalog && !selectedPlanId) {
+    return (
+      <Container maxWidth="md" sx={{ py: { xs: 2.5, md: 4 } }}>
+        <Card variant="outlined" sx={{ p: { xs: 2.5, sm: 3.5 }, borderRadius: 3 }}>
+          <Stack spacing={1.1} alignItems="flex-start">
+            <Typography variant="h6" fontWeight={900}>Choose a resource plan first</Typography>
+            <Typography variant="body2" color="text.secondary">
+              Select a Docker resource plan in Plans & deploy before opening a Ready App configuration.
+            </Typography>
+            <Button
+              variant="contained"
+              onClick={() => navigate("/dashboard/v1/plans?mode=ready")}
+              sx={{ mt: 0.5, fontWeight: 850 }}
+            >
+              Choose plan
+            </Button>
+          </Stack>
+        </Card>
+      </Container>
+    );
+  }
+
   if (loading) {
     return (
       <Container maxWidth="lg" sx={{ py: { xs: 3, md: 5 } }}>
