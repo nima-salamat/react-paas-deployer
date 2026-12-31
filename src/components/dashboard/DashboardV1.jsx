@@ -720,7 +720,13 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
         usagePath="/dashboard/v1/usage"
         balance={balance}
         size={32}
-        buttonSx={{ border: "1px solid", borderColor: "divider" }}
+        buttonSx={{
+          border: "1px solid",
+          borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.08 : 0.055),
+          bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.38 : 0.5),
+          backdropFilter: "blur(14px) saturate(150%)",
+          WebkitBackdropFilter: "blur(14px) saturate(150%)",
+        }}
         preferences={
           <AccountPreferences
             themeMode={themeMode}
@@ -848,10 +854,10 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             },
             "& .MuiPagination-ul": { gap: 0.35 },
             "& .dashboard-interactive-card": {
-              transition: "transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease",
+              transition: "transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease",
               "&:hover": {
                 transform: "translateY(-2px)",
-                borderColor: alpha(theme.palette.primary.main, 0.32),
+                backgroundColor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.055 : 0.025),
                 boxShadow: theme.palette.mode === "dark"
                   ? "0 12px 28px rgba(0,0,0,0.24)"
                   : "0 12px 28px rgba(15,23,42,0.07)",
