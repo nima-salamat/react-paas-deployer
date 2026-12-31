@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import {
   Avatar,
   Box,
+  ButtonBase,
   Button,
   Dialog,
   DialogActions,
@@ -48,6 +49,7 @@ export default function AccountMenu({
   avatar = null,
   size = 38,
   profilePath = "/dashboard/profile",
+  usagePath = "/dashboard/usage",
   hideProfile = false,
   ariaLabel = "Account menu",
   tooltip = null,
@@ -84,6 +86,11 @@ export default function AccountMenu({
       setLoggingOut(false);
       navigate("/signin_or_signup", { replace: true });
     }
+  };
+
+  const handleUsage = () => {
+    setMenuAnchor(null);
+    navigate(usagePath);
   };
 
   const handleProfile = () => {
@@ -163,7 +170,7 @@ export default function AccountMenu({
           },
         }}
       >
-        <MenuItem disabled sx={{ opacity: 1, py: 1.2, px: 1.5 }}>
+        <Box component="div" sx={{ px: 1.5, py: 1.2 }}>
           <Stack spacing={0.65} sx={{ minWidth: 0, width: "100%" }}>
             <Typography sx={{ fontWeight: 850, fontSize: 13, lineHeight: 1.25 }}>
               {profileName}
@@ -182,9 +189,12 @@ export default function AccountMenu({
                 {currentProfile?.email || t("Account")}
               </Typography>
               {balance !== undefined ? (
-                <Box
-                  component="span"
+                <ButtonBase
+                  component="button"
+                  type="button"
+                  onClick={handleUsage}
                   aria-label={t("Account credit")}
+                  title={t("Open usage and billing")}
                   title={balance == null
                     ? t("V1 preview")
                     : Number(balance).toLocaleString(undefined, { maximumFractionDigits: 3 }) + " " + t("Toman")}
@@ -203,6 +213,18 @@ export default function AccountMenu({
                     color: "text.primary",
                     direction: "ltr",
                     fontVariantNumeric: "tabular-nums",
+                    cursor: "pointer",
+                    transition: "background-color 140ms ease, border-color 140ms ease, transform 140ms ease",
+                    "&:hover": {
+                      bgcolor: "action.hover",
+                      borderColor: "primary.main",
+                      transform: "translateY(-1px)",
+                    },
+                    "&:focus-visible": {
+                      outline: "2px solid",
+                      outlineColor: "primary.main",
+                      outlineOffset: 2,
+                    },
                   }}
                 >
                   <WalletRoundedIcon sx={{ fontSize: 15, color: "primary.main" }} />
@@ -211,11 +233,11 @@ export default function AccountMenu({
                       ? t("V1 preview")
                       : Number(balance).toLocaleString(undefined, { maximumFractionDigits: 3 }) + " " + t("Toman")}
                   </Typography>
-                </Box>
+                </ButtonBase>
               ) : null}
             </Stack>
           </Stack>
-        </MenuItem>
+        </Box>
 
         {preferences ? (
           <>
