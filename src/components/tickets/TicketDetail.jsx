@@ -228,6 +228,7 @@ export default function TicketDetail() {
     >
       <TicketLiquidGlass
         data-ticket-glass="detail"
+        tone="panel"
         style={{
           flex: "1 1 0%",
           height: "100%",
@@ -250,22 +251,21 @@ export default function TicketDetail() {
           boxSizing: "border-box",
         }}>
       {/* Header */}
-      <Stack
-        direction="row"
-        alignItems="center"
-        gap={1}
-        sx={{
-          px: 1.5,
-          py: 1,
-          borderBottom: "1px solid",
-          borderColor: (theme) => alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.12 : 0.1),
-          background: (theme) => theme.palette.mode === "dark"
-            ? "linear-gradient(120deg, rgba(255,255,255,0.055), rgba(27,45,72,0.24))"
-            : "linear-gradient(120deg, rgba(255,255,255,0.42), rgba(218,233,252,0.24))",
-          backdropFilter: "blur(16px) saturate(155%)",
-          WebkitBackdropFilter: "blur(16px) saturate(155%)",
+      <TicketLiquidGlass
+        tone="header"
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 8,
+          width: "100%",
           flexShrink: 0,
           minHeight: 60,
+          padding: "8px 12px",
+          borderTop: 0,
+          borderLeft: 0,
+          borderRight: 0,
+          borderBottom: "1px solid rgba(148,163,184,0.18)",
+          borderRadius: 0,
         }}
       >
         <IconButton onClick={() => navigate(ticketsPath)} size="small" aria-label={tr("Back to tickets")}><ArrowBackIcon /></IconButton>
@@ -277,7 +277,7 @@ export default function TicketDetail() {
           </Typography>
         </Box>
         <Chip size="small" label={tr(ticket.status)} color={STATUS_COLOR[ticket.status] || "default"} />
-      </Stack>
+      </TicketLiquidGlass>
 
       {error && (
         <Alert severity="warning" sx={{ borderRadius: 0 }} onClose={() => setError("")}>{tr(error)}</Alert>
@@ -299,9 +299,7 @@ export default function TicketDetail() {
           display: "flex",
           flexDirection: "column",
           gap: 1,
-          background: (theme) => theme.palette.mode === "dark"
-            ? "linear-gradient(180deg, rgba(9,18,34,0.16), rgba(28,47,76,0.11) 52%, rgba(10,22,42,0.22))"
-            : "linear-gradient(180deg, rgba(255,255,255,0.19), rgba(222,237,255,0.13) 52%, rgba(235,244,255,0.2))",
+          background: "transparent",
         }}
       >
         {(ticket.messages || []).map((m) => {
@@ -311,18 +309,17 @@ export default function TicketDetail() {
       </Box>
 
       {/* The footer stays in the layout; only the transcript above it scrolls. */}
-      <Box
-        sx={{
+      <TicketLiquidGlass
+        tone="footer"
+        style={{
           flexShrink: 0,
-          p: { xs: 1, sm: 1.25 },
-          pb: "calc(10px + env(safe-area-inset-bottom, 0px))",
-          borderTop: "1px solid",
-          borderColor: (theme) => alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.12 : 0.1),
-          background: (theme) => theme.palette.mode === "dark"
-            ? "linear-gradient(135deg, rgba(24,39,64,0.36), rgba(10,20,37,0.3))"
-            : "linear-gradient(135deg, rgba(255,255,255,0.34), rgba(223,237,255,0.25))",
-          backdropFilter: "blur(16px) saturate(155%)",
-          WebkitBackdropFilter: "blur(16px) saturate(155%)",
+          width: "100%",
+          padding: "10px 12px calc(10px + env(safe-area-inset-bottom, 0px))",
+          borderTop: "1px solid rgba(148,163,184,0.16)",
+          borderLeft: 0,
+          borderRight: 0,
+          borderBottom: 0,
+          borderRadius: 0,
         }}
       >
         {ticket.status === "closed" ? (
@@ -337,7 +334,7 @@ export default function TicketDetail() {
             sending={sending}
           />
         )}
-      </Box>
+      </TicketLiquidGlass>
         </Box>
       </TicketLiquidGlass>
     </Box>

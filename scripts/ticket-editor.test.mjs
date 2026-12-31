@@ -828,16 +828,21 @@ test("ticket create and conversation surfaces use liquid glass without a white o
   assert.match(create, /border: 0/);
   assert.match(create, /<SimpleHtmlEditor[\s\S]*?glass/);
   assert.match(detail, /<TicketLiquidGlass[\s\S]*?borderRadius: 0/);
-  assert.match(bubble, /backdropFilter: "blur\(16px\) saturate\(165%\)"/);
-  assert.match(bubble, /inset 0 1px 0/);
-  assert.doesNotMatch(bubble, /0 6px 20px|0 4px 18px/);
-  assert.match(composer, /data-ticket-composer="true"/);
-  assert.match(composer, /backdropFilter: "blur\(18px\) saturate\(160%\)"/);
+  assert.match(bubble, /component=\{TicketLiquidGlass\}/);
+  assert.match(bubble, /tone=\{mine \? "messageSent" : "messageReceived"\}/);
+  assert.doesNotMatch(bubble, /backdropFilter: "blur/);
+  assert.match(composer, /component=\{TicketLiquidGlass\}/);
+  assert.match(composer, /tone="composer"/);
   assert.match(composer, /<SimpleHtmlEditor[\s\S]*?glass/);
+  assert.match(editor, /component=\{glass \? TicketLiquidGlass : "div"\}/);
   assert.match(editor, /data-ticket-editor-glass=\{glass \? "true" : undefined\}/);
   assert.match(glass, /from "@samasante\/liquid-glass"/);
-  assert.match(glass, /strength: 0\.12/);
-  assert.match(glass, /bend: 0\.22/);
+  assert.match(glass, /strength: 0\.064/);
+  assert.match(glass, /bend: 0\.62/);
+  assert.match(glass, /dispersion: 0\.38/);
+  assert.match(glass, /frost: 7/);
+  assert.match(glass, /saturate: 1\.28/);
+  assert.doesNotMatch(glass, /backdropFilter:/);
   assert.match(glass, /border: 0/);
   assert.doesNotMatch(create, /NoGlowGlass/);
   assert.doesNotMatch(detail, /NoGlowGlass/);
@@ -849,4 +854,21 @@ test("dashboard card containment leaves ticket liquid-glass refraction enabled",
 
   assert.match(glass, /data-ticket-liquid-glass="true"/);
   assert.match(dashboard, /:not\(\[data-ticket-liquid-glass="true"\]\)/);
+});
+
+test("ticket visual surfaces use the package material optics instead of CSS-only backdrop blur", () => {
+  const detail = read("src/components/tickets/TicketDetail.jsx");
+  const composer = read("src/components/tickets/ChatComposer.jsx");
+  const editor = read("src/components/tickets/SimpleHtmlEditor.jsx");
+  const pending = read("src/components/tickets/PendingFilesBar.jsx");
+  const glass = read("src/components/tickets/TicketLiquidGlass.jsx");
+
+  assert.match(detail, /tone="panel"/);
+  assert.match(detail, /tone="header"/);
+  assert.match(detail, /tone="footer"/);
+  assert.match(composer, /tone="composer"/);
+  assert.match(editor, /component=\{glass \? TicketLiquidGlass : "div"\}/);
+  assert.match(pending, /component=\{glass \? TicketLiquidGlass : "div"\}/);
+  assert.match(glass, /data-ticket-glass-tone=\{tone\}/);
+  assert.match(glass, /Object\.freeze\(\{[\s\S]*?messageReceived[\s\S]*?messageSent/);
 });

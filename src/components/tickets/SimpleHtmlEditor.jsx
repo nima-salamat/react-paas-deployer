@@ -3,6 +3,7 @@ import Menu from "@mui/material/Menu";
 import ArrowDropDownIcon from "@mui/icons-material/ArrowDropDown";
 import hljs from "highlight.js/lib/common";
 import { CODE_LANGUAGES, getCodeLanguage, getCodeLanguageLabel } from "./codeLanguages.js";
+import TicketLiquidGlass from "./TicketLiquidGlass.jsx";
 import { Box, Button, ButtonGroup, Collapse, FormControl, IconButton, MenuItem, Paper, Popover, Select, Stack, TextField, Tooltip, Typography } from "@mui/material";
 import FormatBoldIcon from "@mui/icons-material/FormatBold";
 import FormatItalicIcon from "@mui/icons-material/FormatItalic";
@@ -1292,6 +1293,8 @@ export default function SimpleHtmlEditor({
 
   return (
     <Paper
+      component={glass ? TicketLiquidGlass : "div"}
+      tone={glass ? "editor" : undefined}
       variant={unstyled ? undefined : "outlined"}
       elevation={0}
       data-ticket-editor-glass={glass ? "true" : undefined}
@@ -1301,15 +1304,9 @@ export default function SimpleHtmlEditor({
         minWidth: 0,
         border: unstyled || glass ? 0 : undefined,
         borderRadius: compact ? "10px" : "12px",
-        background: glass && !unstyled
-          ? "linear-gradient(145deg, rgba(255,255,255,0.12), rgba(110,150,210,0.055))"
-          : unstyled ? "transparent" : "background.paper",
+        background: glass || unstyled ? "transparent" : "background.paper",
         backgroundImage: "none",
-        backdropFilter: glass && !unstyled ? "blur(14px) saturate(155%)" : "none",
-        WebkitBackdropFilter: glass && !unstyled ? "blur(14px) saturate(155%)" : "none",
-        boxShadow: glass && !unstyled
-          ? "inset 0 1px 0 rgba(255,255,255,0.12)"
-          : "none",
+        boxShadow: "none",
         overflow: "hidden",
         "&:focus-within": unstyled || glass ? undefined : {
           borderColor: "primary.main",
@@ -1329,8 +1326,8 @@ export default function SimpleHtmlEditor({
             sx={{
               px: 0.75,
               py: 0.35,
-              bgcolor: glass ? "rgba(148,163,184,0.075)" : "action.hover",
-              backgroundImage: glass ? "linear-gradient(120deg, rgba(255,255,255,0.06), transparent 70%)" : "none",
+              bgcolor: glass ? "rgba(148,163,184,0.035)" : "action.hover",
+              backgroundImage: glass ? "linear-gradient(120deg, rgba(255,255,255,0.085), transparent 70%)" : "none",
               minWidth: 0,
             }}
           >
@@ -1369,8 +1366,8 @@ export default function SimpleHtmlEditor({
               sx={{
                 px: 0.5,
                 py: 0.35,
-                bgcolor: glass ? "rgba(148,163,184,0.045)" : "background.paper",
-                backgroundImage: glass ? "linear-gradient(120deg, rgba(255,255,255,0.045), transparent 72%)" : "none",
+                bgcolor: glass ? "rgba(148,163,184,0.025)" : "background.paper",
+                backgroundImage: glass ? "linear-gradient(120deg, rgba(255,255,255,0.06), transparent 72%)" : "none",
                 overflowX: "auto",
                 overflowY: "hidden",
                 WebkitOverflowScrolling: "touch",

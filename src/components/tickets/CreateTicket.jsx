@@ -183,7 +183,7 @@ export default function CreateTicket() {
         </Box>
       </Stack>
 
-      <TicketLiquidGlass data-ticket-glass="create" style={{ borderRadius: 22, border: 0 }}>
+      <TicketLiquidGlass data-ticket-glass="create" tone="create" style={{ width: "100%", borderRadius: 22, border: 0 }}>
         <Box
           component="form"
           onSubmit={submit}
@@ -273,17 +273,7 @@ export default function CreateTicket() {
               <Typography variant="body2" fontWeight={800}>{tr("Message")}</Typography>
               <Typography variant="caption" color="text.secondary">{tr("You can format text and attach files.")}</Typography>
             </Stack>
-            <Box sx={{
-              border: 1,
-              borderColor: (theme) => alpha(theme.palette.text.primary, 0.11),
-              borderRadius: "14px",
-              overflow: "hidden",
-              bgcolor: (theme) => theme.palette.mode === "dark"
-                ? "rgba(255,255,255,0.025)"
-                : "rgba(255,255,255,0.24)",
-              backdropFilter: "blur(12px) saturate(145%)",
-              WebkitBackdropFilter: "blur(12px) saturate(145%)",
-            }}>
+            <Box sx={{ minWidth: 0 }}>
               <SimpleHtmlEditor
                 value={body}
                 onChange={setBody}

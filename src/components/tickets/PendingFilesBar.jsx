@@ -4,6 +4,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import InsertDriveFileIcon from "@mui/icons-material/InsertDriveFile";
 import AudioFileIcon from "@mui/icons-material/AudioFile";
 import ImageIcon from "@mui/icons-material/Image";
+import TicketLiquidGlass from "./TicketLiquidGlass.jsx";
 
 function formatSize(n) {
   if (!Number.isFinite(n)) return "";
@@ -35,6 +36,8 @@ export default function PendingFilesBar({ files = [], onRemove, onClear, glass =
         const isAud = f.type?.startsWith("audio/");
         return (
           <Box
+            component={glass ? TicketLiquidGlass : "div"}
+            {...(glass ? { tone: "attachment" } : {})}
             key={`${f.name}-${f.size}-${i}`}
             sx={{
               display: "flex",
@@ -46,13 +49,9 @@ export default function PendingFilesBar({ files = [], onRemove, onClear, glass =
               px: 0.75,
               py: 0.5,
               maxWidth: 240,
-              background: glass
-                ? "linear-gradient(135deg, rgba(255,255,255,0.1), rgba(120,150,205,0.055))"
-                : undefined,
-              backdropFilter: glass ? "blur(12px) saturate(150%)" : "none",
-              WebkitBackdropFilter: glass ? "blur(12px) saturate(150%)" : "none",
-              bgcolor: glass ? "transparent" : "background.paper",
-              boxShadow: glass ? "inset 0 1px 0 rgba(255,255,255,0.09)" : "none",
+              background: glass ? "transparent" : "background.paper",
+              backgroundImage: "none",
+              boxShadow: "none",
             }}
           >
             {isImg && urls[i] ? (
