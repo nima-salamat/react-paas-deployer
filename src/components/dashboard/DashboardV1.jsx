@@ -239,8 +239,6 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             borderRadius: V1_RADIUS.surface,
             backgroundImage: "none",
             backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.56 : 0.7),
-            backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
-            WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
             border: "1px solid " + alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.07 : 0.055),
             boxShadow: theme.palette.mode === "dark"
               ? "0 16px 40px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.035)"
@@ -707,8 +705,6 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
               borderRadius: V1_RADIUS.surface,
               borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.075 : 0.055),
               backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.5 : 0.66),
-              backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(145%)",
-              WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(145%)",
               boxShadow: theme.palette.mode === "dark"
                 ? "0 8px 24px rgba(0,0,0,0.13)"
                 : "0 8px 24px rgba(39,61,97,0.045)",
@@ -747,8 +743,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
               border: "1px solid",
               borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.075 : 0.055),
               backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.52 : 0.68),
-              backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
-              WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
+              backdropFilter: "blur(var(--dashboard-card-blur, 18px)) saturate(var(--dashboard-card-saturation, 155%))",
+              WebkitBackdropFilter: "blur(var(--dashboard-card-blur, 18px)) saturate(var(--dashboard-card-saturation, 155%))",
               boxShadow: theme.palette.mode === "dark"
                 ? "0 7px 22px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.03)"
                 : "0 7px 22px rgba(34,52,80,0.055), inset 0 1px 0 rgba(255,255,255,0.5)",
