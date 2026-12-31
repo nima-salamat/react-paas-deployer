@@ -14,7 +14,7 @@ export const DASHBOARD_GLASS_STYLES = [
   { id: "edge-lit", label: "Edge-lit", description: "Light is concentrated around the rim." },
   { id: "smoked", label: "Smoked", description: "A darker, more tinted glass surface." },
   { id: "layered", label: "Layered", description: "Several subtle highlights create depth." },
-  { id: "clear", label: "Clear", description: "A lighter tint with minimal elevation." },
+  { id: "clear", label: "Clear glass", description: "A lighter tint with minimal elevation." },
 ];
 
 export const DASHBOARD_SURFACES = [
