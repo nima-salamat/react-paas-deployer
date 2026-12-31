@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Alert, Box, Button, Chip, CircularProgress, IconButton, InputAdornment,
+  Alert, Box, Button, CardActionArea, Chip, CircularProgress, IconButton, InputAdornment,
   MenuItem, Paper, Skeleton, Stack, TextField, ToggleButton, ToggleButtonGroup,
   Typography,
 } from "@mui/material";
@@ -258,7 +258,7 @@ export default function DeploymentPlans() {
     setSearchParams(next, { replace: true });
   };
 
-  const chooseMode = (nextMode) => {
+  const chooseMode = (_, nextMode) => {
     if (!nextMode) return;
     setPlatform("all");
     if (nextMode === "ready") {
@@ -341,205 +341,335 @@ export default function DeploymentPlans() {
 
   return (
     <Stack spacing={1.7} sx={{ minWidth: 0 }}>
-      <Paper variant="outlined" sx={{ p: { xs: 1.2, sm: 1.5 }, borderRadius: 2.75, minWidth: 0 }}>
-        <Typography variant="caption" color="text.secondary" fontWeight={800} sx={{ display: "block", mb: 0.8 }}>
-          {t("What are you deploying?")}
-        </Typography>
-        <ToggleButtonGroup
-          exclusive
-          fullWidth
-          value={mode}
-          onChange={chooseMode}
-          size="large"
-          aria-label={t("Deployment type")}
+      {!mode ? (
+        <Box
           sx={{
-            gap: 0.8,
-            "& .MuiToggleButtonGroup-grouped": {
-              border: "1px solid",
-              borderColor: "divider",
-              borderRadius: "10px !important",
-              px: { xs: 1, sm: 1.6 },
-              py: 1,
-              minWidth: 0,
-              justifyContent: "flex-start",
-              textTransform: "none",
-              "&.Mui-selected": {
-                color: "primary.main",
-                bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.16 : 0.07),
-                borderColor: "primary.main",
-              },
-            },
+            minHeight: "calc(100dvh - 180px)",
+            display: "grid",
+            placeItems: "center",
+            py: { xs: 3, sm: 4 },
           }}
         >
-          <ToggleButton value="project">
-            <Stack direction="row" alignItems="center" spacing={1}>
-              <TerminalRoundedIcon fontSize="small" />
-              <Box sx={{ textAlign: "start" }}>
-                <Typography variant="body2" fontWeight={900}>{t("My project")}</Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ display: { xs: "none", sm: "block" }, whiteSpace: "normal", lineHeight: 1.3 }}>
-                  {t("Bring your own source code and choose its runtime resources.")}
-                </Typography>
-              </Box>
+          <Stack spacing={{ xs: 2.5, md: 3 }} sx={{ width: "100%", maxWidth: 920, mx: "auto" }}>
+            <Stack spacing={0.9} alignItems="center" textAlign="center">
+              <Typography
+                variant="overline"
+                color="primary.main"
+                fontWeight={900}
+                letterSpacing="0.13em"
+              >
+                {t("DEPLOYMENT WORKSPACE")}
+              </Typography>
+              <Typography
+                component="h1"
+                sx={{
+                  fontSize: { xs: 26, sm: 32, md: 36 },
+                  lineHeight: 1.16,
+                  fontWeight: 950,
+                  letterSpacing: "-0.045em",
+                }}
+              >
+                {t("What would you like to deploy?")}
+              </Typography>
+              <Typography
+                color="text.secondary"
+                variant="body2"
+                sx={{ maxWidth: 590, lineHeight: 1.75 }}
+              >
+                {t("Choose a deployment path. You will see the relevant catalog or resource plans next.")}
+              </Typography>
             </Stack>
-          </ToggleButton>
-          <ToggleButton value="ready">
-            <Stack direction="row" alignItems="center" spacing={1}>
-              <AppsRoundedIcon fontSize="small" />
-              <Box sx={{ textAlign: "start" }}>
-                <Typography variant="body2" fontWeight={900}>{t("Ready Apps")}</Typography>
-                <Typography variant="caption" color="text.secondary" sx={{ display: { xs: "none", sm: "block" }, whiteSpace: "normal", lineHeight: 1.3 }}>
-                  {t("Launch a curated application from the catalog.")}
-                </Typography>
-              </Box>
-            </Stack>
-          </ToggleButton>
-        </ToggleButtonGroup>
 
-        {!mode ? (
-          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.05 }}>
-            {t("Choose one of these paths first. The matching resource plans will appear here.")}
-          </Typography>
-        ) : null}
-
-        {mode === "project" ? (
-          <Stack direction="row" alignItems="center" gap={0.75} sx={{ mt: 1.15 }}>
-            <Typography variant="caption" color="text.secondary" fontWeight={750}>{t("Resource type")}:</Typography>
-            <ToggleButtonGroup
-              exclusive
-              size="small"
-              value={resourceKind}
-              onChange={chooseResourceKind}
-              aria-label={t("Resource type")}
-              sx={{ "& .MuiToggleButton-root": { px: 1.2, py: 0.45, fontSize: 11.5, fontWeight: 800, textTransform: "none" } }}
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))" },
+                gap: { xs: 1.3, sm: 1.8 },
+              }}
             >
-              <ToggleButton value="app">{t("Application")}</ToggleButton>
-              <ToggleButton value="db">{t("Database")}</ToggleButton>
-            </ToggleButtonGroup>
+              <Paper
+                variant="outlined"
+                sx={{
+                  minWidth: 0,
+                  borderRadius: 3.5,
+                  overflow: "hidden",
+                  transition: "border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease",
+                  "&:hover": {
+                    borderColor: "primary.main",
+                    transform: "translateY(-3px)",
+                    boxShadow: "0 18px 42px rgba(20,45,80,0.09)",
+                  },
+                }}
+              >
+                <CardActionArea onClick={() => chooseMode(null, "project")} sx={{ height: "100%" }}>
+                  <Stack spacing={2.4} sx={{ p: { xs: 2.2, sm: 2.7 }, minHeight: { xs: 180, sm: 230 } }}>
+                    <Stack direction="row" alignItems="center" justifyContent="space-between">
+                      <Box
+                        sx={{
+                          width: 52, height: 52, borderRadius: 2.6,
+                          display: "grid", placeItems: "center",
+                          color: "primary.main",
+                          bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.09),
+                          border: "1px solid",
+                          borderColor: (theme) => alpha(theme.palette.primary.main, 0.2),
+                        }}
+                      >
+                        <TerminalRoundedIcon sx={{ fontSize: 27 }} />
+                      </Box>
+                      <ArrowForwardRoundedIcon color="action" />
+                    </Stack>
+                    <Box>
+                      <Typography variant="h6" fontWeight={900}>
+                        {t("My project")}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.65, lineHeight: 1.7 }}>
+                        {t("Bring your own source code and choose its runtime resources.")}
+                      </Typography>
+                    </Box>
+                    <Typography variant="caption" color="primary.main" fontWeight={850} sx={{ mt: "auto" }}>
+                      {t("Choose an application plan")}
+                    </Typography>
+                  </Stack>
+                </CardActionArea>
+              </Paper>
+
+              <Paper
+                variant="outlined"
+                sx={{
+                  minWidth: 0,
+                  borderRadius: 3.5,
+                  overflow: "hidden",
+                  transition: "border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease",
+                  "&:hover": {
+                    borderColor: "secondary.main",
+                    transform: "translateY(-3px)",
+                    boxShadow: "0 18px 42px rgba(20,45,80,0.09)",
+                  },
+                }}
+              >
+                <CardActionArea onClick={() => chooseMode(null, "ready")} sx={{ height: "100%" }}>
+                  <Stack spacing={2.4} sx={{ p: { xs: 2.2, sm: 2.7 }, minHeight: { xs: 180, sm: 230 } }}>
+                    <Stack direction="row" alignItems="center" justifyContent="space-between">
+                      <Box
+                        sx={{
+                          width: 52, height: 52, borderRadius: 2.6,
+                          display: "grid", placeItems: "center",
+                          color: "secondary.main",
+                          bgcolor: (theme) => alpha(theme.palette.secondary.main, theme.palette.mode === "dark" ? 0.2 : 0.09),
+                          border: "1px solid",
+                          borderColor: (theme) => alpha(theme.palette.secondary.main, 0.2),
+                        }}
+                      >
+                        <AppsRoundedIcon sx={{ fontSize: 27 }} />
+                      </Box>
+                      <ArrowForwardRoundedIcon color="action" />
+                    </Stack>
+                    <Box>
+                      <Typography variant="h6" fontWeight={900}>
+                        {t("Ready Apps")}
+                      </Typography>
+                      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.65, lineHeight: 1.7 }}>
+                        {t("Launch a curated application from the catalog.")}
+                      </Typography>
+                    </Box>
+                    <Typography variant="caption" color="secondary.main" fontWeight={850} sx={{ mt: "auto" }}>
+                      {t("Browse the application catalog")}
+                    </Typography>
+                  </Stack>
+                </CardActionArea>
+              </Paper>
+            </Box>
           </Stack>
-        ) : (
-          <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 1.05 }}>
-            {t("Choose a compatible Docker plan. Plans for managed database components are selected separately when configuring the Ready App.")}
-          </Typography>
-        )}
-      </Paper>
-
-      {mode ? (
-        <>
-      {createdService ? (
-        <Alert
-          severity={createdService.partial ? "warning" : "success"}
-          action={
-            <Button
-              color="inherit"
-              size="small"
-              onClick={() => navigate(
-                createdService.id
-                  ? "/dashboard/v1/services/" + createdService.id + (createdService.partial ? "/settings" : "/create")
-                  : "/dashboard/v1/services"
-              )}
-              sx={{ whiteSpace: "nowrap", fontWeight: 850 }}
-            >
-              {createdService.partial ? t("Finish service setup") : t("Open service")}
-            </Button>
-          }
-        >
-          {createdService.partial
-            ? t("The service was created, but some storage steps need attention.")
-            : t("Service created. Continue by creating its first deployment.")}
-        </Alert>
-      ) : null}
-
-      <Stack direction={{ xs: "column", sm: "row" }} gap={1}>
-        <TextField
-          fullWidth
-          size="small"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder={t("Search plans by name, platform or resources…")}
-          InputProps={{
-            startAdornment: <InputAdornment position="start"><SearchRoundedIcon color="action" fontSize="small" /></InputAdornment>,
-            endAdornment: query ? <InputAdornment position="end"><IconButton size="small" onClick={() => setQuery("")} aria-label={t("Clear search")}>×</IconButton></InputAdornment> : null,
-          }}
-        />
-        <Stack direction="row" alignItems="center" gap={0.65} sx={{ minWidth: { xs: "100%", sm: mode === "ready" ? 40 : 270 } }}>
-          {mode !== "ready" ? (
-            <TextField
-              select
-              fullWidth
-              size="small"
-              label={t("Platform")}
-              value={platform}
-              onChange={(event) => setPlatform(event.target.value)}
-              sx={{ minWidth: 0 }}
-            >
-              <MenuItem value="all">{t("All platforms")}</MenuItem>
-              {platforms.map((item) => (
-                <MenuItem key={item} value={item}>{item.toUpperCase()}</MenuItem>
-              ))}
-            </TextField>
-          ) : null}
-          <IconButton onClick={() => loadPlans(true)} disabled={loading || refreshing} aria-label={t("Refresh plans")} sx={{ width: 40, height: 40, flexShrink: 0, border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
-            {refreshing ? <CircularProgress size={18} /> : <RefreshRoundedIcon fontSize="small" />}
-          </IconButton>
-        </Stack>
-      </Stack>
-
-      {error ? (
-        <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => loadPlans(true)}>{t("Retry")}</Button>}>
-          {t(error)}
-        </Alert>
-      ) : null}
-
-      <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
-        <Box>
-          <Typography variant="subtitle1" fontWeight={900}>
-            {t(mode === "ready" ? "Ready App-compatible plans" : resourceKind === "db" ? "Database plans" : "Application plans")}
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            {filteredPlans.length.toLocaleString(locale)} {t("matching plans")}
-          </Typography>
-        </Box>
-        {(query || platform !== "all") ? (
-          <Button size="small" color="inherit" onClick={() => { setQuery(""); setPlatform("all"); }} sx={{ fontWeight: 800 }}>
-            {t("Clear filters")}
-          </Button>
-        ) : null}
-      </Stack>
-
-      {loading ? (
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))", xl: "repeat(3,minmax(0,1fr))" }, gap: 1.35 }}>
-          {[0,1,2,3,4,5].map((key) => <Skeleton key={key} variant="rounded" height={242} />)}
-        </Box>
-      ) : filteredPlans.length ? (
-        <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))", xl: "repeat(3,minmax(0,1fr))" }, gap: 1.35, alignItems: "stretch" }}>
-          {filteredPlans.map((plan) => (
-            <PlanCard key={planId(plan)} plan={plan} mode={mode} onSelect={selectPlan} t={t} locale={locale} />
-          ))}
         </Box>
       ) : (
-        <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 4 }, borderRadius: 2.75, textAlign: "center" }}>
-          <SearchRoundedIcon sx={{ fontSize: 32, color: "text.disabled" }} />
-          <Typography variant="subtitle1" fontWeight={900} sx={{ mt: 0.7 }}>{t("No matching plans")}</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.4 }}>
-            {t(mode === "ready" ? "No Ready App-compatible Docker plans are available." : "Try another platform or search term.")}
-          </Typography>
-          <Button variant="outlined" onClick={() => { setQuery(""); setPlatform("all"); }} sx={{ mt: 1.3, fontWeight: 850 }}>
-            {t("Clear filters")}
-          </Button>
-        </Paper>
-      )}
+        <>
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            alignItems={{ xs: "stretch", sm: "center" }}
+            justifyContent="space-between"
+            gap={1}
+          >
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="overline" color="primary.main" fontWeight={900} letterSpacing="0.1em">
+                {t("DEPLOYMENT")}
+              </Typography>
+              <Typography component="h1" sx={{ fontSize: { xs: 22, sm: 25 }, lineHeight: 1.2, fontWeight: 950, letterSpacing: "-0.035em" }}>
+                {t("Application plans")}
+              </Typography>
+            </Box>
+            <Stack direction="row" alignItems="center" gap={0.7}>
+              <Chip size="small" variant="outlined" label={filteredPlans.length.toLocaleString(locale) + " " + t("plans")} />
+              <IconButton onClick={() => loadPlans(true)} disabled={loading || refreshing} aria-label={t("Refresh plans")} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
+                {refreshing ? <CircularProgress size={18} /> : <RefreshRoundedIcon fontSize="small" />}
+              </IconButton>
+            </Stack>
+          </Stack>
 
-      <Suspense fallback={<Box sx={{ py: 3, display: "grid", placeItems: "center" }}><CircularProgress size={26} /></Box>}>
-        <CreateServiceWizard
-          open={createOpen}
-          initialData={modalInitial}
-          onCancel={closeCreate}
-          onCreate={handleCreated}
-          notifyOnSuccess
-        />
-      </Suspense>
+          <Paper variant="outlined" sx={{ p: { xs: 1.15, sm: 1.35 }, borderRadius: 2.75, minWidth: 0 }}>
+            <Stack direction={{ xs: "column", md: "row" }} alignItems={{ xs: "stretch", md: "center" }} justifyContent="space-between" gap={1.25}>
+              <ToggleButtonGroup
+                exclusive
+                size="small"
+                value="project"
+                onChange={chooseMode}
+                aria-label={t("Deployment type")}
+                sx={{
+                  alignSelf: { xs: "stretch", md: "center" },
+                  "& .MuiToggleButton-root": {
+                    px: { xs: 1.15, sm: 1.5 }, py: 0.75,
+                    fontSize: 11.5, fontWeight: 850, textTransform: "none",
+                    borderRadius: "8px !important",
+                  },
+                }}
+              >
+                <ToggleButton value="project">
+                  <TerminalRoundedIcon sx={{ fontSize: 17, mr: 0.7 }} />
+                  {t("My project")}
+                </ToggleButton>
+                <ToggleButton value="ready">
+                  <AppsRoundedIcon sx={{ fontSize: 17, mr: 0.7 }} />
+                  {t("Ready Apps")}
+                </ToggleButton>
+              </ToggleButtonGroup>
+
+              <Stack direction="row" alignItems="center" gap={0.75} flexWrap="wrap">
+                <Typography variant="caption" color="text.secondary" fontWeight={800}>
+                  {t("Resource type")}:
+                </Typography>
+                <ToggleButtonGroup
+                  exclusive
+                  size="small"
+                  value={resourceKind}
+                  onChange={chooseResourceKind}
+                  aria-label={t("Resource type")}
+                  sx={{
+                    "& .MuiToggleButton-root": {
+                      px: 1.2, py: 0.45, fontSize: 11.5,
+                      fontWeight: 800, textTransform: "none",
+                    },
+                  }}
+                >
+                  <ToggleButton value="app">{t("Application")}</ToggleButton>
+                  <ToggleButton value="db">{t("Database")}</ToggleButton>
+                </ToggleButtonGroup>
+              </Stack>
+            </Stack>
+          </Paper>
+
+          {createdService ? (
+            <Alert
+              severity={createdService.partial ? "warning" : "success"}
+              action={
+                <Button
+                  color="inherit"
+                  size="small"
+                  onClick={() => navigate(
+                    createdService.id
+                      ? "/dashboard/v1/services/" + createdService.id + (createdService.partial ? "/settings" : "/create")
+                      : "/dashboard/v1/services"
+                  )}
+                  sx={{ whiteSpace: "nowrap", fontWeight: 850 }}
+                >
+                  {createdService.partial ? t("Finish service setup") : t("Open service")}
+                </Button>
+              }
+            >
+              {createdService.partial
+                ? t("The service was created, but some storage steps need attention.")
+                : t("Service created. Continue by creating its first deployment.")}
+            </Alert>
+          ) : null}
+
+          <Stack direction={{ xs: "column", sm: "row" }} gap={1}>
+            <TextField
+              fullWidth
+              size="small"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t("Search plans by name, platform or resources…")}
+              InputProps={{
+                startAdornment: <InputAdornment position="start"><SearchRoundedIcon color="action" fontSize="small" /></InputAdornment>,
+                endAdornment: query ? <InputAdornment position="end"><IconButton size="small" onClick={() => setQuery("")} aria-label={t("Clear search")}>×</IconButton></InputAdornment> : null,
+              }}
+            />
+            <Stack direction="row" alignItems="center" gap={0.65} sx={{ minWidth: { xs: "100%", sm: 270 } }}>
+              <TextField
+                select
+                fullWidth
+                size="small"
+                label={t("Platform")}
+                value={platform}
+                onChange={(event) => setPlatform(event.target.value)}
+                sx={{ minWidth: 0 }}
+              >
+                <MenuItem value="all">{t("All platforms")}</MenuItem>
+                {platforms.map((item) => (
+                  <MenuItem key={item} value={item}>{item.toUpperCase()}</MenuItem>
+                ))}
+              </TextField>
+              <IconButton onClick={() => loadPlans(true)} disabled={loading || refreshing} aria-label={t("Refresh plans")} sx={{ width: 40, height: 40, flexShrink: 0, border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
+                {refreshing ? <CircularProgress size={18} /> : <RefreshRoundedIcon fontSize="small" />}
+              </IconButton>
+            </Stack>
+          </Stack>
+
+          {error ? (
+            <Alert severity="error" action={<Button color="inherit" size="small" onClick={() => loadPlans(true)}>{t("Retry")}</Button>}>
+              {t(error)}
+            </Alert>
+          ) : null}
+
+          <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
+            <Box>
+              <Typography variant="subtitle1" fontWeight={900}>
+                {t(resourceKind === "db" ? "Database plans" : "Application plans")}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {filteredPlans.length.toLocaleString(locale)} {t("matching plans")}
+              </Typography>
+            </Box>
+            {(query || platform !== "all") ? (
+              <Button size="small" color="inherit" onClick={() => { setQuery(""); setPlatform("all"); }} sx={{ fontWeight: 800 }}>
+                {t("Clear filters")}
+              </Button>
+            ) : null}
+          </Stack>
+
+          {loading ? (
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))", xl: "repeat(3,minmax(0,1fr))" }, gap: 1.35 }}>
+              {[0,1,2,3,4,5].map((key) => <Skeleton key={key} variant="rounded" height={242} />)}
+            </Box>
+          ) : filteredPlans.length ? (
+            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))", xl: "repeat(3,minmax(0,1fr))" }, gap: 1.35, alignItems: "stretch" }}>
+              {filteredPlans.map((plan) => (
+                <PlanCard key={planId(plan)} plan={plan} mode="project" onSelect={selectPlan} t={t} locale={locale} />
+              ))}
+            </Box>
+          ) : (
+            <Paper variant="outlined" sx={{ p: { xs: 2.5, sm: 4 }, borderRadius: 2.75, textAlign: "center" }}>
+              <SearchRoundedIcon sx={{ fontSize: 32, color: "text.disabled" }} />
+              <Typography variant="subtitle1" fontWeight={900} sx={{ mt: 0.7 }}>{t("No matching plans")}</Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.4 }}>
+                {t("Try another platform or search term.")}
+              </Typography>
+              <Button variant="outlined" onClick={() => { setQuery(""); setPlatform("all"); }} sx={{ mt: 1.3, fontWeight: 850 }}>
+                {t("Clear filters")}
+              </Button>
+            </Paper>
+          )}
+
+          <Suspense fallback={<Box sx={{ py: 3, display: "grid", placeItems: "center" }}><CircularProgress size={26} /></Box>}>
+            <CreateServiceWizard
+              open={createOpen}
+              initialData={modalInitial}
+              onCancel={closeCreate}
+              onCreate={handleCreated}
+              notifyOnSuccess
+            />
+          </Suspense>
         </>
-      ) : null}
+      )}
     </Stack>
   );
+}
 }
