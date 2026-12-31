@@ -336,7 +336,7 @@ export default function ReadyApps() {
             </Button>
             <Button
               component={RouterLink}
-              to="/dashboard/ready-apps/installations"
+              to={dashboardBase + "/ready-apps/installations"}
               variant="outlined"
               startIcon={<Inventory2OutlinedIcon />}
               sx={{
