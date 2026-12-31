@@ -217,7 +217,7 @@ function InstallationCard({ installation, app, dashboardBase }) {
 export default function ReadyAppInstallations() {
   const location = useLocation();
   const dashboardBase = location.pathname.startsWith("/dashboard/v1") ? "/dashboard/v1" : "/dashboard";
-  const appCatalogEntry = dashboardBase === "/dashboard/v1" ? "/dashboard/v1/plans" : "/dashboard/ready-apps";
+  const appCatalogEntry = dashboardBase === "/dashboard/v1" ? "/dashboard/v1/plans?mode=ready" : "/dashboard/ready-apps";
   const [installations, setInstallations] = useState([]);
   const [apps, setApps] = useState([]);
   const [loading, setLoading] = useState(true);
