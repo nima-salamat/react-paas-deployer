@@ -486,6 +486,7 @@ export default function SigninOrSignup({ reauthMode = false, onAuthenticated } =
       >
         <MotionPaper initial="hidden" animate="visible" variants={fadeUp} transition={{ duration: 0.45 }} elevation={12}
           sx={{ p: isSm ? 3 : 5, maxWidth: 480, width: "100%", borderRadius: 3, textAlign: "center",
+            position: "relative", isolation: "isolate", overflow: "hidden", backgroundClip: "padding-box",
             backdropFilter: "blur(8px)",
             background: theme.palette.mode === "dark" ? "rgba(17,24,39,0.6)" : "rgba(255,255,255,0.85)" }}>
           <Block sx={{ fontSize: 56, color: "error.main", mb: 2 }} />
@@ -576,11 +577,15 @@ export default function SigninOrSignup({ reauthMode = false, onAuthenticated } =
           my: reauthMode ? 0 : { xs: 0.5, sm: 1.5 },
           boxSizing: "border-box",
           borderRadius: reauthMode ? 0 : { xs: 2.5, sm: 3 },
+          position: "relative",
+          isolation: "isolate",
+          overflow: "hidden",
+          backgroundClip: "padding-box",
           backdropFilter: reauthMode ? "none" : "blur(10px)",
           background: reauthMode ? "transparent" : (theme.palette.mode === "dark" ? "rgba(17,24,39,0.68)" : "rgba(255,255,255,0.88)"),
           border: reauthMode ? 0 : "1px solid",
           borderColor: "divider",
-          boxShadow: reauthMode ? "none" : "0 18px 50px rgba(2,6,23,0.22)",
+          boxShadow: reauthMode ? "none" : "0 6px 18px rgba(2,6,23,0.12)",
         }}
       >
 

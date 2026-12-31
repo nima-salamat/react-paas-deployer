@@ -419,3 +419,16 @@ test("remaining frosted page surfaces keep their lighting isolated and local", (
   assert.match(composer, /isolation: "isolate"/);
   assert.match(composer, /0 3px 10px/);
 });
+
+
+test("docs, floating navigation and sign-in glass panels keep their light inside their own surface", () => {
+  const docs = read("src/components/docs/DocsHome.jsx");
+  const floatingNav = read("src/components/layout/FloatingNav.jsx");
+  const signIn = read("src/components/signin_or_signup/signin_or_signup.jsx");
+
+  assert.match(docs, /position: "sticky",[\s\S]*?isolation: "isolate",[\s\S]*?overflow: "hidden"/);
+  assert.match(floatingNav, /position: "relative",[\s\S]*?isolation: "isolate"/);
+  assert.doesNotMatch(floatingNav, /0 8px 28px rgba\(0,0,0,0\.5\)|0 8px 28px rgba\(37,99,235,0\.35\)/);
+  assert.match(signIn, /position: "relative",[\s\S]*?isolation: "isolate",[\s\S]*?overflow: "hidden"/);
+  assert.doesNotMatch(signIn, /0 18px 50px rgba\(2,6,23,0\.22\)/);
+});

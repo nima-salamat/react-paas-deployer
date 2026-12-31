@@ -293,6 +293,9 @@ export default function FloatingNav({
                     p: 0,
                     display: "flex",
                     flexDirection: "row-reverse", // قرارگیری آیکن در سمت راست
+                    position: "relative",
+                    isolation: "isolate",
+                    backgroundClip: "padding-box",
                     alignItems: "center",
                     justifyContent: "flex-start",
                     bgcolor: alpha(theme.palette.background.paper, 0.95),
@@ -300,8 +303,8 @@ export default function FloatingNav({
                     WebkitBackdropFilter: "blur(12px)",
                     boxShadow:
                       theme.palette.mode === "dark"
-                        ? "0 4px 12px rgba(0,0,0,0.4)"
-                        : "0 4px 12px rgba(15,23,42,0.12)",
+                        ? "0 3px 8px rgba(0,0,0,0.22)"
+                        : "0 3px 8px rgba(15,23,42,0.055)",
                     border: "1px solid",
                     borderColor: alpha(theme.palette.divider, 0.08),
                     color: item.color === "error" ? "error.main" : "text.primary",
@@ -359,10 +362,12 @@ export default function FloatingNav({
               aria-label={t(open ? "Close quick menu" : "Open quick menu")}
               sx={{
                 pointerEvents: "auto",
+                position: "relative",
+                isolation: "isolate",
                 boxShadow:
                   theme.palette.mode === "dark"
-                    ? "0 8px 28px rgba(0,0,0,0.5)"
-                    : "0 8px 28px rgba(37,99,235,0.35)",
+                    ? "0 4px 12px rgba(0,0,0,0.24)"
+                    : "0 4px 12px rgba(37,99,235,0.12)",
                 borderRadius: 3,
                 width: isSm ? 52 : 56,
                 height: isSm ? 52 : 56,

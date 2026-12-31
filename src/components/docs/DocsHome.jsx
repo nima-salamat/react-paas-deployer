@@ -933,6 +933,9 @@ export default function DocsHome({ themeMode = "system", onThemeModeChange }) {
         position: "sticky",
         top: 0,
         zIndex: 1200,
+        isolation: "isolate",
+        overflow: "hidden",
+        backgroundClip: "padding-box",
         bgcolor: (t) =>
           t.palette.mode === "dark"
             ? alpha(t.palette.background.paper, 0.82)
