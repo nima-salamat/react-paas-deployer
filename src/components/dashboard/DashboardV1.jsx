@@ -429,6 +429,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
   }, []);
 
   useEffect(() => {
+    if (isServiceDetailRoute) return undefined;
+
     let active = true;
     const refreshBalance = async () => {
       if (document.visibilityState === "hidden") return;
@@ -456,7 +458,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
       window.removeEventListener("balance-updated", onBalanceUpdated);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, []);
+  }, [isServiceDetailRoute]);
 
   if (legacyTabPath) return <Navigate to={legacyTabPath} replace />;
 

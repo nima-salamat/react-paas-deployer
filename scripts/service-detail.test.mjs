@@ -877,7 +877,16 @@ test("Service Detail only blurs top-level glass surfaces in and near the active 
   assert.ok(detail.includes("data-service-detail-glass-fallback"));
   assert.ok(detail.includes('backgroundAttachment: "scroll"'));
   assert.ok(constants.includes("DEFAULT_REFRESH_INTERVAL_MS = 5000"));
-});test("Service Detail stays inside the V1 dashboard shell and transitions the existing sidebar away", () => {
+});
+
+test("Dashboard skips its hidden account-balance poll while Service Detail is active", () => {
+  const dashboard = read("src/components/dashboard/DashboardV1.jsx");
+
+  assert.ok(dashboard.includes("if (isServiceDetailRoute) return undefined;"));
+  assert.ok(dashboard.includes("}, [isServiceDetailRoute]);"));
+});
+
+test("Service Detail stays inside the V1 dashboard shell and transitions the existing sidebar away", () => {
   const app = read("src/App.jsx");
   const dashboard = read("src/components/dashboard/DashboardV1.jsx");
   const sidebar = read("src/components/dashboard/DashboardV1Sidebar.jsx");
