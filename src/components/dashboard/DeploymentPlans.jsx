@@ -470,21 +470,23 @@ export default function DeploymentPlans() {
             endAdornment: query ? <InputAdornment position="end"><IconButton size="small" onClick={() => setQuery("")} aria-label={t("Clear search")}>×</IconButton></InputAdornment> : null,
           }}
         />
-        <Stack direction="row" alignItems="center" gap={0.65} sx={{ minWidth: { xs: "100%", sm: 270 } }}>
-          <TextField
-            select
-            fullWidth
-            size="small"
-            label={t("Platform")}
-            value={platform}
-            onChange={(event) => setPlatform(event.target.value)}
-            sx={{ minWidth: 0 }}
-          >
-            <MenuItem value="all">{t("All platforms")}</MenuItem>
-            {platforms.map((item) => (
-              <MenuItem key={item} value={item}>{item.toUpperCase()}</MenuItem>
-            ))}
-          </TextField>
+        <Stack direction="row" alignItems="center" gap={0.65} sx={{ minWidth: { xs: "100%", sm: mode === "ready" ? 40 : 270 } }}>
+          {mode !== "ready" ? (
+            <TextField
+              select
+              fullWidth
+              size="small"
+              label={t("Platform")}
+              value={platform}
+              onChange={(event) => setPlatform(event.target.value)}
+              sx={{ minWidth: 0 }}
+            >
+              <MenuItem value="all">{t("All platforms")}</MenuItem>
+              {platforms.map((item) => (
+                <MenuItem key={item} value={item}>{item.toUpperCase()}</MenuItem>
+              ))}
+            </TextField>
+          ) : null}
           <IconButton onClick={() => loadPlans(true)} disabled={loading || refreshing} aria-label={t("Refresh plans")} sx={{ width: 40, height: 40, flexShrink: 0, border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
             {refreshing ? <CircularProgress size={18} /> : <RefreshRoundedIcon fontSize="small" />}
           </IconButton>
