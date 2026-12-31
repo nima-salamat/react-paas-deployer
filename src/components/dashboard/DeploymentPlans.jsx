@@ -350,23 +350,6 @@ export default function DeploymentPlans() {
 
   return (
     <Stack spacing={1.7} sx={{ minWidth: 0 }}>
-      <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
-        <Box sx={{ minWidth: 0 }}>
-          <Typography variant="overline" color="primary.main" fontWeight={900} letterSpacing="0.1em">
-            {t("DEPLOYMENT")}
-          </Typography>
-          <Typography component="h1" sx={{ fontSize: { xs: 23, sm: 26 }, lineHeight: 1.2, fontWeight: 950, letterSpacing: "-0.035em" }}>
-            {t("Plans & deploy")}
-          </Typography>
-        </Box>
-        <Stack direction="row" alignItems="center" gap={0.7}>
-          {mode ? <Chip size="small" variant="outlined" label={filteredPlans.length.toLocaleString(locale) + " " + t("plans")} /> : null}
-          <IconButton onClick={() => loadPlans(true)} disabled={loading || refreshing} aria-label={t("Refresh plans")} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
-            {refreshing ? <CircularProgress size={18} /> : <RefreshRoundedIcon fontSize="small" />}
-          </IconButton>
-        </Stack>
-      </Stack>
-
       <Paper variant="outlined" sx={{ p: { xs: 1.2, sm: 1.5 }, borderRadius: 2.75, minWidth: 0 }}>
         <Typography variant="caption" color="text.secondary" fontWeight={800} sx={{ display: "block", mb: 0.8 }}>
           {t("What are you deploying?")}
@@ -487,19 +470,25 @@ export default function DeploymentPlans() {
             endAdornment: query ? <InputAdornment position="end"><IconButton size="small" onClick={() => setQuery("")} aria-label={t("Clear search")}>×</IconButton></InputAdornment> : null,
           }}
         />
-        <TextField
-          select
-          size="small"
-          label={t("Platform")}
-          value={platform}
-          onChange={(event) => setPlatform(event.target.value)}
-          sx={{ minWidth: { xs: "100%", sm: 190 } }}
-        >
-          <MenuItem value="all">{t("All platforms")}</MenuItem>
-          {platforms.map((item) => (
-            <MenuItem key={item} value={item}>{item.toUpperCase()}</MenuItem>
-          ))}
-        </TextField>
+        <Stack direction="row" alignItems="center" gap={0.65} sx={{ minWidth: { xs: "100%", sm: 270 } }}>
+          <TextField
+            select
+            fullWidth
+            size="small"
+            label={t("Platform")}
+            value={platform}
+            onChange={(event) => setPlatform(event.target.value)}
+            sx={{ minWidth: 0 }}
+          >
+            <MenuItem value="all">{t("All platforms")}</MenuItem>
+            {platforms.map((item) => (
+              <MenuItem key={item} value={item}>{item.toUpperCase()}</MenuItem>
+            ))}
+          </TextField>
+          <IconButton onClick={() => loadPlans(true)} disabled={loading || refreshing} aria-label={t("Refresh plans")} sx={{ width: 40, height: 40, flexShrink: 0, border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
+            {refreshing ? <CircularProgress size={18} /> : <RefreshRoundedIcon fontSize="small" />}
+          </IconButton>
+        </Stack>
       </Stack>
 
       {error ? (
