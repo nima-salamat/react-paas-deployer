@@ -3997,3 +3997,10 @@ Object.assign(fa, {
   "Save balance": "ذخیره موجودی",
   "Changing a username also changes how people address this account in chat.": "با تغییر نام کاربری، شناسه‌ای که دیگران برای یافتن این حساب در گفت‌وگو استفاده می‌کنند نیز تغییر خواهد کرد."
 });
+
+
+Object.assign(fa, {
+  "Selected day": "روز انتخاب‌شده",
+  "Less": "کمتر",
+  "More": "بیشتر"
+});
