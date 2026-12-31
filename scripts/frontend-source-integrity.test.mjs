@@ -169,3 +169,18 @@ test("Docker builds fail fast without API configuration and pass public Vite set
   assert.ok(vite.includes("process.env.VITE_API_ORIGIN ||"));
   assert.ok(vite.includes("target: devApiOrigin"));
 });
+
+
+test("V1 dashboard aligns the sidebar brand with the main header and moves page identity into the header", () => {
+  const dashboard = read("src/components/dashboard/DashboardV1.jsx");
+  const overview = read("src/components/dashboard/DashboardOverview.jsx");
+
+  assert.match(dashboard, /height:\s*\{\s*xs:\s*62,\s*sm:\s*70\s*\}/);
+  assert.match(dashboard, /minHeight:\s*\{\s*xs:\s*62,\s*sm:\s*70\s*\}/);
+  assert.match(dashboard, /function pageIcon\(pathname, search\)/);
+  assert.match(dashboard, /const PageIcon = pageIcon\(location\.pathname, location\.search\)/);
+  assert.match(dashboard, /<PageIcon sx=\{\{ fontSize:/);
+  assert.match(dashboard, /headerSectionLabel/);
+  assert.doesNotMatch(overview, /Workspace health and recent activity/);
+  assert.doesNotMatch(overview, /variant="h4"[^>]*>Overview/);
+});
