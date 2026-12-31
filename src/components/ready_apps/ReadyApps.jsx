@@ -321,18 +321,6 @@ export default function ReadyApps() {
             ) : null}
           </Paper>
         ) : null}
-        <Stack spacing={0.35} sx={{ minWidth: 0 }}>
-          <Typography
-            component="h1"
-            sx={{ fontSize: { xs: 23, md: 28 }, lineHeight: 1.15, fontWeight: 950, letterSpacing: "-.035em" }}
-          >
-            {isPlanCatalog ? "Ready Apps" : "App Library"}
-          </Typography>
-          <Typography color="text.secondary" sx={{ maxWidth: 720, fontSize: 13, lineHeight: 1.6 }}>
-            {isPlanCatalog ? "Browse ready-to-run applications, configure their services and deploy." : "Pick an app. Configure it. Ship it."}
-          </Typography>
-        </Stack>
-
         <TextField
           value={query}
           onChange={(event) => setQuery(event.target.value)}
