@@ -53,6 +53,7 @@ export default function ServicesToolbar({
     <TranslatedTextTree>
       <Paper
         className="dashboard-glass-card"
+        data-dashboard-surface="service-toolbar"
         elevation={0}
         sx={{
           p: { xs: 0.75, sm: 0.9 },
