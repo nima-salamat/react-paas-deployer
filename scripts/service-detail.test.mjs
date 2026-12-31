@@ -1183,3 +1183,18 @@ test("Service Detail glass shadows stay inside each box instead of bleeding into
   assert.doesNotMatch(controls, /\?\s*"0 0 0 1px rgba\(244,67,54/);
   assert.doesNotMatch(mobileNav, /0 8px 28px rgba\(37,99,235,0\.35\)/);
 });
+
+
+test("service detail glass lighting remains inside each card rather than bleeding between cards", () => {
+  const source = read("src/components/service_detail/ServiceDetail.jsx");
+  const shadows = source.slice(
+    source.indexOf("const SERVICE_DETAIL_GLASS_SHADOWS"),
+    source.indexOf("function getServiceDetailGlassTokens")
+  );
+
+  assert.match(shadows, /frosted:[\s\S]*?inset 0 1px 0/);
+  assert.match(shadows, /floating:[\s\S]*?inset 0 1px 0/);
+  assert.match(shadows, /"edge-lit":[\s\S]*?inset 0 0 0 1px/);
+  assert.match(shadows, /layered:[\s\S]*?inset 0 0 16px/);
+  assert.doesNotMatch(shadows, /(?:^|,\s*)0 (?:[1-9]\d*)px/);
+});
