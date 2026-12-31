@@ -558,6 +558,20 @@ test("dashboard theme, cursor selection, service identity badges and wizard icon
   assert.match(globalControls, /servicePlatformKey/);
 
   assert.doesNotMatch(networks, /HubIcon/);
+  assert.match(networks, /const PAGE_SIZE = 10/);
+  assert.match(networks, /page_size: String\(PAGE_SIZE\)/);
+  assert.match(networks, /const pageCount = Math\.max\(1, Math\.ceil\(totalCount \/ PAGE_SIZE\)\)/);
+  assert.match(networks, /<Pagination[\s\S]*count=\{pageCount\}[\s\S]*page=\{page\}/);
+  assert.match(networks, /onChange=\{\(_, nextPage\) => setPage\(nextPage\)\}/);
+  assert.match(networks, /onClick=\{\(\) => loadNetworks\(page\)\}/);
+  assert.match(networks, /showFirstButton[\s\S]*showLastButton/);
+  assert.match(volumes, /const PAGE_SIZE = 10/);
+  assert.match(volumes, /page_size: String\(PAGE_SIZE\)/);
+  assert.match(volumes, /const pageCount = Math\.max\(1, Math\.ceil\(totalCount \/ PAGE_SIZE\)\)/);
+  assert.match(volumes, /<Pagination[\s\S]*count=\{pageCount\}[\s\S]*page=\{page\}/);
+  assert.match(volumes, /onChange=\{\(_, nextPage\) => setPage\(nextPage\)\}/);
+  assert.match(volumes, /onClick=\{\(\) => loadVolumes\(page\)\}/);
+  assert.match(volumes, /showFirstButton[\s\S]*showLastButton/);
   assert.match(wizard, /HubIcon/);
   assert.match(wizard, /VolumeIcon/);
   assert.match(sidebar, /icon: HubIcon/);
