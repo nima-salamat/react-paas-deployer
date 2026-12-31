@@ -25,6 +25,8 @@ const Services = lazy(() => import("./components/service/Services.jsx"));
 const Agents = lazy(() => import("./components/agents/Agents.jsx"));
 const AgentDetail = lazy(() => import("./components/agents/AgentDetail.jsx"));
 const Dashboard = lazy(() => import("./components/dashboard/Dashboard.jsx"));
+const DashboardV1 = lazy(() => import("./components/dashboard/DashboardV1.jsx"));
+const DashboardV1Overview = lazy(() => import("./components/dashboard/DashboardV1Overview.jsx"));
 const DashboardOverview = lazy(() => import("./components/dashboard/DashboardOverview.jsx"));
 const UsagePage = lazy(() => import("./components/dashboard/UsagePage.jsx"));
 const ReadyApps = lazy(() => import("./components/ready_apps/ReadyApps.jsx"));
@@ -103,6 +105,38 @@ function LegacyServiceRedirect() {
 function TicketDetailRedirect() {
   const { id } = useParams();
   return <Navigate to={`/dashboard/tickets/${id}`} replace />;
+}
+
+function DashboardV1Mode({ children }) {
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("paas-dashboard-version", "v1");
+    } catch {
+      // Keep the V1 route usable when local storage is unavailable.
+    }
+  }, []);
+  return children;
+}
+
+function DashboardVersionGate({ children }) {
+  const location = useLocation();
+  let version = "";
+  try {
+    version = window.localStorage.getItem("paas-dashboard-version") || "";
+  } catch {
+    version = "";
+  }
+  if (version === "v1" && !location.pathname.startsWith("/dashboard/v1")) {
+    const suffix = location.pathname.slice("/dashboard".length);
+    return (
+      <Navigate
+        to={"/dashboard/v1" + suffix + location.search + location.hash}
+        replace
+        state={location.state}
+      />
+    );
+  }
+  return children;
 }
 
 function RouteScrollManager() {
@@ -426,6 +460,28 @@ export function App({ prerender = false }) {
                 element={<Home />}
               />
 
+              <Route path="dashboard/v1/services/:id/:section" element={<DashboardV1Mode><ServiceDetail themeMode={themeMode} onThemeModeChange={handleThemeModeChange} /></DashboardV1Mode>} />
+              <Route path="dashboard/v1/services/:id" element={<DashboardV1Mode><ServiceDetail themeMode={themeMode} onThemeModeChange={handleThemeModeChange} /></DashboardV1Mode>} />
+
+              <Route path="dashboard/v1" element={<DashboardV1 themeMode={themeMode} onThemeModeChange={handleThemeModeChange} />}>
+                <Route index element={<DashboardV1Overview />} />
+                <Route path="usage" element={<UsagePage />} />
+                <Route path="ready-apps" element={<ReadyApps />} />
+                <Route path="ready-apps/installations" element={<ReadyAppInstallations />} />
+                <Route path="ready-apps/installations/:id" element={<ReadyAppInstallation />} />
+                <Route path="ready-apps/:id" element={<ReadyAppDetail />} />
+                <Route path="services" element={<Services />} />
+                <Route path="agents" element={<Agents />} />
+                <Route path="agents/:id" element={<AgentDetail />} />
+                <Route path="networks" element={<Networks />} />
+                <Route path="volumes" element={<Volumes />} />
+                <Route path="plans" element={<Plans />} />
+                <Route path="tickets" element={<TicketList />} />
+                <Route path="tickets/new" element={<CreateTicket />} />
+                <Route path="tickets/:id" element={<TicketDetail />} />
+                <Route path="profile" element={<Profile embedded />} />
+              </Route>
+
               <Route path="dashboard" element={<Dashboard themeMode={themeMode} onThemeModeChange={handleThemeModeChange} />}>
                 <Route index element={<DashboardOverview />} />
                 <Route path="usage" element={<UsagePage />} />
@@ -449,11 +505,11 @@ export function App({ prerender = false }) {
               <Route path="dashboard/service/:id" element={<LegacyServiceRedirect />} />
               <Route
                 path="dashboard/services/:id/:section"
-                element={<ServiceDetail themeMode={themeMode} onThemeModeChange={handleThemeModeChange} />}
+                element={<DashboardVersionGate><ServiceDetail themeMode={themeMode} onThemeModeChange={handleThemeModeChange} /></DashboardVersionGate>}
               />
               <Route
                 path="dashboard/services/:id"
-                element={<ServiceDetail themeMode={themeMode} onThemeModeChange={handleThemeModeChange} />}
+                element={<DashboardVersionGate><ServiceDetail themeMode={themeMode} onThemeModeChange={handleThemeModeChange} /></DashboardVersionGate>}
               />
 
               <Route
