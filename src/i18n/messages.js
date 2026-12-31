@@ -4004,3 +4004,44 @@ Object.assign(fa, {
   "Less": "کمتر",
   "More": "بیشتر"
 });
+
+
+// Dashboard V1 workspace labels and overview content.
+Object.assign(fa, {
+  "Build & deploy": "ساخت و استقرار",
+  "App catalog": "کاتالوگ اپلیکیشن‌ها",
+  "Usage & billing": "مصرف و صورتحساب",
+  "Need a hand?": "به کمک نیاز دارید؟",
+  "Talk to support": "ارتباط با پشتیبانی",
+  "Create ticket": "ثبت تیکت",
+  "Switch to classic dashboard": "بازگشت به داشبورد کلاسیک",
+  "V1 preview": "پیش‌نمایش V1",
+  "Workspace operational": "فضای کاری فعال است",
+  "Checking workspace": "در حال بررسی وضعیت",
+  "Attention required": "نیازمند توجه",
+  "Your platform, at a glance": "نمای کلی پلتفرم شما",
+  "Manage applications, services, infrastructure and account activity from one workspace.": "اپلیکیشن‌ها، سرویس‌ها، زیرساخت و فعالیت حساب را از یک محیط مدیریت کنید.",
+  "Browse app catalog": "مشاهده کاتالوگ اپلیکیشن‌ها",
+  "Manage services": "مدیریت سرویس‌ها",
+  "Across your workspace": "در سراسر فضای کاری",
+  "Healthy services": "سرویس‌های سالم",
+  "Not currently running": "در حال حاضر اجرا نمی‌شوند",
+  "Requires attention": "نیازمند بررسی",
+  "A quick view of the latest services in your workspace.": "نگاهی سریع به آخرین سرویس‌های فضای کاری.",
+  "Credit & usage": "اعتبار و مصرف",
+  "Your account balance and recent runtime charges.": "موجودی حساب و برداشت‌های اخیر سرویس‌ها.",
+  "Open usage details": "مشاهده جزئیات مصرف",
+  "Support inbox": "صندوق پشتیبانی",
+  "Open requests and conversations that need a response.": "درخواست‌های باز و گفت‌وگوهایی که نیازمند پاسخ هستند.",
+  "View support tickets": "مشاهده تیکت‌های پشتیبانی",
+  "All caught up": "همه‌چیز مرتب است",
+  "You have no open support tickets.": "تیکت پشتیبانی بازی ندارید.",
+  "Deploy your first app to see it here.": "اولین اپلیکیشن خود را مستقر کنید تا اینجا نمایش داده شود.",
+  "Explore app catalog": "گشت‌وگذار در کاتالوگ",
+  "Find a ready-to-deploy application.": "اپلیکیشن آماده برای استقرار پیدا کنید.",
+  "Manage infrastructure": "مدیریت زیرساخت",
+  "Organize networks and persistent volumes.": "شبکه‌ها و Volumeهای پایدار را مدیریت کنید.",
+  "Manage agents": "مدیریت ایجنت‌ها",
+  "Connect and oversee your automation agents.": "ایجنت‌های خودکارسازی را متصل و مدیریت کنید.",
+  "New deployment": "استقرار جدید"
+});
