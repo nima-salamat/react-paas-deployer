@@ -154,6 +154,7 @@ function AppCard({ app, to }) {
 }
 
 export default function ReadyApps() {
+  const { t } = useLocale();
   const location = useLocation();
   const isPlanCatalog = location.pathname.startsWith("/dashboard/v1/plans/catalog");
   const selectedPlanId = new URLSearchParams(location.search).get("plan") || "";
