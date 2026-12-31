@@ -118,26 +118,6 @@ function DashboardV1Mode({ children }) {
   return children;
 }
 
-function DashboardVersionGate({ children }) {
-  const location = useLocation();
-  let version = "";
-  try {
-    version = window.localStorage.getItem("paas-dashboard-version") || "";
-  } catch {
-    version = "";
-  }
-  if (version === "v1" && !location.pathname.startsWith("/dashboard/v1")) {
-    const suffix = location.pathname.slice("/dashboard".length);
-    return (
-      <Navigate
-        to={"/dashboard/v1" + suffix + location.search + location.hash}
-        replace
-        state={location.state}
-      />
-    );
-  }
-  return children;
-}
 
 function RouteScrollManager() {
   const location = useLocation();
@@ -505,7 +485,7 @@ export function App({ prerender = false }) {
               <Route path="dashboard/service/:id" element={<LegacyServiceRedirect />} />
               <Route
                 path="dashboard/services/:id/:section"
-                element={<DashboardVersionGate><ServiceDetail themeMode={themeMode} onThemeModeChange={handleThemeModeChange} /></DashboardVersionGate>}
+                element={<ServiceDetail themeMode={themeMode} onThemeModeChange={handleThemeModeChange} />}
               />
               <Route
                 path="dashboard/services/:id"
