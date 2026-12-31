@@ -22,7 +22,7 @@ import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
 import ReadyAppBrandMark from "./ReadyAppBrandMark.jsx";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
-import { Link as RouterLink } from "react-router-dom";
+import { Link as RouterLink, useLocation } from "react-router-dom";
 import apiRequest from "../customHooks/apiRequest";
 
 const API_ROOT =
@@ -108,7 +108,7 @@ function AppMark({ app, installation }) {
   );
 }
 
-function InstallationCard({ installation, app }) {
+function InstallationCard({ installation, app, dashboardBase }) {
   const status = String(installation?.status || "pending").toLowerCase();
   const deleting =
     String(installation?.stage || "").toLowerCase() === "deletion_pending" ||
@@ -141,7 +141,7 @@ function InstallationCard({ installation, app }) {
     >
       <CardActionArea
         component={RouterLink}
-        to={"/dashboard/ready-apps/installations/" + encodeURIComponent(installation.id)}
+        to={dashboardBase + "/ready-apps/installations/" + encodeURIComponent(installation.id)}
       >
         <Box sx={{ p: { xs: 2.1, md: 2.4 } }}>
           <Stack direction="row" spacing={1.5} alignItems="center">
@@ -202,7 +202,7 @@ function InstallationCard({ installation, app }) {
       <Box sx={{ px: 2.1, pb: 1.8 }}>
         <Button
           component={RouterLink}
-          to={"/dashboard/ready-apps/installations/" + encodeURIComponent(installation.id)}
+          to={dashboardBase + "/ready-apps/installations/" + encodeURIComponent(installation.id)}
           endIcon={<ArrowForwardRoundedIcon />}
           sx={{ fontWeight: 850, borderRadius: 2, px: .7 }}
         >
@@ -215,6 +215,9 @@ function InstallationCard({ installation, app }) {
 }
 
 export default function ReadyAppInstallations() {
+  const location = useLocation();
+  const dashboardBase = location.pathname.startsWith("/dashboard/v1") ? "/dashboard/v1" : "/dashboard";
+  const appCatalogEntry = dashboardBase === "/dashboard/v1" ? "/dashboard/v1/plans" : "/dashboard/ready-apps";
   const [installations, setInstallations] = useState([]);
   const [apps, setApps] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -303,7 +306,7 @@ export default function ReadyAppInstallations() {
           <Box>
             <Button
               component={RouterLink}
-              to="/dashboard/ready-apps"
+              to={appCatalogEntry}
               startIcon={<ArrowBackRoundedIcon />}
               sx={{ px: 0, mb: 1, fontWeight: 800 }}
             >
@@ -334,7 +337,7 @@ export default function ReadyAppInstallations() {
             </Button>
             <Button
               component={RouterLink}
-              to="/dashboard/ready-apps"
+              to={appCatalogEntry}
               variant="contained"
               startIcon={<AddRoundedIcon />}
               sx={{ borderRadius: 2, px: 1.7, py: 1, fontWeight: 850 }}
@@ -403,7 +406,7 @@ export default function ReadyAppInstallations() {
             </Typography>
             <Button
               component={RouterLink}
-              to="/dashboard/ready-apps"
+              to={appCatalogEntry}
               variant="contained"
               sx={{ mt: 2, borderRadius: 2, fontWeight: 850 }}
             >
@@ -423,6 +426,7 @@ export default function ReadyAppInstallations() {
                 key={installation.id}
                 installation={installation}
                 app={apps.find((item) => String(item?.id) === String(installation?.catalog_id))}
+                dashboardBase={dashboardBase}
               />
             ))}
           </Box>
