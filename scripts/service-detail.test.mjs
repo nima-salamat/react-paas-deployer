@@ -904,11 +904,11 @@ test("Service Detail returns directly to the services route in the active dashbo
   const detail = read("src/components/service_detail/ServiceDetail.jsx");
   const toolbar = read("src/components/service_detail/components/ServiceToolbar.jsx");
 
-  assert.match(detail, /<ServiceToolbar[\\s\\S]*?dashboardBase=\\{dashboardBase\\}/);
-  assert.match(toolbar, /dashboardBase = "\\/dashboard"/);
-  assert.match(toolbar, /const handleBack = \\(\\) => navigate\\(\\x60\\$\\{dashboardBase\\}\\/services\\x60\\)/);
-  assert.doesNotMatch(toolbar, /navigate\\("\\/dashboard\\/services"\\)/);
-});
+  assert.ok(detail.includes("<ServiceToolbar\\n          dashboardBase={dashboardBase}"));
+  assert.ok(toolbar.includes('dashboardBase = "/dashboard"'));
+  assert.ok(toolbar.includes('const handleBack = () => navigate(`${dashboardBase}/services`);'));
+  assert.ok(!toolbar.includes('navigate("/dashboard/services")'));
+});;
 
 test("Service Detail keeps the navbar compact and moves credit, language and theme into the account menu", () => {
   const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
