@@ -869,15 +869,12 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
               // so a long transcript scrolls internally instead of pushing the composer
               // below the visible area.
               ...(isTicketDetailRoute ? {
-                // This wrapper occupies only the remaining content area below
-                // the navbar. Flex determines its height; do not add 100% again.
                 flex: "1 1 0%",
+                height: "100%",
                 minHeight: 0,
-                maxHeight: "100%",
                 display: "flex",
                 flexDirection: "column",
                 overflow: "hidden",
-                boxSizing: "border-box",
               } : {}),
             }}
           >

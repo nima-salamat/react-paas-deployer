@@ -112,6 +112,7 @@ export default function CreateDeployPanel({
   } = deployActions;
   const deployPermissions = deployPermissionsProp || {};
   const isServiceOwner = Boolean(isServiceOwnerProp);
+  const canCreateDeploy = isServiceOwner || Boolean(deployPermissions.can_deploy_add);
   const meId = meIdProp;
   const managedByApplication = Boolean(
     service?.source_kind === "catalog" || service?.application_instance_id
@@ -315,6 +316,45 @@ export default function CreateDeployPanel({
   return (
     <TranslatedTextTree>
     <Stack spacing={2.5} sx={{ maxWidth: "100%", width: "100%", minWidth: 0 }}>
+
+      {canCreateDeploy ? (
+        <Paper
+          elevation={0}
+          sx={{
+            p: { xs: 1.75, sm: 2.25 },
+            borderRadius: 2.5,
+            border: "1px solid",
+            borderColor: "divider",
+            backgroundImage: (theme) => theme.palette.mode === "dark"
+              ? "linear-gradient(115deg, rgba(30,41,59,0.42), rgba(15,23,42,0.22))"
+              : "linear-gradient(115deg, rgba(255,255,255,0.92), rgba(238,245,255,0.62))",
+          }}
+        >
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            alignItems={{ xs: "stretch", sm: "center" }}
+            justifyContent="space-between"
+            spacing={1.5}
+          >
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="h6" sx={{ fontWeight: 850, lineHeight: 1.25 }}>
+                Create deploy
+              </Typography>
+              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.35 }}>
+                Start a guided setup to configure and create a new deployment for this service.
+              </Typography>
+            </Box>
+            <Button
+              onClick={openCreateWizard}
+              variant="contained"
+              startIcon={<AddIcon />}
+              sx={{ alignSelf: { xs: "stretch", sm: "center" }, flexShrink: 0, fontWeight: 850, px: 2.25 }}
+            >
+              Create deploy
+            </Button>
+          </Stack>
+        </Paper>
+      ) : null}
 
       <Dialog
         open={wizardOpen}
@@ -825,25 +865,12 @@ export default function CreateDeployPanel({
               Latest deploys first.
             </Typography>
           </Box>
-          <Stack direction="row" alignItems="center" spacing={1}>
-            <Chip
-              label={deploysLoading ? "Loading..." : `${pageInfo.count ?? 0} total`}
-              size="small"
-              variant="outlined"
-              sx={{ fontWeight: 600 }}
-            />
-            {!managedByApplication ? (
-              <Button
-                onClick={openCreateWizard}
-                size="small"
-                variant="contained"
-                startIcon={<AddIcon />}
-                sx={{ borderRadius: 1.5, fontWeight: 850, whiteSpace: "nowrap" }}
-              >
-                New deploy
-              </Button>
-            ) : null}
-          </Stack>
+          <Chip
+            label={deploysLoading ? "Loading..." : `${pageInfo.count ?? 0} total`}
+            size="small"
+            variant="outlined"
+            sx={{ fontWeight: 600 }}
+          />
         </Box>
 
         {deploysLoading ? (
