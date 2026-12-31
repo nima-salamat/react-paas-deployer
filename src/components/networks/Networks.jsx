@@ -322,7 +322,7 @@ export default function Networks() {
           <Tooltip title={tr("Refresh")}>
             <span>
               <IconButton
-                onClick={loadNetworks}
+                onClick={() => loadNetworks(page)}
                 disabled={loading}
                 size="small"
                 aria-label={tr("Refresh networks")}
