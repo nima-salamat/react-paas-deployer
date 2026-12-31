@@ -203,24 +203,24 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.ok(dashboard.includes("DASHBOARD_APPEARANCE_EVENT"));
   assert.ok(dashboard.includes("--dashboard-glass-blur"));
   const activeNavStyles = dashboard.slice(
-    dashboard.indexOf("const SIDEBAR_ACTIVE_GLASS_OPTICS"),
+    dashboard.indexOf("function sidebarNavItemSx"),
     dashboard.indexOf("function SidebarContent")
   );
-  const packageJson = JSON.parse(read("package.json"));
-  const packageLock = JSON.parse(read("package-lock.json"));
-  assert.ok(dashboard.includes('import { Glass } from "@samasante/liquid-glass";'));
-  assert.ok(activeNavStyles.includes("function SidebarNavItem"));
-  assert.ok(activeNavStyles.includes("optics={SIDEBAR_ACTIVE_GLASS_OPTICS}"));
-  assert.ok(activeNavStyles.includes("bend: 0.92"));
-  assert.ok(activeNavStyles.includes("sheen: 0.58"));
-  assert.doesNotMatch(activeNavStyles, /::before|::after|linear-gradient|backdropFilter/);
-  assert.match(dashboard, /<SidebarNavItem[\s\S]*?selected=\{activePath === "\/dashboard\/v1"\}/);
-  assert.match(dashboard, /<SidebarNavItem[\s\S]*?selected=\{selected\}/);
+  assert.doesNotMatch(dashboard, /import \\{ Glass \\} from "@samasante\\/liquid-glass"/);
+  assert.doesNotMatch(dashboard, /SIDEBAR_ACTIVE_GLASS_OPTICS|<Glass/);
+  assert.ok(activeNavStyles.includes("function sidebarNavItemSx"));
+  assert.ok(activeNavStyles.includes("height: overview ? 46 : 42"));
+  assert.ok(activeNavStyles.includes("minHeight: overview ? 46 : 42"));
+  assert.ok(activeNavStyles.includes("maxHeight: overview ? 46 : 42"));
+  assert.ok(activeNavStyles.includes('py: 0'));
+  assert.ok(activeNavStyles.includes('"&.Mui-selected::before"'));
+  assert.ok(activeNavStyles.includes('"&.Mui-selected::after"'));
+  assert.ok(activeNavStyles.includes("transition: \\"color 140ms ease, background-color 140ms ease, border-color 140ms ease\\""));
+  assert.doesNotMatch(activeNavStyles, /transform|backdropFilter|WebkitBackdropFilter|filter:/);
+  assert.match(dashboard, /<SidebarNavItem[\\s\\S]*?selected=\\{activePath === "\\/dashboard\\/v1"\\}/);
+  assert.match(dashboard, /<SidebarNavItem[\\s\\S]*?selected=\\{selected\\}/);
   assert.ok(dashboard.includes('backdropFilter: "none"'));
   assert.ok(dashboard.includes('"& > *": { position: "relative", zIndex: 1 }'));
-  assert.equal(packageJson.dependencies["@samasante/liquid-glass"], "0.1.1");
-  assert.equal(packageLock.packages[""].dependencies["@samasante/liquid-glass"], "0.1.1");
-  assert.equal(packageLock.packages["node_modules/@samasante/liquid-glass"].version, "0.1.1");
   assert.ok(dashboard.includes("getDashboardBackgroundAsset(theme.palette.mode, appearance.background)"));
   assert.ok(dashboard.includes('zIndex: 2,\n          isolation: "isolate"'));
   assert.ok(dashboard.includes('zIndex: 0, isolation: "isolate"'));
