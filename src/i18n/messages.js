@@ -4146,11 +4146,13 @@ Object.assign(fa, {
  
 Object.assign(fa, {
   "Search networks…": "جستجوی شبکه‌ها…",
+  "Search networks on this page…": "جستجوی شبکه‌ها در این صفحه…",
   "Search networks": "جستجوی شبکه‌ها",
   "Refresh networks": "رفرش شبکه‌ها",
   "No networks match your search.": "شبکه‌ای با این عبارت جستجو پیدا نشد.",
   "Create network": "ایجاد شبکه",
   "Search volumes by name, path or service…": "جستجوی Volumeها بر اساس نام، مسیر یا سرویس…",
+  "Search this page of volumes by name, path or service…": "جستجوی Volumeهای این صفحه بر اساس نام، مسیر یا سرویس…",
   "Search volumes": "جستجوی Volumeها",
   "Refresh volumes": "رفرش Volumeها",
   "No volumes match your search.": "Volumeای با این عبارت جستجو پیدا نشد.",
