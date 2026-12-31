@@ -465,7 +465,7 @@ export default function Volumes() {
   };
 
   return (
-    <Container maxWidth="lg" sx={{ py: { xs: 1, sm: 1.5 }, px: { xs: 1.5, sm: 3 } }}>
+    <Container maxWidth="lg" sx={{ display: "flex", flexDirection: "column", minHeight: { xs: "calc(100dvh - 86px)", sm: "calc(100dvh - 102px)", lg: "calc(100dvh - 110px)" }, py: { xs: 1, sm: 1.5 }, px: { xs: 1.5, sm: 3 } }}>
       <Paper
         elevation={0}
         sx={{
@@ -732,32 +732,55 @@ export default function Volumes() {
         </Paper>
       )}
 
-      {pageCount > 1 && !loading && (
+      <Box
+        component="footer"
+        aria-label={tr("Volume pagination")}
+        sx={{
+          mt: "auto",
+          minHeight: { xs: 82, sm: 68 },
+          flexShrink: 0,
+          position: "sticky",
+          bottom: 0,
+          zIndex: 3,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          px: { xs: 0.5, sm: 1 },
+          py: { xs: 1, sm: 0.75 },
+          bgcolor: "background.paper",
+          borderTop: "1px solid",
+          borderColor: "divider",
+          boxShadow: "0 -8px 20px rgba(15,23,42,0.045)",
+          backdropFilter: "blur(14px)",
+        }}
+      >
         <Stack
           direction={{ xs: "column", sm: "row" }}
           spacing={1}
           alignItems="center"
           justifyContent="center"
-          sx={{ mt: 2.5, pb: 1 }}
+          sx={{ width: "100%", minHeight: { xs: 62, sm: 44 } }}
         >
           <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: "nowrap" }}>
             {tr("Page")} {page} {tr("of")} {pageCount} · {totalCount.toLocaleString()} {tr("Volumes")}
           </Typography>
-          <Pagination
-            count={pageCount}
-            page={page}
-            onChange={(_, nextPage) => setPage(nextPage)}
-            disabled={loading}
-            size={isMobile ? "small" : "medium"}
-            siblingCount={isMobile ? 0 : 1}
-            boundaryCount={1}
-            showFirstButton
-            showLastButton
-            color="primary"
-            shape="rounded"
-          />
+          {pageCount > 1 && (
+            <Pagination
+              count={pageCount}
+              page={page}
+              onChange={(_, nextPage) => setPage(nextPage)}
+              disabled={loading}
+              size={isMobile ? "small" : "medium"}
+              siblingCount={isMobile ? 0 : 1}
+              boundaryCount={1}
+              showFirstButton
+              showLastButton
+              color="primary"
+              shape="rounded"
+            />
+          )}
         </Stack>
-      )}
+      </Box>
 
       <Dialog
         open={dialogOpen}
