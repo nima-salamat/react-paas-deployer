@@ -31,6 +31,7 @@ export default function ServiceToolbar({
   onRefresh,
   refreshing = false,
   navigate,
+  glassTokens = null,
 }) {
   const { t } = useLocale();
   const open = Boolean(intervalMenuAnchor);
@@ -136,7 +137,18 @@ export default function ServiceToolbar({
         onClose={handleCloseMenu}
         anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
         transformOrigin={{ vertical: "top", horizontal: "right" }}
-        PaperProps={{ sx: { minWidth: 200, borderRadius: 2, mt: 0.5 } }}
+        PaperProps={{
+          sx: {
+            minWidth: 200,
+            borderRadius: 2,
+            mt: 0.5,
+            background: glassTokens?.background || undefined,
+            border: glassTokens?.border ? `1px solid ${glassTokens.border}` : undefined,
+            backdropFilter: glassTokens?.blur ? `blur(${glassTokens.blur}) saturate(${glassTokens.saturation})` : undefined,
+            WebkitBackdropFilter: glassTokens?.blur ? `blur(${glassTokens.blur}) saturate(${glassTokens.saturation})` : undefined,
+            boxShadow: glassTokens?.shadow || undefined,
+          },
+        }}
       >
         <MenuItem disabled dense>
           <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
