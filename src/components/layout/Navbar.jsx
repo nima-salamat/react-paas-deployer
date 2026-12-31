@@ -475,6 +475,10 @@ export default function Navbar({ themeMode = "system", onThemeModeChange, isAuth
         sx={{
           bgcolor: appBarBg,
           color: "text.primary",
+          position: "relative",
+          isolation: "isolate",
+          overflow: "hidden",
+          backgroundClip: "padding-box",
           backdropFilter: "blur(14px)",
           WebkitBackdropFilter: "blur(14px)",
           borderBottom: "1px solid",
@@ -741,14 +745,17 @@ export default function Navbar({ themeMode = "system", onThemeModeChange, isAuth
             maxWidth: 420,
             bgcolor: drawerPaperBg,
             color: theme.palette.text.primary,
+            position: "relative",
+            isolation: "isolate",
+            backgroundClip: "padding-box",
             backdropFilter: "blur(18px) saturate(140%)",
             WebkitBackdropFilter: "blur(18px) saturate(140%)",
             borderRight: "1px solid",
             borderColor: alpha(theme.palette.divider, 0.9),
             boxShadow:
               theme.palette.mode === "dark"
-                ? "24px 0 48px rgba(0,0,0,0.35)"
-                : "24px 0 48px rgba(15, 23, 42, 0.12)",
+                ? "8px 0 22px rgba(0,0,0,0.18)"
+                : "8px 0 22px rgba(15, 23, 42, 0.055)",
             overflow: "hidden",
             display: "flex",
             flexDirection: "column",

@@ -66,12 +66,16 @@ function PreviewCard({ plan }) {
         border: "1px solid",
         borderColor: "divider",
         bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.68 : 0.86),
+        position: "relative",
+        isolation: "isolate",
+        overflow: "hidden",
+        backgroundClip: "padding-box",
         backdropFilter: "blur(14px)",
         transition: "transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease",
         "&:hover": {
           transform: "translateY(-4px)",
           borderColor: alpha(theme.palette.primary.main, 0.42),
-          boxShadow: `0 18px 42px ${alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.12 : 0.08)}`,
+          boxShadow: `0 7px 18px ${alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.075 : 0.045)}`,
         },
       })}
     >
@@ -168,7 +172,9 @@ export default function PlansPreview() {
           elevation={0}
           sx={(theme) => ({
             position: "relative",
+            isolation: "isolate",
             overflow: "hidden",
+            backgroundClip: "padding-box",
             borderRadius: { xs: 3, md: 5 },
             p: { xs: 2, sm: 3, md: 5 },
             border: "1px solid",
@@ -177,7 +183,7 @@ export default function PlansPreview() {
               theme.palette.mode === "dark"
                 ? "linear-gradient(145deg, rgba(14,24,39,.94), rgba(9,17,29,.72))"
                 : "linear-gradient(145deg, rgba(255,255,255,.96), rgba(239,246,255,.9))",
-            boxShadow: `0 24px 60px ${alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.08 : 0.06)}`,
+            boxShadow: `0 6px 18px ${alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.055 : 0.035)}`,
           })}
         >
           <Box

@@ -204,6 +204,10 @@ export default function DashboardSidebar({ mobileOpen, onClose }) {
       theme.palette.background.paper,
       theme.palette.mode === "dark" ? 0.92 : 0.96
     ),
+    position: "relative",
+    isolation: "isolate",
+    overflow: "hidden",
+    backgroundClip: "padding-box",
     backdropFilter: "blur(16px)",
   };
 

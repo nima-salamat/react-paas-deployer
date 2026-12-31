@@ -149,7 +149,10 @@ function FeaturedReadyAppCard({ app }) {
         borderRadius: { xs: 2.5, md: 3 },
         border: "1px solid",
         borderColor: alpha(app.accent, theme.palette.mode === "dark" ? 0.16 : 0.12),
+        position: "relative",
+        isolation: "isolate",
         overflow: "hidden",
+        backgroundClip: "padding-box",
         background: theme.palette.mode === "dark"
           ? "linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.012))"
           : "linear-gradient(145deg, rgba(255,255,255,.98), rgba(248,250,252,.9))",
@@ -157,7 +160,7 @@ function FeaturedReadyAppCard({ app }) {
         "&:hover": {
           transform: "translateY(-4px)",
           borderColor: alpha(app.accent, 0.38),
-          boxShadow: "0 20px 50px " + alpha(app.accent, theme.palette.mode === "dark" ? 0.12 : 0.08),
+          boxShadow: "0 7px 18px " + alpha(app.accent, theme.palette.mode === "dark" ? 0.08 : 0.045),
           "& .ready-app-arrow": { transform: "translateX(3px)" },
         },
         "&:focus-within": {
@@ -655,14 +658,17 @@ function GlassPanel({ children, sx = {}, ...props }) {
       sx={{
         border: "1px solid",
         borderColor: dark ? "rgba(255,255,255,.08)" : "rgba(15,23,42,.08)",
+        position: "relative",
+        isolation: "isolate",
+        backgroundClip: "padding-box",
         background: dark
           ? "linear-gradient(145deg, rgba(15,24,39,.82), rgba(7,14,25,.76))"
           : "linear-gradient(145deg, rgba(255,255,255,.9), rgba(246,249,255,.88))",
         backdropFilter: { xs: "blur(6px)", md: "blur(10px)" },
         WebkitBackdropFilter: { xs: "blur(6px)", md: "blur(10px)" },
         boxShadow: dark
-          ? { xs: "0 8px 24px rgba(0,0,0,.18)", md: "0 16px 48px rgba(0,0,0,.22)" }
-          : { xs: "0 8px 24px rgba(15,23,42,.06)", md: "0 16px 48px rgba(15,23,42,.07)" },
+          ? { xs: "0 4px 12px rgba(0,0,0,.11)", md: "0 6px 18px rgba(0,0,0,.14)" }
+          : { xs: "0 4px 12px rgba(15,23,42,.035)", md: "0 6px 18px rgba(15,23,42,.04)" },
         ...sx,
       }}
     >
@@ -709,13 +715,15 @@ function FeatureCard({ icon: Icon, number, title, body }) {
         p: { xs: 2, sm: 2.2, md: 3 },
         borderRadius: { xs: 2, md: 2.5 },
         position: "relative",
+        isolation: "isolate",
         overflow: "hidden",
+        backgroundClip: "padding-box",
         transition: "transform .2s ease, border-color .2s ease, box-shadow .2s ease",
         "@media (hover: hover) and (pointer: fine)": {
           "&:hover": {
             transform: "translateY(-6px)",
             borderColor: alpha(theme.palette.primary.main, 0.32),
-            boxShadow: `0 28px 64px ${alpha(theme.palette.primary.main, 0.12)}`,
+            boxShadow: `0 7px 18px ${alpha(theme.palette.primary.main, 0.075)}`,
           },
         },
         "&:focus-within": {

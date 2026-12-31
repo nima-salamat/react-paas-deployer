@@ -752,7 +752,9 @@ export default function Volumes() {
           bgcolor: pageCount > 1 ? "background.paper" : "transparent",
           borderTop: pageCount > 1 ? "1px solid" : 0,
           borderColor: "divider",
-          boxShadow: pageCount > 1 ? "0 -8px 20px rgba(15,23,42,0.045)" : "none",
+          isolation: "isolate",
+          backgroundClip: "padding-box",
+          boxShadow: "none",
           backdropFilter: pageCount > 1 ? "blur(14px)" : "none",
         }}
       >
