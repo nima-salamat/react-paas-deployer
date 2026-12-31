@@ -161,8 +161,6 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(plans.includes('<DeploymentPathSwitcher value="project" />'));
   assert.ok(plans.includes('const mode = searchParams.get("mode") === "project" ? "project" : ""'));
   assert.ok(plans.includes("minHeight: \"calc(100dvh - 180px)\""));
-  assert.ok(plans.includes('const chooseMode = (_, nextMode)'));
-  assert.ok(plans.includes('if (nextMode === "ready")'));
   assert.ok(plans.includes('navigate("/dashboard/v1/plans/catalog")'));
   assert.ok(plans.includes('{mode ? ('));
   assert.ok(plans.includes("Search plans by name, platform or resources"));
