@@ -98,28 +98,56 @@ function SidebarContent({ onNavigate }) {
         alignItems="center"
         spacing={1.25}
         sx={{
-          px: 2.2,
-          height: { xs: 62, sm: 70 },
-          minHeight: { xs: 62, sm: 70 },
+          position: "relative",
+          isolation: "isolate",
+          overflow: "hidden",
+          mx: 1.15,
+          mt: 1.15,
+          mb: 0.65,
+          px: 1.25,
+          height: { xs: 62, sm: 66 },
+          minHeight: { xs: 62, sm: 66 },
           boxSizing: "border-box",
           flexShrink: 0,
-          borderBottom: "1px solid",
-          borderColor: "divider",
+          borderRadius: "18px",
+          background: theme.palette.mode === "dark"
+            ? "linear-gradient(135deg, rgba(30,43,68,0.72), rgba(19,29,48,0.48))"
+            : "linear-gradient(135deg, rgba(255,255,255,0.82), rgba(235,243,255,0.54))",
+          border: "1px solid",
+          borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.085 : 0.065),
+          backdropFilter: "blur(26px) saturate(170%)",
+          WebkitBackdropFilter: "blur(26px) saturate(170%)",
+          boxShadow: theme.palette.mode === "dark"
+            ? "0 14px 34px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.075)"
+            : "0 14px 34px rgba(34,54,88,0.09), inset 0 1px 0 rgba(255,255,255,0.72)",
+          "&::before": {
+            content: '""',
+            position: "absolute",
+            inset: 0,
+            borderRadius: "inherit",
+            pointerEvents: "none",
+            background: theme.palette.mode === "dark"
+              ? "linear-gradient(110deg, rgba(255,255,255,0.075), transparent 34%, rgba(96,165,250,0.055) 72%, transparent)"
+              : "linear-gradient(110deg, rgba(255,255,255,0.78), transparent 38%, rgba(96,165,250,0.08) 78%, transparent)",
+          },
+          "& > *": { position: "relative", zIndex: 1 },
         }}
       >
         <Box
           sx={{
             width: { xs: 38, sm: 40 }, height: { xs: 38, sm: 40 }, borderRadius: "12px", flexShrink: 0,
             display: "grid", placeItems: "center",
-            bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.1),
-            border: "1px solid", borderColor: alpha(theme.palette.primary.main, 0.18),
+            bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.12),
+            boxShadow: theme.palette.mode === "dark"
+              ? "inset 0 1px 0 rgba(255,255,255,0.09), 0 5px 16px rgba(0,0,0,0.16)"
+              : "inset 0 1px 0 rgba(255,255,255,0.85), 0 5px 16px rgba(49,86,145,0.08)",
           }}
         >
           <Box component="img" src="/icon.svg" alt="" sx={{ width: 26, height: 26, objectFit: "contain" }} />
         </Box>
         <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography sx={{ fontWeight: 950, letterSpacing: "-0.045em", fontSize: 16, lineHeight: 1.1 }}>
-            PaaS<span style={{ color: theme.palette.primary.main }}>.</span>
+          <Typography noWrap sx={{ fontWeight: 950, letterSpacing: "-0.045em", fontSize: 14.5, lineHeight: 1.1 }}>
+            PaaS Deployer
           </Typography>
           <Typography sx={{ mt: 0.45, color: "text.secondary", fontSize: 9.5, fontWeight: 850, letterSpacing: "0.12em" }}>
             CONTROL PLANE
@@ -129,8 +157,15 @@ function SidebarContent({ onNavigate }) {
           label="V1"
           size="small"
           color="primary"
-          variant="outlined"
-          sx={{ height: 22, fontWeight: 850, fontSize: 10 }}
+          sx={{
+            height: 22,
+            fontWeight: 900,
+            fontSize: 9.5,
+            bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.19 : 0.12),
+            color: "primary.main",
+            border: "1px solid",
+            borderColor: alpha(theme.palette.primary.main, 0.18),
+          }}
         />
       </Stack>
 
@@ -210,14 +245,59 @@ function SidebarContent({ onNavigate }) {
         </List>
       </Box>
 
-      <Box component="footer" sx={{ flexShrink: 0, p: 1.35, borderTop: "1px solid", borderColor: "divider", bgcolor: "background.paper" }}>
+      <Box
+        component="footer"
+        sx={{
+          position: "relative",
+          isolation: "isolate",
+          overflow: "hidden",
+          flexShrink: 0,
+          m: 1.15,
+          mt: 0.75,
+          p: 1.15,
+          borderRadius: "18px",
+          background: theme.palette.mode === "dark"
+            ? "linear-gradient(145deg, rgba(29,43,68,0.68), rgba(15,24,41,0.52))"
+            : "linear-gradient(145deg, rgba(255,255,255,0.82), rgba(233,242,255,0.62))",
+          border: "1px solid",
+          borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.085 : 0.065),
+          backdropFilter: "blur(26px) saturate(165%)",
+          WebkitBackdropFilter: "blur(26px) saturate(165%)",
+          boxShadow: theme.palette.mode === "dark"
+            ? "0 15px 36px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.065)"
+            : "0 15px 36px rgba(34,54,88,0.09), inset 0 1px 0 rgba(255,255,255,0.76)",
+          "&::before": {
+            content: '""',
+            position: "absolute",
+            inset: 0,
+            borderRadius: "inherit",
+            pointerEvents: "none",
+            background: theme.palette.mode === "dark"
+              ? "radial-gradient(ellipse at 10% 0%, rgba(96,165,250,0.14), transparent 58%)"
+              : "radial-gradient(ellipse at 10% 0%, rgba(96,165,250,0.12), transparent 58%)",
+          },
+          "& > *": { position: "relative", zIndex: 1 },
+        }}
+      >
         <Box sx={{
-          p: 1.6, mb: 1.2, borderRadius: "14px",
-          bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.12 : 0.055),
-          border: "1px solid", borderColor: alpha(theme.palette.primary.main, 0.12),
+          p: 1.35,
+          mb: 0.8,
+          borderRadius: "13px",
+          background: theme.palette.mode === "dark"
+            ? "linear-gradient(135deg, rgba(59,130,246,0.19), rgba(124,58,237,0.085))"
+            : "linear-gradient(135deg, rgba(59,130,246,0.12), rgba(124,58,237,0.055))",
+          backdropFilter: "blur(16px) saturate(145%)",
+          WebkitBackdropFilter: "blur(16px) saturate(145%)",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.075)",
         }}>
           <Stack direction="row" alignItems="center" spacing={1}>
-            <Box sx={{ width: 30, height: 30, display: "grid", placeItems: "center", borderRadius: "9px", bgcolor: "background.paper", color: "primary.main" }}>
+            <Box sx={{
+              width: 30, height: 30, display: "grid", placeItems: "center",
+              borderRadius: "9px",
+              bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.62 : 0.78),
+              color: "primary.main",
+              backdropFilter: "blur(12px)",
+            }}>
               <SupportAgentRoundedIcon sx={{ fontSize: 18 }} />
             </Box>
             <Box sx={{ minWidth: 0 }}>
@@ -500,9 +580,12 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
   if (legacyTabPath) return <Navigate to={legacyTabPath} replace />;
 
   const navButtonSx = {
-    width: 36, height: 36, borderRadius: "9px",
-    border: "1px solid", borderColor: "divider",
-    color: "text.secondary", bgcolor: "background.paper",
+    width: 36, height: 36, borderRadius: "11px",
+    color: "text.secondary",
+    bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.36 : 0.48),
+    backdropFilter: "blur(14px) saturate(150%)",
+    WebkitBackdropFilter: "blur(14px) saturate(150%)",
+    "&:hover": { bgcolor: alpha(theme.palette.primary.main, 0.12), color: "primary.main" },
   };
 
   const header = (
@@ -512,12 +595,47 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
         position: "relative",
         zIndex: theme.zIndex.appBar,
         display: "flex", alignItems: "center", gap: 1.5,
-        minHeight: { xs: 62, sm: 70 },
+        isolation: "isolate",
+        overflow: "hidden",
+        minHeight: { xs: 62, sm: 68 },
         flexShrink: 0,
-        px: { xs: 1.5, sm: 2.5, lg: 3.25 },
-        borderBottom: "1px solid", borderColor: "divider",
-        bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.9 : 0.88),
-        backdropFilter: "blur(18px)",
+        mt: { xs: 0.75, sm: 1 },
+        mx: { xs: 0.75, sm: 1.15 },
+        px: { xs: 1.1, sm: 2, lg: 2.75 },
+        borderRadius: { xs: "15px", sm: "19px" },
+        border: "1px solid",
+        borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.085 : 0.065),
+        background: theme.palette.mode === "dark"
+          ? "linear-gradient(110deg, rgba(27,41,65,0.76), rgba(17,27,44,0.55) 54%, rgba(24,39,62,0.68))"
+          : "linear-gradient(110deg, rgba(255,255,255,0.88), rgba(238,245,255,0.68) 54%, rgba(255,255,255,0.8))",
+        backdropFilter: "blur(30px) saturate(180%)",
+        WebkitBackdropFilter: "blur(30px) saturate(180%)",
+        boxShadow: theme.palette.mode === "dark"
+          ? "0 16px 42px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.08)"
+          : "0 16px 42px rgba(34,54,88,0.10), inset 0 1px 0 rgba(255,255,255,0.8)",
+        "&::before": {
+          content: '""',
+          position: "absolute",
+          inset: 0,
+          borderRadius: "inherit",
+          pointerEvents: "none",
+          background: theme.palette.mode === "dark"
+            ? "linear-gradient(105deg, rgba(255,255,255,0.085), transparent 29%, rgba(96,165,250,0.07) 71%, transparent)"
+            : "linear-gradient(105deg, rgba(255,255,255,0.92), transparent 30%, rgba(96,165,250,0.09) 73%, transparent)",
+        },
+        "&::after": {
+          content: '""',
+          position: "absolute",
+          width: 260,
+          height: 110,
+          insetInlineEnd: "14%",
+          top: -95,
+          borderRadius: "50%",
+          filter: "blur(34px)",
+          pointerEvents: "none",
+          bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.17 : 0.12),
+        },
+        "& > *": { position: "relative", zIndex: 1 },
       }}
     >
       <Tooltip title={t("Open menu")}>
@@ -540,12 +658,10 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             placeItems: "center",
             borderRadius: "12px",
             color: "primary.main",
-            bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.09),
-            border: "1px solid",
-            borderColor: alpha(theme.palette.primary.main, 0.18),
+            bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.11),
             boxShadow: theme.palette.mode === "dark"
-              ? "inset 0 1px 0 rgba(255,255,255,0.035)"
-              : "inset 0 1px 0 rgba(255,255,255,0.7)",
+              ? "inset 0 1px 0 rgba(255,255,255,0.075), 0 5px 15px rgba(0,0,0,0.14)"
+              : "inset 0 1px 0 rgba(255,255,255,0.85), 0 5px 15px rgba(49,86,145,0.07)",
           }}
         >
           <PageIcon sx={{ fontSize: { xs: 19, sm: 21 } }} />
@@ -576,7 +692,10 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
           display: { xs: "none", sm: "inline-flex" },
           maxWidth: 190, height: 36, borderRadius: "9px",
           fontWeight: 850, fontSize: 11.5, cursor: "pointer",
-          borderColor: "divider", bgcolor: "background.paper",
+          borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.08 : 0.055),
+          bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.38 : 0.5),
+          backdropFilter: "blur(14px) saturate(150%)",
+          WebkitBackdropFilter: "blur(14px) saturate(150%)",
           "& .MuiChip-icon": { color: "primary.main", fontSize: 17 },
         }}
       />
@@ -624,6 +743,11 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
           maxHeight: "100dvh",
           overflow: "hidden",
           bgcolor: "background.default",
+          backgroundImage: `url("${theme.palette.mode === "dark" ? "/dashboard-ambient-dark.svg" : "/dashboard-ambient-light.svg"}")`,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+          backgroundAttachment: "fixed",
           color: "text.primary",
         }}
       >
@@ -649,8 +773,12 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
           alignSelf: "stretch",
           width: SIDEBAR_WIDTH, minWidth: SIDEBAR_WIDTH, flex: "0 0 " + SIDEBAR_WIDTH + "px",
           height: "100%", minHeight: 0, maxHeight: "100%", overflow: "hidden",
-          borderInlineEnd: "1px solid", borderColor: "divider",
-          bgcolor: theme.palette.mode === "dark" ? alpha(theme.palette.background.paper, 0.96) : "#fbfcff",
+          borderInlineEnd: "1px solid",
+          borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.07 : 0.045),
+          bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.13 : 0.18),
+          backgroundImage: "none",
+          backdropFilter: "blur(8px) saturate(115%)",
+          WebkitBackdropFilter: "blur(8px) saturate(115%)",
         }}
       >
         <SidebarContent />
@@ -679,27 +807,14 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             "& .MuiPaper-root .MuiPaper-root": {
               borderRadius: V1_RADIUS.nested,
             },
-            "& .dashboard-page-toolbar": {
-              border: "1px solid",
-              borderColor: alpha(theme.palette.divider, theme.palette.mode === "dark" ? 0.9 : 0.82),
-              borderRadius: V1_RADIUS.surface,
-              bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.94 : 0.92),
-              boxShadow: theme.palette.mode === "dark"
-                ? "0 5px 18px rgba(0,0,0,0.14)"
-                : "0 5px 18px rgba(15,23,42,0.035)",
-              backdropFilter: "blur(14px)",
-            },
-            "& .dashboard-page-toolbar .MuiOutlinedInput-root": {
-              bgcolor: "action.hover",
-              transition: "background-color 140ms ease, box-shadow 140ms ease",
-              "&:hover": { bgcolor: "action.selected" },
-              "&.Mui-focused": { bgcolor: "background.paper" },
-            },
             "& .MuiPaper-outlined": {
-              borderColor: alpha(theme.palette.divider, theme.palette.mode === "dark" ? 0.9 : 0.86),
+              borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.075 : 0.055),
+              backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.48 : 0.62),
+              backdropFilter: "blur(16px) saturate(145%)",
+              WebkitBackdropFilter: "blur(16px) saturate(145%)",
               boxShadow: theme.palette.mode === "dark"
-                ? "0 2px 10px rgba(0,0,0,0.14)"
-                : "0 2px 10px rgba(15,23,42,0.035)",
+                ? "0 8px 24px rgba(0,0,0,0.13), inset 0 1px 0 rgba(255,255,255,0.025)"
+                : "0 8px 24px rgba(39,61,97,0.045), inset 0 1px 0 rgba(255,255,255,0.42)",
             },
             "& .MuiCard-root": {
               borderRadius: V1_RADIUS.surface,
@@ -755,7 +870,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             "& .MuiDialogActions-root": { px: { xs: 2.25, sm: 3 }, pb: 2.5, gap: 0.75 },
             "& .MuiOutlinedInput-root": {
               borderRadius: V1_RADIUS.field,
-              bgcolor: "background.paper",
+              bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.58 : 0.72),
+              backdropFilter: "blur(10px)",
               transition: "box-shadow 140ms ease, border-color 140ms ease",
               "&.Mui-focused": { boxShadow: (theme) => "0 0 0 3px " + alpha(theme.palette.primary.main, 0.12) },
             },
