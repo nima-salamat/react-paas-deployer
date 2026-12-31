@@ -17,7 +17,7 @@ import DeveloperBoardRoundedIcon from "@mui/icons-material/DeveloperBoardRounded
 import apiRequest from "../customHooks/apiRequest";
 import PlatformIcon from "../plans/PlatformIcon.jsx";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
-import DeploymentPathSwitcher from "./DeploymentPathSwitcher.jsx";
+import DeploymentWorkspaceBar from "./DeploymentWorkspaceBar.jsx";
 
 const CreateServiceWizard = lazy(() => import("../plans/CreateDeploymentModal.jsx"));
 const API_ROOT = ("https://" + String(import.meta.env.VITE_API_BASE || "").replace(/^https?:\/\//, "")).replace(/\/+$/, "");
@@ -496,33 +496,29 @@ export default function DeploymentPlans() {
             </Stack>
           </Stack>
 
-          <Paper variant="outlined" sx={{ p: { xs: 1.15, sm: 1.35 }, borderRadius: 2.75, minWidth: 0 }}>
-            <Stack direction={{ xs: "column", md: "row" }} alignItems={{ xs: "stretch", md: "center" }} justifyContent="space-between" gap={1.25}>
-              <DeploymentPathSwitcher value="project" />
-
-              <Stack direction="row" alignItems="center" gap={0.75} flexWrap="wrap">
-                <Typography variant="caption" color="text.secondary" fontWeight={800}>
-                  {t("Resource type")}:
-                </Typography>
-                <ToggleButtonGroup
-                  exclusive
-                  size="small"
-                  value={resourceKind}
-                  onChange={chooseResourceKind}
-                  aria-label={t("Resource type")}
-                  sx={{
-                    "& .MuiToggleButton-root": {
-                      px: 1.2, py: 0.45, fontSize: 11.5,
-                      fontWeight: 800, textTransform: "none",
-                    },
-                  }}
-                >
-                  <ToggleButton value="app">{t("Application")}</ToggleButton>
-                  <ToggleButton value="db">{t("Database")}</ToggleButton>
-                </ToggleButtonGroup>
-              </Stack>
+          <DeploymentWorkspaceBar value="project">
+            <Stack direction="row" alignItems="center" justifyContent="flex-end" gap={0.75} flexWrap="wrap" sx={{ width: { xs: "100%", sm: "auto" } }}>
+              <Typography variant="caption" color="text.secondary" fontWeight={800}>
+                {t("Resource type")}:
+              </Typography>
+              <ToggleButtonGroup
+                exclusive
+                size="small"
+                value={resourceKind}
+                onChange={chooseResourceKind}
+                aria-label={t("Resource type")}
+                sx={{
+                  "& .MuiToggleButton-root": {
+                    px: 1.2, py: 0.45, fontSize: 11.5,
+                    fontWeight: 800, textTransform: "none",
+                  },
+                }}
+              >
+                <ToggleButton value="app">{t("Application")}</ToggleButton>
+                <ToggleButton value="db">{t("Database")}</ToggleButton>
+              </ToggleButtonGroup>
             </Stack>
-          </Paper>
+          </DeploymentWorkspaceBar>
 
           {createdService ? (
             <Alert
@@ -575,9 +571,7 @@ export default function DeploymentPlans() {
                   <MenuItem key={item} value={item}>{item.toUpperCase()}</MenuItem>
                 ))}
               </TextField>
-              <IconButton onClick={() => loadPlans(true)} disabled={loading || refreshing} aria-label={t("Refresh plans")} sx={{ width: 40, height: 40, flexShrink: 0, border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
-                {refreshing ? <CircularProgress size={18} /> : <RefreshRoundedIcon fontSize="small" />}
-              </IconButton>
+              
             </Stack>
           </Stack>
 
@@ -608,7 +602,21 @@ export default function DeploymentPlans() {
               {[0,1,2,3,4,5].map((key) => <Skeleton key={key} variant="rounded" height={242} />)}
             </Box>
           ) : filteredPlans.length ? (
-            <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))", xl: "repeat(3,minmax(0,1fr))" }, gap: 1.35, alignItems: "stretch" }}>
+            <Box
+              sx={{
+                display: "grid",
+                gridTemplateColumns: filteredPlans.length === 1
+                  ? { xs: "1fr", md: "minmax(0, 760px)" }
+                  : filteredPlans.length === 2
+                    ? { xs: "1fr", sm: "repeat(2,minmax(0,1fr))" }
+                    : { xs: "1fr", sm: "repeat(2,minmax(0,1fr))", xl: "repeat(3,minmax(0,1fr))" },
+                maxWidth: filteredPlans.length === 1 ? 760 : filteredPlans.length === 2 ? 1120 : "none",
+                width: "100%",
+                mx: "auto",
+                gap: 1.5,
+                alignItems: "stretch",
+              }}
+            >
               {filteredPlans.map((plan) => (
                 <PlanCard key={planId(plan)} plan={plan} mode="project" onSelect={selectPlan} t={t} locale={locale} />
               ))}
