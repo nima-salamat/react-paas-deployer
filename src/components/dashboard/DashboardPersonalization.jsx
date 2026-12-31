@@ -30,12 +30,12 @@ function SurfacePreview({ surface, globalBlur, mode }) {
     ? "linear-gradient(135deg, rgba(255,255,255,0.12), rgba(23,37,59,0.72) 56%, rgba(67,94,140,0.12))"
     : "linear-gradient(135deg, rgba(255,255,255,0.9), rgba(224,235,250,0.76) 56%, rgba(113,151,210,0.18))";
   const shadow = surface.style === "floating"
-    ? "0 9px 20px rgba(15,32,58,0.18), inset 0 1px 0 rgba(255,255,255,0.75)"
+    ? "inset 0 1px 0 rgba(255,255,255,0.92), inset 0 -1px 0 rgba(40,65,100,0.05)"
     : surface.style === "edge-lit"
-      ? "0 0 0 1px rgba(125,170,255,0.24), inset 0 1px 0 rgba(255,255,255,0.88)"
+      ? "inset 0 0 0 1px rgba(125,170,255,0.24), inset 0 1px 0 rgba(255,255,255,0.88)"
       : surface.style === "layered"
-        ? "0 7px 16px rgba(15,32,58,0.13), inset 0 1px 0 rgba(255,255,255,0.82), inset 0 -1px 0 rgba(40,65,100,0.08)"
-        : "0 5px 13px rgba(15,32,58,0.1), inset 0 1px 0 rgba(255,255,255,0.74)";
+        ? "inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(40,65,100,0.08)"
+        : "inset 0 1px 0 rgba(255,255,255,0.82), inset 0 -1px 0 rgba(40,65,100,0.05)";
 
   return (
     <Box aria-hidden="true" sx={{
