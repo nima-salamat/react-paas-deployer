@@ -14,6 +14,7 @@ export default function ServicePlatformBadge({
   typeLabel = "Application",
   isDatabase = false,
   isReadyApp = false,
+  iconSize = 16,
 }) {
   const visiblePlatform = String(platformLabel || platformKey || "Unknown platform");
 
@@ -53,7 +54,7 @@ export default function ServicePlatformBadge({
       <PlatformIcon
         platformKey={platformKey || visiblePlatform}
         label={visiblePlatform}
-        size={16}
+        size={iconSize}
       />
       <Box sx={{ minWidth: 0, flex: 1, overflow: "hidden" }}>
         <Typography
