@@ -570,7 +570,7 @@ test("dashboard theme, cursor selection, service identity badges and wizard icon
   assert.ok(networks.includes('{pageCount > 1 && (\n          <Stack'));
   assert.ok(networks.includes('{tr("Page")}'));
   assert.ok(networks.includes('{tr("Networks")}'));
-  assert.match(networks, /bgcolor: pageCount > 1 \\? "background.paper" : "transparent"/);
+  assert.ok(networks.includes('bgcolor: pageCount > 1 ? "background.paper" : "transparent"'));
   assert.doesNotMatch(networks, /pageCount > 1 && !loading/);
   assert.match(volumes, /const PAGE_SIZE = 10/);
   assert.match(volumes, /page_size: String\(PAGE_SIZE\)/);
@@ -584,7 +584,7 @@ test("dashboard theme, cursor selection, service identity badges and wizard icon
   assert.ok(volumes.includes('{pageCount > 1 && (\n          <Stack'));
   assert.ok(volumes.includes('{tr("Page")}'));
   assert.ok(volumes.includes('{tr("Volumes")}'));
-  assert.match(volumes, /bgcolor: pageCount > 1 \\? "background.paper" : "transparent"/);
+  assert.ok(volumes.includes('bgcolor: pageCount > 1 ? "background.paper" : "transparent"'));
   assert.doesNotMatch(volumes, /pageCount > 1 && !loading/);
   assert.match(wizard, /HubIcon/);
   assert.match(wizard, /VolumeIcon/);
