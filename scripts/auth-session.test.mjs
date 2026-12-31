@@ -550,7 +550,8 @@ test("home and dashboard navbars hydrate from the previous profile before refres
   assert.match(profileContext, /normalizeProfiles\(readProfileCache\(initialScope\) \|\| \[\]\)/);
   assert.match(profileContext, /writeProfileCache\(scope, list\)/);
   assert.match(profileContext, /activeScopeRef\.current === scope && getAuthCacheScope\(\) === scope/);
-  assert.match(dashboardNavbar, /useProfiles\(\)/);
+  assert.match(dashboardNavbar, /<AccountMenu/);
+  assert.doesNotMatch(dashboardNavbar, /useProfiles\(\)/);
   assert.match(accountMenu, /useProfiles\(\)/);
   assert.match(accountMenu, /resolveProfileImageUrl\(currentProfile\)/);
 });
