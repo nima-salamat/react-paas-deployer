@@ -311,7 +311,7 @@ export default function DashboardNavbar({
             </Tooltip>
 
             <AccountMenu
-              profilePath={dashboardBase + "/profile"}
+              profilePath="/dashboard/profile"
               hideProfile={profileMode || location.pathname.startsWith("/dashboard/profile")}
               size={34}
               tooltip={profileName}
