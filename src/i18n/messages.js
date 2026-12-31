@@ -82,6 +82,7 @@ const fa = {
   "Cancel": "لغو",
   "Account": "حساب کاربری",
   "Account menu": "منوی حساب کاربری",
+  "Open usage and billing": "مشاهدهٔ مصرف و صورت‌حساب",
   "My profile": "پروفایل من",
   "My Profile": "پروفایل من",
   "Users & access": "کاربران و دسترسی‌ها",
