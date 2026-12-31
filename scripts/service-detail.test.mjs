@@ -457,9 +457,10 @@ test("service detail uses semantic resource icons and distinct navigation action
   for (const content of [overview, settings, editDialog, serviceItem]) {
     assert.match(content, /LuHardDrive/);
   }
-  for (const content of [overview, settings, mobileHeader, mobileNav]) {
+  for (const content of [overview, settings, mobileHeader]) {
     assert.match(content, /VolumeIcon/);
   }
+  assert.doesNotMatch(mobileNav, /VolumeIcon|HubIcon|statusLabel|selectedDeploy|networkName|volumeCount|deployCount/);
   for (const content of [overview, settings, serviceItem]) {
     assert.match(content, /LuDatabase/);
   }
@@ -633,6 +634,22 @@ test("database provider services hide the consumer-side Databases settings secti
     settings,
     /isDatabaseService\s*\? \["network", "volume", "plan", "danger-zone"\]/,
   );
+});
+
+test("Service Detail navigation clears the fixed navbar and shows only section links", () => {
+  const sidebar = read("src/components/service_detail/components/TabSidebar.jsx");
+  const mobileNav = read("src/components/service_detail/components/MobileNavFab.jsx");
+  const detail = read("src/components/service_detail/ServiceDetail.jsx");
+
+  assert.match(sidebar, /position: "sticky"/);
+  assert.match(sidebar, /top: 92/);
+  assert.ok(sidebar.includes('maxHeight: "calc(100dvh - 108px)"'));
+  assert.match(sidebar, /<Tabs/);
+  assert.doesNotMatch(sidebar, /service_host|selectedDeploy|serviceRunning|deployCount|volumeCount|networkName|<Chip|<Stack|Deploys|Volumes|Network/);
+  assert.doesNotMatch(mobileNav, /service\\?\\.name|selectedDeploy|serviceRunning|networkName|volumeCount|deployCount|<Chip|<Badge|HubIcon|VolumeIcon/);
+  assert.match(mobileNav, /Service sections/);
+  assert.doesNotMatch(detail, /<TabSidebar[\\s\\S]*?service=\\{service\\}/);
+  assert.doesNotMatch(detail, /<MobileNavFab[\\s\\S]*?selectedDeploy=\\{selectedDeploy\\}/);
 });
 
 test("service owners can manage shares and granular rules from Service Detail", () => {

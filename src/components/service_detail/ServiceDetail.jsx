@@ -2147,12 +2147,6 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
               activeTab={activeTab}
               setActiveTab={handleServiceTabChange}
               allowedTabs={allowedTabs}
-              service={service}
-              selectedDeploy={selectedDeploy}
-              deployCount={deployCount}
-              volumeCount={volumeCount}
-              networkName={networkName}
-              serviceRunning={serviceRunning}
             />
           </Box>
         ) : null}
@@ -2394,12 +2388,6 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
             allowedTabs={allowedTabs}
             activeTab={activeTab}
             setActiveTab={handleServiceTabChange}
-            service={service}
-            selectedDeploy={selectedDeploy}
-            deployCount={deployCount}
-            volumeCount={volumeCount}
-            networkName={networkName}
-            serviceRunning={serviceRunning}
             glassTokens={detailGlass}
           />
         ) : null}
