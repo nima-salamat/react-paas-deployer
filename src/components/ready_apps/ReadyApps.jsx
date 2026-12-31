@@ -318,10 +318,10 @@ export default function ReadyApps() {
               component="h1"
               sx={{ fontSize: { xs: 30, md: 42 }, lineHeight: 1.05, fontWeight: 950, letterSpacing: "-.045em" }}
             >
-              App Library
+              {isPlanCatalog ? "Ready App catalog" : "App Library"}
             </Typography>
             <Typography color="text.secondary" sx={{ mt: 1, maxWidth: 520 }}>
-              Pick an app. Configure it. Ship it.
+              {isPlanCatalog ? "Choose a curated application. Your selected resource plan will be assigned to a compatible component." : "Pick an app. Configure it. Ship it."}
             </Typography>
           </Box>
 
