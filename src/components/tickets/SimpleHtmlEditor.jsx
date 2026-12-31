@@ -142,6 +142,7 @@ export default function SimpleHtmlEditor({
   compact = true,
   showToolbarToggle = true,
   defaultExpanded = false,
+  unstyled = false,
 }) {
   const ref = useRef(null);
   const lastHtml = useRef(value || "");
@@ -1290,13 +1291,22 @@ export default function SimpleHtmlEditor({
 
   return (
     <Paper
-      variant="outlined"
+      variant={unstyled ? undefined : "outlined"}
+      elevation={0}
       sx={{
         opacity: disabled ? 0.6 : 1,
         flex: 1,
         minWidth: 0,
-        borderRadius: compact ? 1 : 1,
+        border: unstyled ? 0 : undefined,
+        borderRadius: compact ? "12px" : "12px",
+        bgcolor: unstyled ? "transparent" : "background.paper",
+        backgroundImage: "none",
+        boxShadow: "none",
         overflow: "hidden",
+        "&:focus-within": unstyled ? undefined : {
+          borderColor: "primary.main",
+          boxShadow: "0 0 0 2px rgba(47,102,255,0.08)",
+        },
       }}
     >
       {showToolbarToggle && (

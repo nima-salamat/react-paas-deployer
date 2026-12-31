@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Box, Chip, CircularProgress, Stack, Typography, Alert, IconButton, alpha,
 } from "@mui/material";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import apiRequest from "../customHooks/apiRequest";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
@@ -21,6 +21,9 @@ export default function TicketDetail() {
   const { t: tr } = useLocale();
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isV1DashboardRoute = location.pathname.startsWith("/dashboard/v1/");
+  const ticketsPath = isV1DashboardRoute ? "/dashboard/v1/tickets" : "/dashboard/tickets";
   const { subscribe, send, connected, userId } = useTicketNotify();
   const [ticket, setTicket] = useState(null);
   const [initialLoading, setInitialLoading] = useState(true);
@@ -182,7 +185,7 @@ export default function TicketDetail() {
 
   if (initialLoading) {
     return (
-      <Box display="flex" justifyContent="center" py={8}>
+      <Box sx={{ flex: 1, minHeight: 0, display: "grid", placeItems: "center" }}>
         <CircularProgress />
       </Box>
     );
@@ -190,7 +193,7 @@ export default function TicketDetail() {
 
   if (error && !ticket) {
     return (
-      <Box p={3}>
+      <Box sx={{ flex: 1, minHeight: 0, p: 3 }}>
         <Alert severity="error">{tr(error)}</Alert>
       </Box>
     );
@@ -200,20 +203,31 @@ export default function TicketDetail() {
 
   return (
     <Box
+      data-dashboard-surface="ticket-panel"
       sx={{
-        height: {
+        height: isV1DashboardRoute ? "100%" : {
           xs: "calc(100dvh - 56px)",
           sm: "calc(100dvh - 62px)",
           md: "calc(100dvh - 80px)",
         },
-        maxWidth: 900,
+        maxHeight: isV1DashboardRoute ? "100%" : undefined,
+        flex: "1 1 auto",
+        minHeight: 0,
+        width: "100%",
+        maxWidth: 1120,
         mx: "auto",
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
         boxSizing: "border-box",
-        pb: "calc(12px + env(safe-area-inset-bottom, 0px))",
-        bgcolor: "background.default",
+        border: "1px solid",
+        borderColor: "divider",
+        borderRadius: { xs: 0, sm: "16px" },
+        bgcolor: (theme) => alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.58 : 0.72),
+        backgroundImage: "none",
+        backdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
+        WebkitBackdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
+        boxShadow: "0 12px 34px rgba(15,23,42,0.07)",
       }}
     >
       {/* Header */}
@@ -226,11 +240,12 @@ export default function TicketDetail() {
           py: 1,
           borderBottom: 1,
           borderColor: "divider",
-          bgcolor: "background.paper",
+          bgcolor: (theme) => alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.38 : 0.58),
           flexShrink: 0,
+          minHeight: 60,
         }}
       >
-        <IconButton onClick={() => navigate("/dashboard/tickets")} size="small" aria-label={tr("Back to tickets")}><ArrowBackIcon /></IconButton>
+        <IconButton onClick={() => navigate(ticketsPath)} size="small" aria-label={tr("Back to tickets")}><ArrowBackIcon /></IconButton>
         <Box flex={1} minWidth={0}>
           <Typography variant="subtitle1" fontWeight={700} noWrap>{ticket.subject}</Typography>
           <Typography variant="caption" color="text.secondary">
@@ -251,8 +266,12 @@ export default function TicketDetail() {
         sx={{
           flex: 1,
           minHeight: 0,
-          overflow: "auto",
-          px: 1,
+          overflowY: "auto",
+          overflowX: "hidden",
+          overscrollBehaviorY: "contain",
+          WebkitOverflowScrolling: "touch",
+          scrollbarWidth: "thin",
+          px: { xs: 1, sm: 1.5 },
           py: 1.5,
           display: "flex",
           flexDirection: "column",
@@ -268,11 +287,20 @@ export default function TicketDetail() {
         })}
       </Box>
 
-      {/* Composer */}
-      {ticket.status === "closed" ? (
-        <Alert severity="info" sx={{ borderRadius: "12px", mx: { xs: 1, sm: 1.5 }, mt: 1, flexShrink: 0 }}>{tr("This ticket is closed.")}</Alert>
-      ) : (
-        <Box sx={{ flexShrink: 0, mx: { xs: 1, sm: 1.5 }, mt: 1 }}>
+      {/* The footer stays in the layout; only the transcript above it scrolls. */}
+      <Box
+        sx={{
+          flexShrink: 0,
+          p: { xs: 1, sm: 1.25 },
+          pb: "calc(10px + env(safe-area-inset-bottom, 0px))",
+          borderTop: 1,
+          borderColor: "divider",
+          bgcolor: (theme) => alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.28 : 0.44),
+        }}
+      >
+        {ticket.status === "closed" ? (
+          <Alert severity="info" sx={{ borderRadius: "12px" }}>{tr("This ticket is closed.")}</Alert>
+        ) : (
           <ChatComposer
             value={reply}
             onChange={setReply}
@@ -281,8 +309,8 @@ export default function TicketDetail() {
             onSend={sendReply}
             sending={sending}
           />
-        </Box>
-      )}
+        )}
+      </Box>
     </Box>
   );
 }

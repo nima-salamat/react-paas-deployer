@@ -62,13 +62,21 @@ export default function ChatComposer({
 
   return (
     <Box
+      data-dashboard-surface="ticket-composer"
       sx={{
         minWidth: 0,
         border: 1,
         borderColor: "divider",
-        borderRadius: 2.5,
+        borderRadius: "18px",
         bgcolor: "background.paper",
         backgroundImage: "none",
+        backdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
+        WebkitBackdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
+        transition: "border-color 150ms ease, box-shadow 150ms ease",
+        "&:focus-within": {
+          borderColor: "primary.main",
+          boxShadow: (theme) => `0 0 0 3px ${theme.palette.mode === "dark" ? "rgba(138,180,255,0.16)" : "rgba(47,102,255,0.12)"}`,
+        },
         boxShadow: (theme) => theme.palette.mode === "dark"
           ? "0 8px 28px rgba(0,0,0,.24)"
           : "0 8px 28px rgba(15,23,42,.08)",
@@ -81,9 +89,9 @@ export default function ChatComposer({
         onRemove={(i) => onFilesChange?.((files || []).filter((_, idx) => idx !== i))}
         onClear={() => onFilesChange?.([])}
       />
-      <Stack direction="row" alignItems="flex-end" gap={0.5}>
+      <Stack direction="row" alignItems="center" gap={0.75}>
         <Tooltip title="Attach">
-          <IconButton component="label" disabled={disabled || sending} size="medium" sx={{ mb: 0.25 }}>
+          <IconButton component="label" disabled={disabled || sending} size="medium" sx={{ width: 40, height: 40, flexShrink: 0 }}>
             <AttachFileIcon />
             <input
               hidden
@@ -99,10 +107,11 @@ export default function ChatComposer({
           value={value}
           onChange={scheduleChange}
           placeholder={placeholder}
-          minHeight={40}
-          maxHeight={120}
+          minHeight={42}
+          maxHeight={148}
           disabled={disabled || sending}
           compact
+          unstyled
           showToolbarToggle
         />
 
@@ -114,7 +123,9 @@ export default function ChatComposer({
               onClick={handleSend}
               size="medium"
               sx={{
-                mb: 0.25,
+                width: 40,
+                height: 40,
+                flexShrink: 0,
                 bgcolor: canSend ? "primary.main" : undefined,
                 color: canSend ? "primary.contrastText" : undefined,
                 "&:hover": { bgcolor: canSend ? "primary.dark" : undefined },

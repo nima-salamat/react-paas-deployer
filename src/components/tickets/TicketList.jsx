@@ -5,7 +5,7 @@ import {
   TextField, Typography, Pagination, Alert,
 } from "@mui/material";
 import FiberManualRecordIcon from "@mui/icons-material/FiberManualRecord";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import apiRequest from "../customHooks/apiRequest";
 import { TICKETS_API } from "./api";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
@@ -38,6 +38,8 @@ export default function TicketList() {
   const { t: tr } = useLocale();
   const { subscribe, connected } = useTicketNotify();
   const navigate = useNavigate();
+  const location = useLocation();
+  const ticketsPath = location.pathname.startsWith("/dashboard/v1/") ? "/dashboard/v1/tickets" : "/dashboard/tickets";
   const [tickets, setTickets] = useState([]);
   const [initialLoading, setInitialLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -107,7 +109,7 @@ export default function TicketList() {
       saveUnread(next);
       return next;
     });
-    navigate(`/dashboard/tickets/${id}`);
+    navigate(`${ticketsPath}/${id}`);
   };
 
   return (
@@ -122,7 +124,7 @@ export default function TicketList() {
         </Box>
         <Button
           variant="contained"
-          onClick={() => navigate("/dashboard/tickets/new")}
+          onClick={() => navigate(`${ticketsPath}/new`)}
           sx={{ minHeight: 44, width: { xs: "100%", sm: "auto" } }}
         >
           New ticket
@@ -130,9 +132,14 @@ export default function TicketList() {
       </Stack>
 
       <Paper
-        
+        data-dashboard-surface="ticket-panel"
         variant="outlined"
-        sx={{ p: { xs: 1, sm: 1.25 }, mb: 2 }}
+        sx={{
+          p: { xs: 1.25, sm: 1.5 },
+          mb: 2,
+          backdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
+          WebkitBackdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
+        }}
       >
         <Stack direction={{ xs: "column", md: "row" }} gap={1.25} alignItems="center">
           <TextField size="small" label={tr("Search")} value={search} onChange={(e) => { setPage(1); setSearch(e.target.value); }} fullWidth />
@@ -158,7 +165,18 @@ export default function TicketList() {
       {initialLoading ? (
         <Box display="flex" justifyContent="center" py={6}><CircularProgress /></Box>
       ) : (
-        <Paper variant="outlined" sx={{ position: "relative", opacity: refreshing ? 0.85 : 1, transition: "opacity .2s", overflow: "hidden" }}>
+        <Paper
+          data-dashboard-surface="ticket-panel"
+          variant="outlined"
+          sx={{
+            position: "relative",
+            opacity: refreshing ? 0.85 : 1,
+            transition: "opacity .2s",
+            overflow: "hidden",
+            backdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
+            WebkitBackdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
+          }}
+        >
           {refreshing && (
             <Box sx={{ position: "absolute", top: 8, right: 8, zIndex: 1 }}>
               <CircularProgress size={18} />

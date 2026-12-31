@@ -759,3 +759,45 @@ test("common formatting stays visible while advanced tools are collapsible", () 
   assert.match(source, /aria-label="Block style"/);
   assert.match(source, /onClick=\{\(\) => toggleInlineFormat\("bold"\)\}/);
 });
+
+
+test("V1 ticket conversation keeps the transcript scrollable and the composer in a fixed footer", () => {
+  const dashboard = read("src/components/dashboard/DashboardV1.jsx");
+  const detail = read("src/components/tickets/TicketDetail.jsx");
+  const composer = read("src/components/tickets/ChatComposer.jsx");
+
+  assert.match(dashboard, /const isTicketDetailRoute =/);
+  assert.match(dashboard, /overflowY: isTicketDetailRoute \? "hidden" : "auto"/);
+  assert.match(dashboard, /px: isServiceDetailRoute \|\| isTicketDetailRoute \? 0/);
+  assert.match(detail, /height: isV1DashboardRoute \? "100%"/);
+  assert.match(detail, /overscrollBehaviorY: "contain"/);
+  assert.match(detail, /The footer stays in the layout; only the transcript above it scrolls/);
+  assert.match(composer, /alignItems="center"/);
+  assert.match(composer, /blur\(var\(--dashboard-card-blur/);
+  assert.match(composer, /data-dashboard-surface="ticket-composer"/);
+  assert.match(composer, /unstyled/);
+});
+
+test("ticket list, creation, and detail preserve the active dashboard route family", () => {
+  const list = read("src/components/tickets/TicketList.jsx");
+  const create = read("src/components/tickets/CreateTicket.jsx");
+  const detail = read("src/components/tickets/TicketDetail.jsx");
+
+  for (const source of [list, create, detail]) {
+    assert.match(source, /location\.pathname\.startsWith\("\/dashboard\/v1\/"\)/);
+    assert.match(source, /\/dashboard\/v1\/tickets/);
+  }
+});
+
+test("ticket panels opt into the dashboard glass treatment without enabling global blur", () => {
+  const dashboard = read("src/components/dashboard/DashboardV1.jsx");
+  const list = read("src/components/tickets/TicketList.jsx");
+  const create = read("src/components/tickets/CreateTicket.jsx");
+  const detail = read("src/components/tickets/TicketDetail.jsx");
+
+  assert.match(dashboard, /data-dashboard-surface="ticket-panel"/);
+  assert.match(dashboard, /data-dashboard-surface="ticket-composer"/);
+  for (const source of [list, create, detail]) {
+    assert.match(source, /data-dashboard-surface="ticket-panel"/);
+  }
+});

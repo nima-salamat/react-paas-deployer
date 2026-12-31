@@ -111,6 +111,22 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     backdropFilter: "blur(var(--dashboard-nav-item-blur)) saturate(var(--dashboard-nav-item-saturation)) !important",
     WebkitBackdropFilter: "blur(var(--dashboard-nav-item-blur)) saturate(var(--dashboard-nav-item-saturation)) !important",
   },
+  '[data-dashboard-version="v1"] [data-dashboard-surface="ticket-panel"]': {
+    borderRadius: "var(--dashboard-card-radius) !important",
+    background: "var(--dashboard-card-background) !important",
+    border: "1px solid var(--dashboard-card-border) !important",
+    backdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
+    WebkitBackdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
+    boxShadow: "var(--dashboard-card-shadow) !important",
+  },
+  '[data-dashboard-version="v1"] [data-dashboard-surface="ticket-composer"]': {
+    borderRadius: "18px !important",
+    background: "var(--dashboard-card-background) !important",
+    border: "1px solid var(--dashboard-card-border) !important",
+    backdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
+    WebkitBackdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
+    boxShadow: "var(--dashboard-card-shadow) !important",
+  },
   '[data-dashboard-version="v1"] main .MuiPaper-outlined:not([data-dashboard-surface]), [data-dashboard-version="v1"] main .MuiCard-root:not([data-dashboard-surface]), [data-dashboard-version="v1"] main .dashboard-glass-card:not([data-dashboard-surface]), [data-dashboard-version="v1"] main .dashboard-interactive-card:not([data-dashboard-surface])': {
     borderRadius: "var(--dashboard-card-radius) !important",
     background: "var(--dashboard-card-background) !important",
@@ -177,6 +193,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const isServiceDetailRoute = location.pathname.startsWith("/dashboard/v1/services/");
+  const isTicketDetailRoute = /^\/dashboard\/v1\/tickets\/[^/]+\/?$/.test(location.pathname)
+    && !location.pathname.endsWith("/new");
   const [balance, setBalance] = useState(null);
   const [appearance, setAppearance] = useState(readDashboardAppearance);
 
@@ -643,8 +661,11 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             minWidth: 0,
             minHeight: 0,
             flex: "1 1 auto",
-            overflowY: "auto",
+            overflowY: isTicketDetailRoute ? "hidden" : "auto",
             overflowX: "hidden",
+            display: isTicketDetailRoute ? "flex" : "block",
+            flexDirection: isTicketDetailRoute ? "column" : undefined,
+            alignItems: isTicketDetailRoute ? "stretch" : undefined,
             overscrollBehaviorY: "contain",
             WebkitOverflowScrolling: "touch",
             scrollbarWidth: "thin",
@@ -684,8 +705,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             "&::-webkit-scrollbar-corner": {
               background: "transparent",
             },
-            px: isServiceDetailRoute ? 0 : { xs: 1.25, sm: 2, lg: 2.5 },
-            py: isServiceDetailRoute ? 0 : { xs: 1.5, sm: 2, lg: 2.5 },
+            px: isServiceDetailRoute || isTicketDetailRoute ? 0 : { xs: 1.25, sm: 2, lg: 2.5 },
+            py: isServiceDetailRoute || isTicketDetailRoute ? 0 : { xs: 1.5, sm: 2, lg: 2.5 },
             boxSizing: "border-box",
             "& .MuiContainer-root": { width: "100%", maxWidth: "none", px: "0 !important" },
             "& .MuiPaper-root": {

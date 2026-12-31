@@ -1,19 +1,28 @@
 import React, { useEffect, useState } from "react";
 import {
-  Box, Button, FormControl, InputLabel, MenuItem, Paper, Select,
-  Stack, TextField, Typography, Alert, CircularProgress, LinearProgress, IconButton, Tooltip,
+  Alert, Box, Button, CircularProgress, FormControl, IconButton, InputLabel,
+  LinearProgress, MenuItem, Paper, Select, Stack, TextField, Tooltip, Typography,
 } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import ConfirmationNumberOutlinedIcon from "@mui/icons-material/ConfirmationNumberOutlined";
+import AttachFileRoundedIcon from "@mui/icons-material/AttachFileRounded";
+import SendRoundedIcon from "@mui/icons-material/SendRounded";
 import apiRequest from "../customHooks/apiRequest";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
 import { TICKETS_API, unwrapData, unwrapList } from "./api";
 import SimpleHtmlEditor, { htmlToPlain } from "./SimpleHtmlEditor";
 import PendingFilesBar from "./PendingFilesBar";
 
+const fieldSx = {
+  "& .MuiOutlinedInput-root": { borderRadius: "12px" },
+};
+
 export default function CreateTicket() {
   const { t: tr } = useLocale();
   const navigate = useNavigate();
+  const location = useLocation();
+  const ticketsPath = location.pathname.startsWith("/dashboard/v1/") ? "/dashboard/v1/tickets" : "/dashboard/tickets";
   const [departments, setDepartments] = useState([]);
   const [services, setServices] = useState([]);
   const [deploys, setDeploys] = useState([]);
@@ -53,7 +62,6 @@ export default function CreateTicket() {
   useEffect(() => { loadOptions(); }, []);
 
   useEffect(() => {
-    if (serviceId === undefined) return;
     (async () => {
       try {
         const params = serviceId ? { service_id: serviceId } : {};
@@ -61,7 +69,7 @@ export default function CreateTicket() {
         const ctx = unwrapData(res) || {};
         setDeploys(ctx.deploys || []);
         setDeployId("");
-      } catch { /* ignore */ }
+      } catch { /* optional context lookup */ }
     })();
   }, [serviceId]);
 
@@ -73,12 +81,13 @@ export default function CreateTicket() {
       setError("Please fill department, subject (min 3 chars) and message.");
       return;
     }
+
     setLoading(true);
     try {
       const form = new FormData();
       form.append("department_id", departmentId);
       form.append("subject", subject.trim());
-      // Keep rich HTML when present; otherwise wrap plain text (always a string)
+
       let raw = body;
       if (raw != null && typeof raw !== "string") {
         if (typeof raw === "object") {
@@ -94,10 +103,11 @@ export default function CreateTicket() {
       form.append("priority", priority);
       if (serviceId) form.append("service_id", serviceId);
       if (deployId) form.append("deploy_id", deployId);
-      files.forEach((f) => form.append("attachments", f));
+      files.forEach((file) => form.append("attachments", file));
+
       const res = await apiRequest({ method: "POST", url: `${TICKETS_API}/`, data: form });
       const ticket = unwrapData(res);
-      navigate(`/dashboard/tickets/${ticket.id}`);
+      navigate(`${ticketsPath}/${ticket.id}`);
     } catch (err) {
       setError(err?.response?.data?.message || "Failed to create ticket");
     } finally {
@@ -107,106 +117,221 @@ export default function CreateTicket() {
 
   if (loadingDeps) {
     return (
-      <Box p={4} display="flex" flexDirection="column" alignItems="center" gap={2}>
-        <CircularProgress />
-        <Typography color="text.secondary">{tr("Loading departments…")}</Typography>
+      <Box sx={{ minHeight: "42vh", display: "grid", placeItems: "center", p: 3 }}>
+        <Stack alignItems="center" spacing={1.5}>
+          <CircularProgress size={28} />
+          <Typography color="text.secondary" variant="body2">{tr("Loading departments…")}</Typography>
+        </Stack>
       </Box>
     );
   }
 
   return (
-    <Box sx={{ p: { xs: 2, md: 3 }, maxWidth: 720, mx: "auto" }}>
-      <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 2 }}>
+    <Box sx={{ p: { xs: 1.5, sm: 2.5 }, maxWidth: 960, mx: "auto" }}>
+      <Stack direction="row" alignItems="center" gap={1.25} sx={{ mb: 2.25 }}>
         <Tooltip title={tr("Back to tickets")}>
-          <IconButton onClick={() => navigate("/dashboard/tickets")} size="small" aria-label={tr("Back to tickets")}>
+          <IconButton
+            onClick={() => navigate(ticketsPath)}
+            aria-label={tr("Back to tickets")}
+            sx={{
+              width: 42,
+              height: 42,
+              border: 1,
+              borderColor: "divider",
+              bgcolor: "background.paper",
+              boxShadow: "0 5px 16px rgba(15,23,42,0.06)",
+            }}
+          >
             <ArrowBackIcon />
           </IconButton>
         </Tooltip>
-        <Box minWidth={0}>
-          <Typography variant="h5" fontWeight={700}>{tr("Create Ticket")}</Typography>
-          <Typography variant="caption" color="text.secondary">{tr("Open a new support ticket")}</Typography>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
+          <Typography variant="h5" fontWeight={850}>{tr("Create Ticket")}</Typography>
+          <Typography variant="body2" color="text.secondary">
+            {tr("Open a new support ticket")}
+          </Typography>
+        </Box>
+        <Box
+          sx={{
+            display: { xs: "none", sm: "grid" },
+            placeItems: "center",
+            width: 44,
+            height: 44,
+            borderRadius: "14px",
+            color: "primary.main",
+            bgcolor: "action.hover",
+          }}
+        >
+          <ConfirmationNumberOutlinedIcon />
         </Box>
       </Stack>
-      <Paper sx={{ p: 3 }} component="form" onSubmit={submit}>
-        {depsError && (
-          <Alert severity="error" sx={{ mb: 2 }} action={<Button color="inherit" size="small" onClick={loadOptions}>{tr("Retry")}</Button>}>
-            {tr(depsError)}
-          </Alert>
-        )}
-        {!depsError && departments.length === 0 && (
-          <Alert severity="warning" sx={{ mb: 2 }}>{tr("No departments available. Ask an admin to create one.")}</Alert>
-        )}
-        {error && <Alert severity="error" sx={{ mb: 2 }}>{tr(error)}</Alert>}
-        <Stack spacing={2.5}>
-          <FormControl fullWidth required>
-            <InputLabel>{tr("Department")}</InputLabel>
-            <Select label={tr("Department")} value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
-              {departments.map((d) => <MenuItem key={d.id} value={d.id}>{d.name}</MenuItem>)}
-            </Select>
-          </FormControl>
-          <FormControl fullWidth>
-            <InputLabel>{tr("Service (optional)")}</InputLabel>
-            <Select label={tr("Service (optional)")} value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
-              <MenuItem value=""><em>{tr("None")}</em></MenuItem>
-              {services.map((s) => <MenuItem key={s.id} value={s.id}>{s.name}</MenuItem>)}
-            </Select>
-          </FormControl>
-          <FormControl fullWidth>
-            <InputLabel>{tr("Deploy (optional)")}</InputLabel>
-            <Select label={tr("Deploy (optional)")} value={deployId} onChange={(e) => setDeployId(e.target.value)}>
-              <MenuItem value=""><em>{tr("None")}</em></MenuItem>
-              {deploys.map((d) => (
-                <MenuItem key={d.id} value={d.id}>
-                  {d.name || d.version || String(d.id).slice(0, 8)}{d.status ? ` · ${d.status}` : ""}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-          <TextField label={tr("Subject")} required value={subject} onChange={(e) => setSubject(e.target.value)} fullWidth inputProps={{ maxLength: 255 }} />
-          <FormControl fullWidth>
-            <InputLabel>{tr("Priority")}</InputLabel>
-            <Select label={tr("Priority")} value={priority} onChange={(e) => setPriority(e.target.value)}>
-              <MenuItem value="low">{tr("Low")}</MenuItem>
-              <MenuItem value="normal">{tr("Normal")}</MenuItem>
-              <MenuItem value="high">{tr("High")}</MenuItem>
-              <MenuItem value="urgent">{tr("Urgent")}</MenuItem>
-            </Select>
-          </FormControl>
+
+      <Paper
+        component="form"
+        onSubmit={submit}
+        variant="outlined"
+        data-dashboard-surface="ticket-panel"
+        sx={{
+          p: { xs: 1.75, sm: 2.5, md: 3 },
+          borderRadius: "18px",
+          backgroundImage: "none",
+          backdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
+          WebkitBackdropFilter: "blur(var(--dashboard-card-blur, 14px)) saturate(145%)",
+          boxShadow: "0 14px 36px rgba(15,23,42,0.07)",
+        }}
+      >
+        <Stack spacing={{ xs: 2.25, sm: 2.75 }}>
           <Box>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 0.75 }}>
-              {tr("Message")}
+            <Typography variant="subtitle1" fontWeight={800}>{tr("Ticket details")}</Typography>
+            <Typography variant="caption" color="text.secondary">
+              {tr("Choose where your request belongs and describe the issue.")}
             </Typography>
-            <SimpleHtmlEditor
-              value={body}
-              onChange={setBody}
-              placeholder={tr("Describe your issue…")}
-              defaultExpanded
-              minHeight={140}
-              maxHeight={320}
-              compact={false}
-              showToolbarToggle
-            />
           </Box>
-          <Box>
-            <Button variant="outlined" component="label" disabled={loading}>
-              {tr("Attach files")}
-              <input
-                hidden
-                type="file"
-                multiple
-                onChange={(e) => setFiles((current) => [...current, ...Array.from(e.target.files || [])])}
+
+          {depsError && (
+            <Alert
+              severity="error"
+              action={<Button color="inherit" size="small" onClick={loadOptions}>{tr("Retry")}</Button>}
+            >
+              {tr(depsError)}
+            </Alert>
+          )}
+          {!depsError && departments.length === 0 && (
+            <Alert severity="warning">{tr("No departments available. Ask an admin to create one.")}</Alert>
+          )}
+          {error && <Alert severity="error">{tr(error)}</Alert>}
+
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" },
+              gap: 1.5,
+            }}
+          >
+            <FormControl fullWidth required size="small" sx={fieldSx}>
+              <InputLabel>{tr("Department")}</InputLabel>
+              <Select label={tr("Department")} value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
+                {departments.map((department) => (
+                  <MenuItem key={department.id} value={department.id}>{department.name}</MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+
+            <FormControl fullWidth size="small" sx={fieldSx}>
+              <InputLabel>{tr("Priority")}</InputLabel>
+              <Select label={tr("Priority")} value={priority} onChange={(e) => setPriority(e.target.value)}>
+                <MenuItem value="low">{tr("Low")}</MenuItem>
+                <MenuItem value="normal">{tr("Normal")}</MenuItem>
+                <MenuItem value="high">{tr("High")}</MenuItem>
+                <MenuItem value="urgent">{tr("Urgent")}</MenuItem>
+              </Select>
+            </FormControl>
+
+            <FormControl fullWidth size="small" sx={fieldSx}>
+              <InputLabel>{tr("Service (optional)")}</InputLabel>
+              <Select label={tr("Service (optional)")} value={serviceId} onChange={(e) => setServiceId(e.target.value)}>
+                <MenuItem value=""><em>{tr("None")}</em></MenuItem>
+                {services.map((service) => <MenuItem key={service.id} value={service.id}>{service.name}</MenuItem>)}
+              </Select>
+            </FormControl>
+
+            <FormControl fullWidth size="small" sx={fieldSx}>
+              <InputLabel>{tr("Deploy (optional)")}</InputLabel>
+              <Select label={tr("Deploy (optional)")} value={deployId} onChange={(e) => setDeployId(e.target.value)}>
+                <MenuItem value=""><em>{tr("None")}</em></MenuItem>
+                {deploys.map((deploy) => (
+                  <MenuItem key={deploy.id} value={deploy.id}>
+                    {deploy.name || deploy.version || String(deploy.id).slice(0, 8)}{deploy.status ? ` · ${deploy.status}` : ""}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Box>
+
+          <TextField
+            label={tr("Subject")}
+            required
+            fullWidth
+            size="small"
+            value={subject}
+            onChange={(e) => setSubject(e.target.value)}
+            inputProps={{ maxLength: 255 }}
+            sx={fieldSx}
+          />
+
+          <Box sx={{ minWidth: 0 }}>
+            <Stack direction="row" alignItems="baseline" justifyContent="space-between" gap={1} sx={{ mb: 0.9 }}>
+              <Typography variant="body2" fontWeight={800}>{tr("Message")}</Typography>
+              <Typography variant="caption" color="text.secondary">{tr("You can format text and attach files.")}</Typography>
+            </Stack>
+            <Box sx={{ border: 1, borderColor: "divider", borderRadius: "14px", overflow: "hidden", bgcolor: "background.paper" }}>
+              <SimpleHtmlEditor
+                value={body}
+                onChange={setBody}
+                placeholder={tr("Describe your issue…")}
+                defaultExpanded
+                minHeight={148}
+                maxHeight={360}
+                compact={false}
+                showToolbarToggle
               />
-            </Button>
+            </Box>
+          </Box>
+
+          <Box>
+            <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
+              <Box sx={{ minWidth: 0 }}>
+                <Typography variant="body2" fontWeight={800}>{tr("Attachments")}</Typography>
+                <Typography variant="caption" color="text.secondary">{tr("Add screenshots or files that help explain the issue.")}</Typography>
+              </Box>
+              <Button
+                component="label"
+                variant="outlined"
+                size="small"
+                startIcon={<AttachFileRoundedIcon />}
+                disabled={loading}
+                sx={{ borderRadius: "10px", flexShrink: 0 }}
+              >
+                {tr("Attach files")}
+                <input
+                  hidden
+                  type="file"
+                  multiple
+                  onChange={(e) => {
+                    setFiles((current) => [...current, ...Array.from(e.target.files || [])].slice(0, 5));
+                    e.target.value = "";
+                  }}
+                />
+              </Button>
+            </Stack>
             <PendingFilesBar
               files={files}
               onRemove={(index) => setFiles((current) => current.filter((_, i) => i !== index))}
               onClear={() => setFiles([])}
             />
           </Box>
-          {loading && <LinearProgress />}
-          <Stack direction="row" gap={2} justifyContent="flex-end">
-            <Button onClick={() => navigate("/dashboard/tickets")}>{tr("Cancel")}</Button>
-            <Button type="submit" variant="contained" disabled={loading || !departments.length}>{tr(loading ? "Creating…" : "Create Ticket")}</Button>
+
+          {loading && <LinearProgress sx={{ borderRadius: 99, height: 5 }} />}
+
+          <Stack
+            direction={{ xs: "column-reverse", sm: "row" }}
+            alignItems={{ xs: "stretch", sm: "center" }}
+            justifyContent="space-between"
+            gap={1.25}
+            sx={{ pt: 1.25, borderTop: 1, borderColor: "divider" }}
+          >
+            <Button onClick={() => navigate(ticketsPath)} color="inherit" disabled={loading}>
+              {tr("Cancel")}
+            </Button>
+            <Button
+              type="submit"
+              variant="contained"
+              disabled={loading || !departments.length}
+              startIcon={<SendRoundedIcon />}
+              sx={{ minHeight: 42, px: 2.5, borderRadius: "12px" }}
+            >
+              {tr(loading ? "Creating…" : "Create Ticket")}
+            </Button>
           </Stack>
         </Stack>
       </Paper>
