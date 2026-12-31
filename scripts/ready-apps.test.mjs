@@ -193,9 +193,9 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.doesNotMatch(readyToolbar, /Refreshing…|>Refresh</);
   assert.doesNotMatch(catalog, /Choose a resource plan first/);
   assert.ok(catalog.includes("const { t, language } = useLocale();"));
-  assert.ok(catalog.includes('<Container maxWidth="lg" sx={{ py: 0 }}>'));
-  assert.ok(catalog.includes("<Stack spacing={1.7}>"));
-  assert.ok(catalog.includes("borderRadius: 2,"));
+  assert.ok(catalog.includes('py: isPlanCatalog ? 0 : { xs: 1.25, md: 1.75 }'));
+  assert.ok(catalog.includes("spacing={isPlanCatalog ? 1.7 : 1.6}"));
+  assert.ok(catalog.includes("borderRadius: isPlanCatalog ? 2 : 2.5"));
   assert.match(plans, /<Drawer\s+anchor="bottom"/);
   assert.match(plans, /platformFilterOpen/);
   assert.match(plans, /display: \{ xs: "inline-flex", sm: "none" \}/);
