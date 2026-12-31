@@ -52,6 +52,7 @@ export default function DashboardNavbar({
   const { t } = useLocale();
   const navigate = useNavigate();
   const location = useLocation();
+  const dashboardBase = location.pathname.startsWith("/dashboard/v1") ? "/dashboard/v1" : "/dashboard";
   const { profiles } = useProfiles();
   const [balance, setBalance] = useState(null);
 
@@ -99,7 +100,7 @@ export default function DashboardNavbar({
   const sectionTitle = useMemo(() => {
     if (serviceDetail) return serviceName || "Service";
     if (profileMode) return "Profile";
-    const p = location.pathname;
+    const p = location.pathname.replace(/^\\/dashboard\\/v1(?=\\/|$)/, "/dashboard");
     if (p.startsWith("/dashboard/ready-apps/installations")) return "Deployed Apps";
     if (p.startsWith("/dashboard/ready-apps")) return "App Library";
     if (p.startsWith("/dashboard/agents")) return "Agents";
@@ -128,7 +129,7 @@ export default function DashboardNavbar({
       onBack();
       return;
     }
-    navigate("/dashboard/services");
+    navigate(dashboardBase + "/services");
   };
 
   const navButtonSx = {
@@ -257,7 +258,7 @@ export default function DashboardNavbar({
               <Box
                 component="button"
                 type="button"
-                onClick={() => navigate("/dashboard/usage")}
+                onClick={() => navigate(dashboardBase + "/usage")}
                 aria-label={balance == null ? t("Open usage and credit") : t("Available credit: ") + formatCredit(balance) + " Toman"}
                 sx={{
                   appearance: "none",
@@ -308,7 +309,7 @@ export default function DashboardNavbar({
             </Tooltip>
 
             <AccountMenu
-              profilePath="/dashboard/profile"
+              profilePath={dashboardBase + "/profile"}
               hideProfile={profileMode || location.pathname.startsWith("/dashboard/profile")}
               size={34}
               tooltip={profileName}
