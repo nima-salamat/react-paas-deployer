@@ -51,7 +51,7 @@ test("agent list uses five-item oldest-first pagination", () => {
   const api = read("src/components/agents/agentApi.js");
 
   assert.match(source, /Pagination/);
-  assert.match(source, /Math\.ceil\(agentCount \/ 5\)/);
+  assert.match(source, /Math\.ceil\(visibleAgentCount \/ 5\)/);
   assert.match(source, /page_size: 5/);
   assert.match(api, /params: \{ page_size: 5, \.\.\.params \}/);
   assert.match(source, /onClick=\{handleRefresh\}/);
@@ -188,6 +188,6 @@ test("resource list pages use compact searchable toolbars without duplicate page
   assert.doesNotMatch(volumes, />\s*Volumes\s*<\/Typography>/);
   assert.match(agents, /placeholder=\{tr\("Search agents by name, description or status…"\)\}/);
   assert.match(agents, /onClick=\{handleRefresh\}/);
-  assert.match(agents, /filteredAgents\.filter/);
+  assert.match(agents, /const filteredAgents = searchedQuery[\s\S]*?agents\.filter/);
   assert.doesNotMatch(agents, />\s*\{tr\("Agents"\)\}\s*<\/Typography>/);
 });
