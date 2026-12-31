@@ -270,7 +270,8 @@ export default function DashboardNavbar({
 
           <Stack direction="row" alignItems="center" spacing={{ xs: 0.4, sm: 0.75 }} sx={{ flexShrink: 0 }}>
             {!serviceDetail && (
-            <Tooltip title={balance == null ? t("Account credit") : `${formatCredit(balance)} ${t("Toman")}`} arrow>
+              <>
+                <Tooltip title={balance == null ? t("Account credit") : `${formatCredit(balance)} ${t("Toman")}`} arrow>
                 <Box
                   component="button"
                   type="button"
@@ -313,11 +314,12 @@ export default function DashboardNavbar({
                 </Box>
               </Tooltip>
               <LanguageSwitcher buttonSx={navButtonSx} />
-              <ThemeMenuButton
-                themeMode={themeMode}
-                onThemeModeChange={onThemeModeChange}
-                buttonSx={navButtonSx}
-              />
+                <ThemeMenuButton
+                  themeMode={themeMode}
+                  onThemeModeChange={onThemeModeChange}
+                  buttonSx={navButtonSx}
+                />
+              </>
             )}
             <Tooltip title={t("Home")}>
               <IconButton size="small" onClick={() => navigate("/")} sx={navButtonSx} aria-label={t("Home")}>
