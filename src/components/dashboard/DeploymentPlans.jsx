@@ -16,6 +16,7 @@ import MemoryRoundedIcon from "@mui/icons-material/MemoryRounded";
 import DeveloperBoardRoundedIcon from "@mui/icons-material/DeveloperBoardRounded";
 import apiRequest from "../customHooks/apiRequest";
 import PlatformIcon from "../plans/PlatformIcon.jsx";
+import ReadyAppBrandMark from "../ready_apps/ReadyAppBrandMark.jsx";
 import AccountTreeRoundedIcon from "@mui/icons-material/AccountTreeRounded";
 import TerminalRoundedIcon from "@mui/icons-material/TerminalRounded";
 import WidgetsRoundedIcon from "@mui/icons-material/WidgetsRounded";
@@ -162,156 +163,183 @@ function PlanCard({ plan, mode, onSelect, t, locale }) {
   );
 }
 
-function ChoiceIllustration({ kind, accent = "primary", compact = false }) {
+const SERVICE_TECH_STACK = [
+  { key: "django", label: "Django" },
+  { key: "nodejs", label: "Node.js" },
+  { key: "react", label: "React" },
+  { key: "docker", label: "Docker" },
+  { key: "python", label: "Python" },
+];
+
+const READY_APP_STACK = [
+  { key: "wordpress", label: "WordPress" },
+  { key: "n8n", label: "n8n" },
+  { key: "mattermost", label: "Mattermost" },
+  { key: "synapse", label: "Matrix" },
+  { key: "uptimekuma", label: "Uptime Kuma" },
+];
+
+function ChoiceIllustration({ kind, compact = false }) {
   const isService = kind === "service";
   const MainIcon = isService ? AccountTreeRoundedIcon : WidgetsRoundedIcon;
   const BadgeIcon = isService ? TerminalRoundedIcon : CloudDownloadRoundedIcon;
+  const items = isService ? SERVICE_TECH_STACK : READY_APP_STACK;
+  const accent = isService ? "#ff914d" : "#8b7cff";
+  const accentAlt = isService ? "#f6bd60" : "#42d6c7";
 
   return (
     <Box
       aria-hidden="true"
-      sx={(theme) => ({
+      sx={{
         position: "relative",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: { xs: 1.2, sm: 2 },
         width: "100%",
-        height: compact ? 58 : 88,
         minWidth: 0,
+        height: { xs: 112, sm: 132 },
+        px: { xs: 1.25, sm: 2 },
+        py: 1,
         overflow: "hidden",
-        borderRadius: "12px",
+        borderRadius: { xs: "13px", sm: "15px" },
         border: "1px solid",
-        borderColor: alpha(theme.palette[accent].main, theme.palette.mode === "dark" ? 0.24 : 0.18),
-        backgroundColor: alpha(theme.palette[accent].main, theme.palette.mode === "dark" ? 0.095 : 0.055),
+        borderColor: isService ? "rgba(255,145,77,.24)" : "rgba(139,124,255,.25)",
+        background: isService
+          ? "linear-gradient(115deg, rgba(255,145,77,.13), rgba(255,145,77,.035) 48%, rgba(246,189,96,.12))"
+          : "linear-gradient(115deg, rgba(139,124,255,.14), rgba(139,124,255,.035) 48%, rgba(66,214,199,.11))",
         backgroundImage: [
-          "linear-gradient(rgba(148,163,184,.055) 1px, transparent 1px)",
-          "linear-gradient(90deg, rgba(148,163,184,.055) 1px, transparent 1px)",
-          `radial-gradient(circle at 82% 18%, ${alpha(theme.palette[accent].main, theme.palette.mode === "dark" ? 0.2 : 0.12)}, transparent 45%)`,
+          "linear-gradient(rgba(148,163,184,.07) 1px, transparent 1px)",
+          "linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px)",
+          isService
+            ? "linear-gradient(112deg, transparent 0 66%, rgba(255,145,77,.12) 66.2% 66.8%, transparent 67%)"
+            : "linear-gradient(112deg, transparent 0 66%, rgba(139,124,255,.14) 66.2% 66.8%, transparent 67%)",
         ].join(", "),
         backgroundSize: "18px 18px, 18px 18px, 100% 100%",
-      })}
+        "&::before": {
+          content: '""',
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: "42%",
+          height: "3px",
+          background: `linear-gradient(90deg, ${accent}, ${accentAlt}, transparent)`,
+          opacity: 0.95,
+        },
+        "&::after": {
+          content: '""',
+          position: "absolute",
+          right: 0,
+          bottom: 0,
+          width: "34%",
+          height: "2px",
+          background: `linear-gradient(270deg, ${accentAlt}, transparent)`,
+          opacity: 0.85,
+        },
+      }}
     >
       <Box
         sx={(theme) => ({
-          position: "absolute",
-          left: compact ? 14 : 24,
-          top: "50%",
-          transform: "translateY(-50%)",
-          width: compact ? 42 : 64,
-          height: compact ? 42 : 64,
+          position: "relative",
+          flexShrink: 0,
+          width: { xs: 60, sm: 78 },
+          height: { xs: 60, sm: 78 },
           display: "grid",
           placeItems: "center",
-          borderRadius: compact ? "12px" : "17px",
+          borderRadius: { xs: "16px", sm: "20px" },
           border: "1px solid",
-          borderColor: alpha(theme.palette[accent].main, 0.28),
-          bgcolor: theme.palette.mode === "dark" ? "#1b2a40" : "#ffffff",
-          color: `${accent}.main`,
-          boxShadow: theme.palette.mode === "dark"
-            ? "0 8px 22px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.12)"
-            : "0 8px 22px rgba(15,23,42,.12), inset 0 1px 0 rgba(255,255,255,.96)",
+          borderColor: isService ? "rgba(255,145,77,.38)" : "rgba(139,124,255,.38)",
+          color: accent,
+          background: isService
+            ? "linear-gradient(145deg, rgba(255,255,255,.97), rgba(255,237,222,.91))"
+            : "linear-gradient(145deg, rgba(255,255,255,.97), rgba(237,233,255,.93))",
+          boxShadow: isService
+            ? "0 10px 26px rgba(255,145,77,.16), inset 0 1px 0 rgba(255,255,255,.95)"
+            : "0 10px 26px rgba(139,124,255,.18), inset 0 1px 0 rgba(255,255,255,.95)",
+          "& > svg": { fontSize: { xs: 34, sm: 45 } },
         })}
       >
-        <MainIcon sx={{ fontSize: compact ? 27 : 42 }} />
-      </Box>
-
-      <Box
-        sx={(theme) => ({
-          position: "absolute",
-          left: compact ? 48 : 75,
-          top: compact ? 5 : 8,
-          width: compact ? 21 : 30,
-          height: compact ? 21 : 30,
-          display: "grid",
-          placeItems: "center",
-          borderRadius: "8px",
-          bgcolor: theme.palette.mode === "dark" ? "#26384f" : "#ffffff",
-          color: `${accent}.main`,
-          border: "1px solid",
-          borderColor: alpha(theme.palette[accent].main, 0.22),
-          boxShadow: "0 3px 10px rgba(15,23,42,.14)",
-          zIndex: 2,
-          "& svg": { fontSize: compact ? 14 : 19 },
-        })}
-      >
-        <BadgeIcon />
-      </Box>
-
-      {isService ? (
+        <MainIcon />
         <Box
           sx={{
             position: "absolute",
-            left: compact ? 94 : 137,
-            top: "50%",
-            transform: "translateY(-50%)",
-            display: "flex",
-            alignItems: "center",
-            gap: compact ? 0.45 : 0.75,
-          }}
-        >
-          {[0, 1, 2].map((node) => (
-            <Box
-              key={node}
-              sx={(theme) => ({
-                width: compact ? 5 : 7,
-                height: compact ? 5 : 7,
-                borderRadius: "50%",
-                bgcolor: `${accent}.main`,
-                opacity: 0.35 + node * 0.2,
-                boxShadow: `0 0 0 ${compact ? 3 : 5}px ${alpha(theme.palette[accent].main, 0.07)}`,
-              })}
-            />
-          ))}
-          <Box
-            sx={(theme) => ({
-              width: compact ? 26 : 40,
-              height: compact ? 16 : 23,
-              borderRadius: "6px",
-              border: "1px solid",
-              borderColor: alpha(theme.palette[accent].main, 0.2),
-              bgcolor: alpha(theme.palette[accent].main, theme.palette.mode === "dark" ? 0.12 : 0.07),
-            })}
-          />
-        </Box>
-      ) : (
-        <Box
-          sx={{
-            position: "absolute",
-            left: compact ? 92 : 138,
-            top: "50%",
-            transform: "translateY(-50%)",
+            right: -7,
+            top: -7,
+            width: { xs: 25, sm: 29 },
+            height: { xs: 25, sm: 29 },
             display: "grid",
-            gridTemplateColumns: "repeat(2, 1fr)",
-            gap: compact ? 0.5 : 0.7,
+            placeItems: "center",
+            borderRadius: "9px",
+            color: "#fff",
+            bgcolor: accent,
+            border: "2px solid",
+            borderColor: "background.paper",
+            boxShadow: "0 4px 12px rgba(15,23,42,.2)",
+            "& svg": { fontSize: { xs: 14, sm: 16 } },
           }}
         >
-          {[0, 1, 2, 3].map((tile) => (
-            <Box
-              key={tile}
-              sx={(theme) => ({
-                width: compact ? 16 : 23,
-                height: compact ? 16 : 23,
-                borderRadius: compact ? "4px" : "6px",
-                border: "1px solid",
-                borderColor: alpha(theme.palette[accent].main, 0.25),
-                bgcolor: tile === 0
-                  ? alpha(theme.palette[accent].main, theme.palette.mode === "dark" ? 0.28 : 0.16)
-                  : alpha(theme.palette.background.paper, 0.58),
-                boxShadow: tile === 0 ? `inset 0 0 0 1px ${alpha(theme.palette[accent].main, 0.12)}` : "none",
-              })}
-            />
-          ))}
+          <BadgeIcon />
         </Box>
-      )}
+      </Box>
 
       <Box
-        sx={(theme) => ({
-          position: "absolute",
-          right: compact ? 10 : 17,
-          bottom: compact ? 8 : 13,
-          width: compact ? 7 : 9,
-          height: compact ? 7 : 9,
-          borderRadius: "50%",
-          bgcolor: theme.palette[accent].main,
-          opacity: 0.58,
-          boxShadow: `0 0 0 ${compact ? 3 : 4}px ${alpha(theme.palette[accent].main, 0.1)}`,
+        sx={{
+          position: "relative",
+          flex: 1,
+          minWidth: 0,
+          maxWidth: 220,
+          display: "grid",
+          gridTemplateColumns: "repeat(6, minmax(0, 1fr))",
+          gridTemplateRows: "repeat(2, minmax(0, 1fr))",
+          columnGap: { xs: 0.35, sm: 0.65 },
+          rowGap: { xs: 0.65, sm: 0.8 },
+          alignItems: "center",
+          justifyItems: "center",
+          zIndex: 1,
+        }}
+      >
+        {items.map((item, index) => {
+          // Three icons on row one. Icons four and five are centered on row two.
+          const column = index < 3 ? index * 2 + 1 : (index - 2) * 2;
+          return (
+            <Box
+              key={item.key}
+              sx={{
+                gridColumn: `${column} / span 2`,
+                gridRow: index < 3 ? 1 : 2,
+                width: { xs: 32, sm: 42 },
+                height: { xs: 32, sm: 42 },
+                display: "grid",
+                placeItems: "center",
+                borderRadius: { xs: "9px", sm: "11px" },
+                border: "1px solid",
+                borderColor: isService ? "rgba(255,145,77,.25)" : "rgba(139,124,255,.25)",
+                bgcolor: "rgba(255,255,255,.94)",
+                boxShadow: "0 5px 13px rgba(15,23,42,.11), inset 0 1px 0 rgba(255,255,255,.98)",
+                transition: "transform 150ms ease",
+                "&:hover": { transform: "translateY(-2px)" },
+              }}
+            >
+              {isService ? (
+                <PlatformIcon platformKey={item.key} label={item.label} size={compact ? 20 : 25} />
+              ) : (
+                <ReadyAppBrandMark app={{ id: item.key, name: item.label }} size={compact ? 22 : 27} />
+              )}
+            </Box>
+          );
         })}
+      </Box>
+      <Box
+        sx={{
+          position: "absolute",
+          right: 11,
+          top: 10,
+          width: 6,
+          height: 6,
+          borderRadius: "50%",
+          bgcolor: accent,
+          boxShadow: `0 0 0 4px ${isService ? "rgba(255,145,77,.12)" : "rgba(139,124,255,.13)"}`,
+        }}
       />
     </Box>
   );
@@ -544,8 +572,8 @@ export default function DeploymentPlans() {
             <Box
               sx={{
                 display: "grid",
-                gridTemplateColumns: { xs: "repeat(2, minmax(0, 1fr))", sm: "repeat(2, minmax(0, 1fr))" },
-                gap: { xs: 0.9, sm: 1.8 },
+                gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" },
+                gap: { xs: 1.4, sm: 1.8 },
                 alignItems: "stretch",
               }}
             >
@@ -580,11 +608,11 @@ export default function DeploymentPlans() {
                 })}
               >
                 <CardActionArea onClick={() => navigate("/dashboard/v1/plans?mode=project&resource=" + resourceKind)} sx={{ height: "100%", position: "relative" }}>
-                  <Stack spacing={{ xs: 1, sm: 1.65 }} sx={{ p: { xs: 1.05, sm: 2.2 }, minHeight: { xs: 190, sm: 260 } }}>
-                    <ChoiceIllustration kind="service" accent="primary" compact={isMobile} />
+                  <Stack spacing={{ xs: 1, sm: 1.65 }} sx={{ p: { xs: 1.05, sm: 2.2 }, minHeight: { xs: 252, sm: 292 } }}>
+                    <ChoiceIllustration kind="service" compact={isMobile} />
                     <Box sx={{ minWidth: 0 }}>
                       <Stack direction="row" alignItems="center" justifyContent="space-between" gap={0.3}>
-                        <Typography variant="h6" fontWeight={950} sx={{ fontSize: { xs: 14, sm: 19 }, letterSpacing: "-0.025em" }}>
+                        <Typography variant="h6" fontWeight={950} sx={{ fontSize: { xs: 17, sm: 19 }, letterSpacing: "-0.025em" }}>
                           {t("New service")}
                         </Typography>
                         <ArrowForwardRoundedIcon sx={{ fontSize: { xs: 17, sm: 21 }, color: "primary.main", flexShrink: 0 }} />
@@ -592,7 +620,7 @@ export default function DeploymentPlans() {
                       <Typography
                         variant="body2"
                         color="text.secondary"
-                        sx={{ mt: { xs: 0.45, sm: 0.7 }, lineHeight: 1.5, fontSize: { xs: 10.5, sm: 13 }, display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden" }}
+                        sx={{ mt: { xs: 0.55, sm: 0.7 }, lineHeight: 1.55, fontSize: { xs: 12, sm: 13 }, display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden" }}
                       >
                         {t("Bring your own source code and choose its runtime resources.")}
                       </Typography>
@@ -638,11 +666,11 @@ export default function DeploymentPlans() {
                 })}
               >
                 <CardActionArea onClick={() => navigate("/dashboard/v1/plans/catalog")} sx={{ height: "100%", position: "relative" }}>
-                  <Stack spacing={{ xs: 1, sm: 1.65 }} sx={{ p: { xs: 1.05, sm: 2.2 }, minHeight: { xs: 190, sm: 260 } }}>
-                    <ChoiceIllustration kind="ready" accent="secondary" compact={isMobile} />
+                  <Stack spacing={{ xs: 1, sm: 1.65 }} sx={{ p: { xs: 1.05, sm: 2.2 }, minHeight: { xs: 252, sm: 292 } }}>
+                    <ChoiceIllustration kind="ready" compact={isMobile} />
                     <Box sx={{ minWidth: 0 }}>
                       <Stack direction="row" alignItems="center" justifyContent="space-between" gap={0.3}>
-                        <Typography variant="h6" fontWeight={950} sx={{ fontSize: { xs: 14, sm: 19 }, letterSpacing: "-0.025em" }}>
+                        <Typography variant="h6" fontWeight={950} sx={{ fontSize: { xs: 17, sm: 19 }, letterSpacing: "-0.025em" }}>
                           {t("Ready Apps")}
                         </Typography>
                         <ArrowForwardRoundedIcon sx={{ fontSize: { xs: 17, sm: 21 }, color: "secondary.main", flexShrink: 0 }} />
@@ -650,7 +678,7 @@ export default function DeploymentPlans() {
                       <Typography
                         variant="body2"
                         color="text.secondary"
-                        sx={{ mt: { xs: 0.45, sm: 0.7 }, lineHeight: 1.5, fontSize: { xs: 10.5, sm: 13 }, display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden" }}
+                        sx={{ mt: { xs: 0.55, sm: 0.7 }, lineHeight: 1.55, fontSize: { xs: 12, sm: 13 }, display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 2, overflow: "hidden" }}
                       >
                         {t("Launch a curated application from the catalog.")}
                       </Typography>
