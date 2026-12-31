@@ -129,6 +129,7 @@ function InstallationCard({ installation, app, dashboardBase }) {
 
     <Card
       variant="outlined"
+      data-dashboard-surface="installed-app-card"
       sx={(theme) => ({
         borderRadius: "14px",
         overflow: "hidden",
@@ -320,7 +321,7 @@ export default function ReadyAppInstallations() {
     <Container maxWidth="lg" sx={{ py: { xs: 1.25, sm: 2 } }}>
       <Stack spacing={{ xs: 1.5, sm: 2 }}>
         <Paper
-          
+          data-dashboard-surface="installed-app-toolbar"
           variant="outlined"
           sx={{
             display: "flex",
