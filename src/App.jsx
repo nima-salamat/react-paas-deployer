@@ -191,6 +191,7 @@ const Layout = ({
 
   const isV1Path = location.pathname === "/dashboard/v1" ||
     location.pathname.startsWith("/dashboard/v1/");
+  const isV1ServiceDetailPath = /^\/dashboard\/v1\/services\/[^/]+(?:\/|$)/.test(location.pathname);
   const isDashboardPath = location.pathname === "/dashboard" ||
     location.pathname.startsWith("/dashboard/");
   let dashboardVersion = "";
@@ -237,10 +238,16 @@ const Layout = ({
 
       <Box
         component="main"
+        data-service-detail-scroll={isV1ServiceDetailPath ? "true" : undefined}
         sx={{
           flex: 1,
           minHeight: 0,
+          minWidth: 0,
           width: "100%",
+          overflowY: isV1ServiceDetailPath ? "auto" : "visible",
+          overflowX: "hidden",
+          overscrollBehaviorY: isV1ServiceDetailPath ? "contain" : "auto",
+          WebkitOverflowScrolling: "touch",
         }}
       >
         <Outlet />
