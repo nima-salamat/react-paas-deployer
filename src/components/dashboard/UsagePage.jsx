@@ -297,9 +297,9 @@ export default function UsagePage() {
                 },
               }}
             >
-              <Tooltip title={t("Last 7 days")} arrow><ToggleButton value={7}>7D</ToggleButton></Tooltip>
-              <Tooltip title={t("Last 30 days")} arrow><ToggleButton value={30}>30D</ToggleButton></Tooltip>
-              <Tooltip title={t("Last 90 days")} arrow><ToggleButton value={90}>90D</ToggleButton></Tooltip>
+              <ToggleButton value={7} aria-label={t("Last 7 days")}>7D</ToggleButton>
+              <ToggleButton value={30} aria-label={t("Last 30 days")}>30D</ToggleButton>
+              <ToggleButton value={90} aria-label={t("Last 90 days")}>90D</ToggleButton>
             </ToggleButtonGroup>
             <Tooltip title={t("Refresh")} arrow>
               <span>
