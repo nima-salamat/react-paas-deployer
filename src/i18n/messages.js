@@ -23,7 +23,7 @@ const fa = {
   "Blur strength": "شدت محوشدگی",
   "Use global blur": "استفاده از محوشدگی عمومی",
   "Corner radius": "گردی گوشه‌ها",
-  "Surface tint": "تیرگی سطح",
+  "Surface opacity": "میزان کدری سطح",
   "Reset surface": "بازنشانی این سطح",
   "Reset all": "بازنشانی همه",
   "Saved locally": "در همین مرورگر ذخیره می‌شود",
