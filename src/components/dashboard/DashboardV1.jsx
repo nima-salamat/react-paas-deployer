@@ -4,7 +4,7 @@ import {
   ListItemButton, ListItemIcon, ListItemText, Stack, Tooltip, Typography, alpha,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
 import DashboardRoundedIcon from "@mui/icons-material/DashboardRounded";
@@ -253,6 +253,10 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
   const [mobileOpen, setMobileOpen] = useState(false);
   const [balance, setBalance] = useState(null);
   const title = useMemo(() => pageTitle(location.pathname, t), [location.pathname, t]);
+  const legacyTab = new URLSearchParams(location.search).get("tab");
+  if (location.pathname === "/dashboard/v1" && ["services", "networks", "volumes"].includes(legacyTab)) {
+    return <Navigate to={"/dashboard/v1/" + legacyTab} replace />;
+  }
 
   useEffect(() => {
     try { window.localStorage.setItem(DASHBOARD_VERSION_KEY, "v1"); } catch { /* ignore */ }
@@ -364,7 +368,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
   );
 
   return (
-    <Box sx={{ display: "flex", minHeight: "100vh", width: "100%", bgcolor: "background.default", color: "text.primary", overflowX: "clip" }}>
+    <Box data-dashboard-version="v1" sx={{ display: "flex", minHeight: "100vh", width: "100%", bgcolor: "background.default", color: "text.primary", overflowX: "clip" }}>
       <Drawer
         variant="temporary"
         anchor={theme.direction === "rtl" ? "right" : "left"}
@@ -395,7 +399,27 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
 
       <Box sx={{ minWidth: 0, flex: 1, display: "flex", flexDirection: "column" }}>
         {header}
-        <Box component="main" sx={{ width: "100%", minWidth: 0, flex: 1, px: { xs: 1.5, sm: 2.5, lg: 3.25 }, py: { xs: 2, sm: 2.5, lg: 3 }, boxSizing: "border-box" }}>
+        <Box
+          component="main"
+          sx={{
+            width: "100%", minWidth: 0, flex: 1,
+            px: { xs: 1.25, sm: 2, lg: 2.5 }, py: { xs: 1.5, sm: 2, lg: 2.5 },
+            boxSizing: "border-box",
+            "& .MuiContainer-root": { width: "100%", maxWidth: "none", px: "0 !important" },
+            "& .MuiPaper-outlined": { borderRadius: 3, borderColor: "divider" },
+            "& .MuiCard-root": { borderRadius: 3 },
+            "& .MuiTableHead-root .MuiTableCell-root": {
+              bgcolor: "action.hover", color: "text.secondary",
+              fontSize: 10.5, fontWeight: 900, letterSpacing: "0.045em",
+              whiteSpace: "nowrap", borderColor: "divider",
+            },
+            "& .MuiTableCell-root": { borderColor: "divider" },
+            "& .MuiDialog-paper": { borderRadius: 3, border: "1px solid", borderColor: "divider" },
+            "& .MuiOutlinedInput-root": { borderRadius: 2 },
+            "& .MuiButton-root": { fontWeight: 750 },
+            "& .MuiTableContainer-root": { maxWidth: "100%" },
+          }}
+        >
           <Box sx={{ width: "100%", maxWidth: 1580, mx: "auto", minWidth: 0 }}>
             <Outlet />
           </Box>
