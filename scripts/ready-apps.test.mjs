@@ -138,6 +138,7 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   const shell = read("src/components/dashboard/DashboardV1.jsx");
   const studio = read("src/components/dashboard/DeploymentStudio.jsx");
   const pathSwitcher = read("src/components/dashboard/DeploymentPathSwitcher.jsx");
+  const workspaceBar = read("src/components/dashboard/DeploymentWorkspaceBar.jsx");
   const plans = read("src/components/dashboard/DeploymentPlans.jsx");
   const catalog = read("src/components/ready_apps/ReadyApps.jsx");
   const detail = read("src/components/ready_apps/ReadyAppDetail.jsx");
@@ -158,7 +159,10 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(plans.includes("What would you like to deploy?"));
   assert.ok(plans.includes('onClick={() => navigate("/dashboard/v1/plans?mode=project&resource=" + resourceKind)}'));
   assert.ok(plans.includes('onClick={() => navigate("/dashboard/v1/plans/catalog")}'));
-  assert.ok(plans.includes('<DeploymentPathSwitcher value="project" />'));
+  assert.ok(plans.includes('<DeploymentWorkspaceBar value="project">'));
+  assert.ok(workspaceBar.includes('<DeploymentPathSwitcher value={value} fullWidth />'));
+  assert.ok(plans.includes('filteredPlans.length === 2'));
+  assert.ok(plans.includes('maxWidth: filteredPlans.length === 1 ? 760 : filteredPlans.length === 2 ? 1120 : "none"'));
   assert.ok(plans.includes('const mode = searchParams.get("mode") === "project" ? "project" : ""'));
   assert.ok(plans.includes("minHeight: \"calc(100dvh - 180px)\""));
   assert.ok(plans.includes('navigate("/dashboard/v1/plans/catalog")'));
@@ -179,10 +183,14 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.doesNotMatch(catalog, /Choose a resource plan first/);
   assert.ok(catalog.includes("const { t } = useLocale();"));
   assert.ok(catalog.includes("Ready Apps"));
-  assert.ok(catalog.includes('<DeploymentPathSwitcher value="ready" fullWidth />'));
+  assert.ok(catalog.includes('<DeploymentWorkspaceBar value="ready">'));
+  assert.ok(catalog.includes('width: "100%"'));
+  assert.ok(!catalog.includes('maxWidth: 560'));
   assert.ok(pathSwitcher.includes("value === \"ready\" ? \"secondary\" : \"primary\""));
   assert.ok(pathSwitcher.includes('"/dashboard/v1/plans/catalog"'));
   assert.ok(pathSwitcher.includes('"/dashboard/v1/plans?mode=project"'));
+  assert.ok(pathSwitcher.includes('sm: "auto"'));
+  assert.ok(workspaceBar.includes('Choose how you want to deploy') === false);
 
   assert.ok(detail.includes("initialPlanId={selectedPlanId}"));
   assert.ok(detail.includes("catalogReturn"));
