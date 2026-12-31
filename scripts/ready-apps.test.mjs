@@ -145,6 +145,11 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.doesNotMatch(shell, /PaaS Deployer · \{t\("Control plane"\)\}/);
   assert.ok(accountMenu.includes("preferences ? ("));
   assert.ok(shell.includes("balance={balance}"));
+  assert.ok(shell.includes('usagePath="/dashboard/v1/usage"'));
+  assert.ok(accountMenu.includes("usagePath = \"/dashboard/usage\""));
+  assert.ok(accountMenu.includes("<ButtonBase"));
+  assert.ok(accountMenu.includes("onClick={handleUsage}"));
+  assert.ok(accountMenu.includes("navigate(usagePath)"));
   assert.ok(shell.includes('label: "Installed Apps", path: "/dashboard/v1/ready-apps/installations"'));
   assert.ok(shell.includes('return t("Installed Apps")'));
   assert.doesNotMatch(shell, /label: "Deployments"/);
@@ -189,8 +194,15 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   const pathSwitcher = read("src/components/dashboard/DeploymentPathSwitcher.jsx");
   const workspaceBar = read("src/components/dashboard/DeploymentWorkspaceBar.jsx");
   const plans = read("src/components/dashboard/DeploymentPlans.jsx");
-  assert.ok(plans.includes('import CodeRoundedIcon from "@mui/icons-material/CodeRounded";'));
-  assert.ok(plans.includes('<CodeRoundedIcon sx={{ fontSize: 27 }} />'));
+  assert.ok(plans.includes('import ReadyAppBrandMark from "../ready_apps/ReadyAppBrandMark.jsx";'));
+  assert.ok(plans.includes("const SERVICE_TECH_STACK = ["));
+  assert.ok(plans.includes("const READY_APP_STACK = ["));
+  assert.ok(plans.includes("function ChoiceStackVisual"));
+  assert.ok(plans.includes('items={SERVICE_TECH_STACK}'));
+  assert.ok(plans.includes('items={READY_APP_STACK}'));
+  assert.ok(plans.includes('kind="ready" accent="secondary" compact={isMobile}'));
+  assert.ok(plans.includes('xs: "repeat(2, minmax(0, 1fr))"'));
+  assert.ok(plans.includes('minHeight: { xs: "auto", sm: "calc(100dvh - 180px)" }'));
   assert.doesNotMatch(plans, /TerminalRoundedIcon/);
   const catalog = read("src/components/ready_apps/ReadyApps.jsx");
   const detail = read("src/components/ready_apps/ReadyAppDetail.jsx");
@@ -249,7 +261,7 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.doesNotMatch(plans, /<Typography variant="overline" color="primary.main"[^>]*>\s*\{t\("DEPLOYMENT"\)\}/);
   assert.ok(plans.includes('t("Clear filters")'));
   assert.ok(plans.includes('const mode = searchParams.get("mode") === "project" ? "project" : ""'));
-  assert.ok(plans.includes("minHeight: \"calc(100dvh - 180px)\""));
+  assert.ok(plans.includes('minHeight: { xs: "auto", sm: "calc(100dvh - 180px)" }'));
   assert.ok(plans.includes('navigate("/dashboard/v1/plans/catalog")'));
   assert.ok(plans.includes('{!mode ? ('));
   assert.ok(plans.includes("Search plans by name, platform or resources"));
