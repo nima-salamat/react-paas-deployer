@@ -108,7 +108,6 @@ export default function DashboardOverview() {
   }, []);
   useEffect(() => { load(); }, [load]);
   return <Box sx={{ p: { xs: 1.5, sm: 2.5, md: 3.5 } }}><Stack spacing={2.5}>
-    <Box><Typography variant="h4" sx={{ fontWeight: 900, letterSpacing: "-0.03em" }}>Overview</Typography><Typography variant="body2" color="text.secondary" sx={{ mt: 0.4 }}>Workspace health and recent activity.</Typography></Box>
     {state.error && <Alert severity="error" action={<Button color="inherit" size="small" onClick={load}>Retry</Button>}>{state.error}</Alert>}
     <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))", xl: "repeat(4,minmax(0,1fr))" }, gap: 1.5 }}>
       <StatCard icon={<MiscellaneousServicesOutlinedIcon />} label="Total services" value={state.loading ? null : state.total} />
