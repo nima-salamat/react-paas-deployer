@@ -47,7 +47,7 @@ function StatTile({ icon: Icon, label, value, detail, tone = "primary", loading 
       variant="outlined"
       sx={{
         p: { xs: 1.6, sm: 1.9 }, minWidth: 0, minHeight: 116,
-        borderRadius: 3, bgcolor: "background.paper",
+        borderRadius: "14px", bgcolor: "background.paper",
         transition: "transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease",
         "&:hover": { transform: "translateY(-2px)", borderColor: alpha(color, 0.38), boxShadow: "0 9px 26px rgba(15,23,42,0.055)" },
       }}
@@ -61,7 +61,7 @@ function StatTile({ icon: Icon, label, value, detail, tone = "primary", loading 
           {detail ? <Typography variant="caption" color="text.secondary">{detail}</Typography> : null}
         </Box>
         <Box sx={{
-          width: 38, height: 38, flexShrink: 0, borderRadius: 2,
+          width: 38, height: 38, flexShrink: 0, borderRadius: "9px",
           display: "grid", placeItems: "center",
           color, bgcolor: alpha(color, theme.palette.mode === "dark" ? 0.17 : 0.09),
         }}>
@@ -74,7 +74,7 @@ function StatTile({ icon: Icon, label, value, detail, tone = "primary", loading 
 
 function Panel({ title, description, action, children, sx = {} }) {
   return (
-    <Paper variant="outlined" sx={{ minWidth: 0, p: { xs: 1.6, sm: 2.1 }, borderRadius: 3, bgcolor: "background.paper", ...sx }}>
+    <Paper variant="outlined" sx={{ minWidth: 0, p: { xs: 1.6, sm: 2.1 }, borderRadius: "14px", bgcolor: "background.paper", ...sx }}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1} sx={{ mb: 1.55 }}>
         <Box sx={{ minWidth: 0 }}>
           <Typography variant="subtitle1" fontWeight={900}>{title}</Typography>
@@ -104,11 +104,11 @@ function ServiceRow({ service, t }) {
       color="inherit"
       sx={{
         display: "flex", justifyContent: "flex-start", textAlign: "start",
-        px: 1.1, py: 1.05, minWidth: 0, borderRadius: 2,
+        px: 1.1, py: 1.05, minWidth: 0, borderRadius: "9px",
         "&:hover": { bgcolor: "action.hover" },
       }}
     >
-      <Box sx={{ width: 36, height: 36, flexShrink: 0, display: "grid", placeItems: "center", borderRadius: 2, border: "1px solid", borderColor: "divider", bgcolor: "background.default" }}>
+      <Box sx={{ width: 36, height: 36, flexShrink: 0, display: "grid", placeItems: "center", borderRadius: "9px", border: "1px solid", borderColor: "divider", bgcolor: "background.default" }}>
         <PlatformIcon platformKey={platform} label={platform || kind} size={20} />
       </Box>
       <Box sx={{ ml: 1.2, minWidth: 0, flex: 1 }}>
@@ -137,9 +137,9 @@ function TicketRow({ ticket, t, locale }) {
       to={"/dashboard/v1/tickets/" + ticket?.id}
       fullWidth
       color="inherit"
-      sx={{ justifyContent: "flex-start", textAlign: "start", px: 1, py: 1, minWidth: 0, borderRadius: 2, "&:hover": { bgcolor: "action.hover" } }}
+      sx={{ justifyContent: "flex-start", textAlign: "start", px: 1, py: 1, minWidth: 0, borderRadius: "9px", "&:hover": { bgcolor: "action.hover" } }}
     >
-      <Box sx={{ width: 34, height: 34, display: "grid", placeItems: "center", borderRadius: 1.8, bgcolor: "action.hover", color: "text.secondary", flexShrink: 0 }}>
+      <Box sx={{ width: 34, height: 34, display: "grid", placeItems: "center", borderRadius: "8px", bgcolor: "action.hover", color: "text.secondary", flexShrink: 0 }}>
         <ReceiptLongRoundedIcon sx={{ fontSize: 18 }} />
       </Box>
       <Box sx={{ ml: 1.1, minWidth: 0, flex: 1 }}>
@@ -224,7 +224,7 @@ export default function DashboardV1Overview() {
         sx={{
           position: "relative", overflow: "hidden",
           p: { xs: 2.25, sm: 3, lg: 3.5 },
-          borderRadius: { xs: 3, sm: 3.5 },
+          borderRadius: { xs: "14px", sm: "16px" },
           color: "#fff",
           background: theme.palette.mode === "dark"
             ? "linear-gradient(118deg, #10213b 0%, #173763 55%, #244b88 100%)"
@@ -283,7 +283,7 @@ export default function DashboardV1Overview() {
               startIcon={<AppsRoundedIcon />}
               sx={{
                 flex: 1, bgcolor: "#fff", color: "#18375f",
-                borderRadius: 2, fontWeight: 900, boxShadow: "none",
+                borderRadius: "9px", fontWeight: 900, boxShadow: "none",
                 "&:hover": { bgcolor: "#eef4ff", boxShadow: "none" },
               }}
             >
@@ -296,7 +296,7 @@ export default function DashboardV1Overview() {
               startIcon={<MiscellaneousServicesRoundedIcon />}
               sx={{
                 flex: 1, color: "#fff", borderColor: "rgba(255,255,255,0.35)",
-                borderRadius: 2, fontWeight: 850,
+                borderRadius: "9px", fontWeight: 850,
                 "&:hover": { borderColor: "#fff", bgcolor: "rgba(255,255,255,0.08)" },
               }}
             >
@@ -340,7 +340,7 @@ export default function DashboardV1Overview() {
             </Stack>
           ) : (
             <Box sx={{ py: 4, textAlign: "center" }}>
-              <Box sx={{ width: 48, height: 48, mx: "auto", mb: 1.3, borderRadius: 2.5, display: "grid", placeItems: "center", bgcolor: "action.hover", color: "text.secondary" }}>
+              <Box sx={{ width: 48, height: 48, mx: "auto", mb: 1.3, borderRadius: "10px", display: "grid", placeItems: "center", bgcolor: "action.hover", color: "text.secondary" }}>
                 <MiscellaneousServicesRoundedIcon />
               </Box>
               <Typography variant="body2" fontWeight={850}>{t("No services yet")}</Typography>
@@ -357,7 +357,7 @@ export default function DashboardV1Overview() {
             action={<WalletRoundedIcon color="primary" fontSize="small" />}
           >
             <Box sx={{
-              p: 1.6, borderRadius: 2.5,
+              p: 1.6, borderRadius: "10px",
               bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.16 : 0.07),
               border: "1px solid", borderColor: alpha(theme.palette.primary.main, 0.16),
             }}>
@@ -428,13 +428,13 @@ export default function DashboardV1Overview() {
             to={path}
             color="inherit"
             sx={{
-              p: 1.6, minWidth: 0, borderRadius: 2.5, border: "1px solid",
+              p: 1.6, minWidth: 0, borderRadius: "10px", border: "1px solid",
               borderColor: "divider", bgcolor: "background.paper",
               justifyContent: "flex-start", textAlign: "start", gap: 1.3,
               "&:hover": { borderColor: "primary.main", bgcolor: "action.hover" },
             }}
           >
-            <Box sx={{ width: 38, height: 38, flexShrink: 0, display: "grid", placeItems: "center", borderRadius: 2, bgcolor: "action.hover", color: "primary.main" }}>
+            <Box sx={{ width: 38, height: 38, flexShrink: 0, display: "grid", placeItems: "center", borderRadius: "9px", bgcolor: "action.hover", color: "primary.main" }}>
               <Icon fontSize="small" />
             </Box>
             <Box sx={{ minWidth: 0, flex: 1 }}>
