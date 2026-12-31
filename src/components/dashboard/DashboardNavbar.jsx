@@ -210,8 +210,8 @@ export default function DashboardNavbar({
         overflow: serviceDetail ? "hidden" : "visible",
         boxShadow: serviceDetail
           ? theme.palette.mode === "dark"
-            ? "0 14px 36px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.09)"
-            : "0 14px 36px rgba(34,54,88,0.09), inset 0 1px 0 rgba(255,255,255,0.82)"
+            ? "0 5px 14px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.09)"
+            : "0 5px 14px rgba(34,54,88,0.035), inset 0 1px 0 rgba(255,255,255,0.82)"
           : "none",
         bgcolor: alpha(
           theme.palette.background.paper,
