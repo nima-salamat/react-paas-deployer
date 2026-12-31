@@ -227,16 +227,20 @@ function SidebarContent({ onNavigate }) {
   );
 }
 
-function pageTitle(pathname, t) {
+function pageTitle(pathname, search, t) {
   if (pathname === "/dashboard/v1") return t("Overview");
   if (pathname.startsWith("/dashboard/v1/ready-apps/installations")) return t("Deployments");
-  if (pathname.startsWith("/dashboard/v1/plans/catalog")) return t("Ready App catalog");
+  if (pathname.startsWith("/dashboard/v1/plans/catalog")) return t("Ready Apps");
   if (pathname.startsWith("/dashboard/v1/services")) return t("Services");
   if (pathname.startsWith("/dashboard/v1/agents")) return t("Agents");
   if (pathname.startsWith("/dashboard/v1/networks")) return t("Networks");
   if (pathname.startsWith("/dashboard/v1/volumes")) return t("Volumes");
   if (pathname.startsWith("/dashboard/v1/usage")) return t("Usage & billing");
-  if (pathname.startsWith("/dashboard/v1/plans")) return t("Plans & deploy");
+  if (pathname.startsWith("/dashboard/v1/plans")) {
+    return new URLSearchParams(search).get("mode") === "project"
+      ? t("Application plans")
+      : t("New deployment");
+  }
   if (pathname.startsWith("/dashboard/v1/tickets/new")) return t("New ticket");
   if (pathname.startsWith("/dashboard/v1/tickets")) return t("Support");
   if (pathname.startsWith("/dashboard/v1/profile")) return t("Profile");
@@ -250,7 +254,9 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [balance, setBalance] = useState(null);
-  const title = useMemo(() => pageTitle(location.pathname, t), [location.pathname, t]);
+  const title = useMemo(() => pageTitle(location.pathname, location.search, t), [location.pathname, location.search, t]);
+  const isDeploymentArea = location.pathname.startsWith("/dashboard/v1/plans");
+  const headerSectionLabel = isDeploymentArea ? t("Deployment") : t("Control plane");
   const legacyTab = new URLSearchParams(location.search).get("tab");
   const legacyTabPath = location.pathname === "/dashboard/v1" &&
     ["services", "networks", "volumes"].includes(legacyTab)
@@ -399,10 +405,24 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
       </Tooltip>
 
       <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography sx={{ fontSize: 9.5, fontWeight: 900, color: "text.secondary", letterSpacing: "0.1em", textTransform: "uppercase", lineHeight: 1.2 }}>
-          {t("Control plane")}
-        </Typography>
-        <Typography noWrap sx={{ mt: 0.35, fontSize: { xs: 15, sm: 17 }, lineHeight: 1.15, fontWeight: 900, letterSpacing: "-0.025em" }}>
+        <Box
+          sx={{
+            display: "inline-flex",
+            alignItems: "center",
+            alignSelf: "flex-start",
+            px: 0.8,
+            py: 0.22,
+            mb: 0.15,
+            borderRadius: 1,
+            color: "primary.main",
+            bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.17 : 0.1),
+          }}
+        >
+          <Typography sx={{ fontSize: 9, fontWeight: 950, letterSpacing: "0.1em", textTransform: "uppercase", lineHeight: 1.35 }}>
+            {headerSectionLabel}
+          </Typography>
+        </Box>
+        <Typography noWrap sx={{ fontSize: { xs: 15, sm: 17 }, lineHeight: 1.15, fontWeight: 950, letterSpacing: "-0.025em", color: isDeploymentArea ? "primary.main" : "text.primary" }}>
           {title}
         </Typography>
       </Box>
