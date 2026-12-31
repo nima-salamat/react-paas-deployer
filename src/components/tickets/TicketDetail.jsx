@@ -205,7 +205,10 @@ export default function TicketDetail() {
   return (
     <Box
       sx={{
-        height: isV1DashboardRoute ? "100%" : {
+        // In the V1 dashboard this is a flex child of the content viewport.
+        // Let flex allocate the remaining space instead of adding a second
+        // 100%-viewport height on top of the navbar.
+        height: isV1DashboardRoute ? "auto" : {
           xs: "calc(100dvh - 56px)",
           sm: "calc(100dvh - 62px)",
           md: "calc(100dvh - 80px)",
@@ -216,9 +219,24 @@ export default function TicketDetail() {
         width: "100%",
         maxWidth: 1120,
         mx: "auto",
+        display: "flex",
+        flexDirection: "column",
+        overflow: "hidden",
+        boxSizing: "border-box",
       }}
     >
-      <NoGlowGlass data-ticket-glass="detail" style={{ height: "100%", borderRadius: 16 }}>
+      <NoGlowGlass
+        data-ticket-glass="detail"
+        style={{
+          flex: "1 1 0%",
+          height: "100%",
+          maxHeight: "100%",
+          minHeight: 0,
+          boxSizing: "border-box",
+          border: "none",
+          borderRadius: 16,
+        }}
+      >
         <Box sx={{
           width: "100%",
           height: "100%",
