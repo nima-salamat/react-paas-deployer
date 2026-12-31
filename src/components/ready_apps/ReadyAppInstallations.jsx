@@ -87,7 +87,7 @@ function AppMark({ app, installation }) {
       sx={(theme) => ({
         width: 54,
         height: 54,
-        borderRadius: 2.2,
+        borderRadius: "12px",
         display: "grid",
         placeItems: "center",
         overflow: "hidden",
@@ -125,7 +125,7 @@ function InstallationCard({ installation, app, dashboardBase }) {
     <Card
       variant="outlined"
       sx={(theme) => ({
-        borderRadius: 2.5,
+        borderRadius: "14px",
         overflow: "hidden",
         borderColor: alpha(theme.palette.divider, .86),
         transition: "transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease",
@@ -204,7 +204,7 @@ function InstallationCard({ installation, app, dashboardBase }) {
           component={RouterLink}
           to={dashboardBase + "/ready-apps/installations/" + encodeURIComponent(installation.id)}
           endIcon={<ArrowForwardRoundedIcon />}
-          sx={{ fontWeight: 850, borderRadius: 2, px: .7 }}
+          sx={{ fontWeight: 850, borderRadius: "9px", px: .7 }}
         >
           Open
         </Button>
@@ -331,7 +331,7 @@ export default function ReadyAppInstallations() {
               startIcon={<RefreshRoundedIcon />}
               onClick={() => load(true)}
               disabled={loading || refreshing}
-              sx={{ borderRadius: 2, px: 1.5, py: 1, fontWeight: 800 }}
+              sx={{ borderRadius: "9px", px: 1.5, py: 1, fontWeight: 800 }}
             >
               {refreshing ? "Refreshing…" : "Refresh"}
             </Button>
@@ -340,7 +340,7 @@ export default function ReadyAppInstallations() {
               to={appCatalogEntry}
               variant="contained"
               startIcon={<AddRoundedIcon />}
-              sx={{ borderRadius: 2, px: 1.7, py: 1, fontWeight: 850 }}
+              sx={{ borderRadius: "9px", px: 1.7, py: 1, fontWeight: 850 }}
             >
               {dashboardBase === "/dashboard/v1" ? "Plans & deploy" : "Install app"}
             </Button>
@@ -350,7 +350,7 @@ export default function ReadyAppInstallations() {
         {error && (
           <Alert
             severity="error"
-            sx={{ borderRadius: 2.2 }}
+            sx={{ borderRadius: "12px" }}
             action={<Button color="inherit" size="small" onClick={() => load(true)} disabled={loading || refreshing}>Retry</Button>}
           >
             {error}
@@ -360,7 +360,7 @@ export default function ReadyAppInstallations() {
         {appsWarning && (
           <Alert
             severity="warning"
-            sx={{ borderRadius: 2.2 }}
+            sx={{ borderRadius: "12px" }}
             action={<Button color="inherit" size="small" onClick={() => load(true)} disabled={loading || refreshing}>Retry</Button>}
           >
             {appsWarning}
@@ -376,7 +376,7 @@ export default function ReadyAppInstallations() {
             }}
           >
             {Array.from({ length: 6 }).map((_, index) => (
-              <Card key={index} variant="outlined" sx={{ borderRadius: 2.5, p: 2.4 }}>
+              <Card key={index} variant="outlined" sx={{ borderRadius: "14px", p: 2.4 }}>
                 <Stack spacing={1.5}>
                   <Skeleton variant="rounded" width={54} height={54} />
                   <Skeleton variant="rounded" width="60%" height={26} />
@@ -386,16 +386,16 @@ export default function ReadyAppInstallations() {
             ))}
           </Box>
         ) : installations.length === 0 && error ? (
-          <Card variant="outlined" sx={{ borderRadius: 2.5, p: { xs: 3.5, md: 5.5 }, textAlign: "center" }}>
+          <Card variant="outlined" sx={{ borderRadius: "14px", p: { xs: 3.5, md: 5.5 }, textAlign: "center" }}>
             <AppsRoundedIcon sx={{ fontSize: 42, color: "text.disabled" }} />
             <Typography sx={{ mt: 1.4, fontWeight: 900 }}>Deployed apps unavailable</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: .5 }}>We couldn’t retrieve your installations.</Typography>
-            <Button variant="contained" startIcon={<RefreshRoundedIcon />} onClick={() => load(true)} disabled={refreshing} sx={{ mt: 2, borderRadius: 2 }}>Try again</Button>
+            <Button variant="contained" startIcon={<RefreshRoundedIcon />} onClick={() => load(true)} disabled={refreshing} sx={{ mt: 2, borderRadius: "9px" }}>Try again</Button>
           </Card>
         ) : installations.length === 0 ? (
           <Card
             variant="outlined"
-            sx={{ borderRadius: 2.5, p: { xs: 4, md: 6 }, textAlign: "center" }}
+            sx={{ borderRadius: "14px", p: { xs: 4, md: 6 }, textAlign: "center" }}
           >
             <AppsRoundedIcon sx={{ fontSize: 44, color: "text.disabled" }} />
             <Typography sx={{ mt: 1.5, fontWeight: 900, fontSize: 19 }}>
@@ -408,7 +408,7 @@ export default function ReadyAppInstallations() {
               component={RouterLink}
               to={appCatalogEntry}
               variant="contained"
-              sx={{ mt: 2, borderRadius: 2, fontWeight: 850 }}
+              sx={{ mt: 2, borderRadius: "9px", fontWeight: 850 }}
             >
               {dashboardBase === "/dashboard/v1" ? "Plans & deploy" : "Browse apps"}
             </Button>
