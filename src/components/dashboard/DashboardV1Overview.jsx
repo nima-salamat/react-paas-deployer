@@ -278,7 +278,7 @@ export default function DashboardV1Overview() {
           <Stack direction={{ xs: "row", md: "column" }} spacing={1} sx={{ flexShrink: 0, width: { xs: "100%", md: 200 } }}>
             <Button
               component={RouterLink}
-              to="/dashboard/v1/plans/catalog"
+              to="/dashboard/v1/plans"
               variant="contained"
               startIcon={<AppsRoundedIcon />}
               sx={{
@@ -287,7 +287,7 @@ export default function DashboardV1Overview() {
                 "&:hover": { bgcolor: "#eef4ff", boxShadow: "none" },
               }}
             >
-              {t("Browse app catalog")}
+              {t("Plans & deploy")}
             </Button>
             <Button
               component={RouterLink}
@@ -345,7 +345,7 @@ export default function DashboardV1Overview() {
               </Box>
               <Typography variant="body2" fontWeight={850}>{t("No services yet")}</Typography>
               <Typography variant="caption" color="text.secondary">{t("Deploy your first app to see it here.")}</Typography>
-              <Box><Button component={RouterLink} to="/dashboard/v1/plans/catalog" size="small" variant="contained" sx={{ mt: 1.5, fontWeight: 850 }}>{t("Browse app catalog")}</Button></Box>
+              <Box><Button component={RouterLink} to="/dashboard/v1/plans" size="small" variant="contained" sx={{ mt: 1.5, fontWeight: 850 }}>{t("Plans & deploy")}</Button></Box>
             </Box>
           )}
         </Panel>
@@ -418,7 +418,7 @@ export default function DashboardV1Overview() {
 
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(3,minmax(0,1fr))" }, gap: 1.25 }}>
         {[
-          { title: "Explore app catalog", caption: "Find a ready-to-deploy application.", path: "/dashboard/v1/plans/catalog", icon: AppsRoundedIcon },
+          { title: "Plans & deploy", caption: "Choose resources, then start with a blank service or a Ready App.", path: "/dashboard/v1/plans", icon: AppsRoundedIcon },
           { title: "Manage infrastructure", caption: "Organize networks and persistent volumes.", path: "/dashboard/v1/networks", icon: HubRoundedIcon },
           { title: "Manage agents", caption: "Connect and oversee your automation agents.", path: "/dashboard/v1/agents", icon: SmartToyRoundedIcon },
         ].map(({ title, caption, path, icon: Icon }) => (
