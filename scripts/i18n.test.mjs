@@ -18,6 +18,8 @@ test("translates Persian UI labels and preserves surrounding whitespace", () => 
   assert.equal(translateText("Service identifier", "fa"), "Service identifier");
   assert.equal(translateText("Filter by platform", "fa"), "فیلتر بر اساس پلتفرم");
   assert.equal(translateText("Choose a platform to narrow the available plans.", "fa"), "برای محدود کردن پلن‌های موجود، یک پلتفرم انتخاب کنید.");
+  assert.equal(translateText("New app", "fa"), "اپلیکیشن جدید");
+  assert.equal(translateText("Search plans…", "fa"), "جست‌وجوی پلن…");
 });
 
 test("React locale preference is connected to the account language API", async () => {
@@ -119,7 +121,7 @@ test("Persian locale covers admin console, Services and all Ready Apps screens",
   for (const [english, persian] of [
     ["App Library", "کتابخانهٔ اپلیکیشن‌ها"],
     ["Deployed Apps", "اپلیکیشن‌های دیپلوی‌شده"],
-    ["My project", "پروژهٔ من"],
+    ["New app", "اپلیکیشن جدید"],
     ["Ready Apps", "اپلیکیشن‌های آماده"],
     ["Choose how you want to deploy", "روش استقرار را انتخاب کنید"],
     ["What are you deploying?", "چه چیزی می‌خواهید مستقر کنید؟"],
