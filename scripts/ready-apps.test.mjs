@@ -145,8 +145,14 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.doesNotMatch(shell, /PaaS Deployer · \{t\("Control plane"\)\}/);
   assert.ok(accountMenu.includes("preferences ? ("));
   assert.ok(shell.includes("balance={balance}"));
+  assert.ok(shell.includes('label: "Installed Apps", path: "/dashboard/v1/ready-apps/installations"'));
+  assert.ok(shell.includes('return t("Installed Apps")'));
+  assert.doesNotMatch(shell, /label: "Deployments"/);
   assert.ok(accountMenu.includes("balance = undefined"));
-  assert.ok(accountMenu.includes('t("Account credit")'));
+  assert.ok(accountMenu.includes('aria-label={t("Account credit")}'));
+  assert.ok(accountMenu.includes('justifyContent: "space-between"'));
+  assert.ok(accountMenu.includes('minWidth: preferences ? 306 : 270'));
+  assert.doesNotMatch(accountMenu, /<Typography[^>]*>\\s*\\{t\\("Account credit"\\)\\}/);
   assert.ok(accountMenu.includes('Number(balance).toLocaleString(undefined, { maximumFractionDigits: 3 })'));
   assert.ok(accountMenu.includes('key={theme.direction}'));
   assert.ok(accountMenu.includes('horizontal: theme.direction === "rtl" ? "left" : "right"'));
@@ -218,7 +224,7 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(workspaceBar.includes('<DeploymentPathSwitcher value={value} fullWidth />'));
   assert.ok(workspaceBar.includes('borderRadius: "14px"'));
   assert.ok(pathSwitcher.includes('borderRadius: { xs: "12px !important", sm: "10px !important" }'));
-  assert.ok(pathSwitcher.includes('t("New app")'));
+  assert.ok(pathSwitcher.includes('t("New service")'));
   assert.doesNotMatch(pathSwitcher, /t\("My project"\)/);
   assert.ok(plans.includes('const isMobile = useMediaQuery((theme) => theme.breakpoints.down("sm"));'));
   assert.ok(plans.includes('placeholder={isMobile ? t("Search plans…") : t("Search plans by name, platform or resources…")}'));
@@ -254,12 +260,19 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(plans.includes("createProjectService(selectedPlan)"));
   assert.doesNotMatch(plans, /<Dialog|DeploymentChoice|What do you want to deploy/);
   assert.doesNotMatch(plans, /t\("My project"\)/);
-  assert.ok(plans.includes('{t("New app")}'));
+  assert.ok(plans.includes('{t("New service")}'));
 
   assert.ok(catalog.includes('const isPlanCatalog = location.pathname.startsWith("/dashboard/v1/plans/catalog")'));
   assert.ok(catalog.includes("const CATALOG_ROOT"));
   assert.ok(catalog.includes('to={catalogBase + "/" + encodeURIComponent(app.id) + location.search}'));
-  assert.ok(catalog.includes("Deployed Apps"));
+  assert.ok(catalog.includes("Installed Apps"));
+  assert.doesNotMatch(catalog, /Deployed Apps/);
+  const installations = read("src/components/ready_apps/ReadyAppInstallations.jsx");
+  const installationDetail = read("src/components/ready_apps/ReadyAppInstallation.jsx");
+  assert.match(installations, /Installed Apps/);
+  assert.match(installationDetail, /Installed Apps/);
+  assert.doesNotMatch(installations, /Deployed Apps/);
+  assert.doesNotMatch(installationDetail, /Deployed Apps/);
   const readyToolbar = catalog.slice(catalog.indexOf('<DeploymentWorkspaceBar value="ready">'), catalog.indexOf("</DeploymentWorkspaceBar>"));
   assert.match(readyToolbar, /<IconButton/);
   assert.match(readyToolbar, /aria-label=\{t\("Refresh"\)\}/);
