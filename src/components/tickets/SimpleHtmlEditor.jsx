@@ -1298,7 +1298,7 @@ export default function SimpleHtmlEditor({
         flex: 1,
         minWidth: 0,
         border: unstyled ? 0 : undefined,
-        borderRadius: compact ? "12px" : "12px",
+        borderRadius: compact ? "10px" : "12px",
         bgcolor: unstyled ? "transparent" : "background.paper",
         backgroundImage: "none",
         boxShadow: "none",

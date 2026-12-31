@@ -301,10 +301,10 @@ test("selection restoration is hook-safe and reusable by every toolbar action", 
 });
 
 
-test("ticket editor uses a smaller corner radius so the text field keeps more usable width", () => {
+test("ticket editor uses a compact corner radius while preserving a slightly larger expanded editor radius", () => {
   const source = read("src/components/tickets/SimpleHtmlEditor.jsx");
 
-  assert.match(source, /borderRadius: compact \? 1 : 1/);
+  assert.match(source, /borderRadius: compact \? "10px" : "12px"/);
 });
 
 
@@ -426,8 +426,8 @@ test("ticket composer stays docked below a separately scrolling message history 
   const adminComposer = read("src/components/admin/components/AdminTicketComposer.jsx");
   const staffDrawer = read("src/components/tickets/StaffTickets.jsx");
 
-  assert.match(userDetail, /flex: 1,[\s\S]*minHeight: 0,[\s\S]*overflow: "auto"/);
-  assert.ok(userDetail.includes('pb: "calc(12px + env(safe-area-inset-bottom, 0px))"'));
+  assert.match(userDetail, /flex: 1,[\s\S]*minHeight: 0,[\s\S]*overflowY: "auto"/);
+  assert.ok(userDetail.includes('pb: "calc(10px + env(safe-area-inset-bottom, 0px))"'));
   assert.ok(userDetail.includes('list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });'));
   assert.doesNotMatch(userDetail, /bottomRef\.current\?\.scrollIntoView/);
 
@@ -436,11 +436,14 @@ test("ticket composer stays docked below a separately scrolling message history 
   assert.ok(staffDrawer.includes('pb: "calc(12px + env(safe-area-inset-bottom, 0px))"'));
   assert.match(staffDrawer, /overflow: "auto"/);
 
-  for (const composer of [userComposer, adminComposer]) {
-    assert.match(composer, /borderRadius: 2\.5/);
-    assert.match(composer, /boxShadow:/);
-    assert.ok(composer.includes('bgcolor: "background.paper"'));
-  }
+  assert.match(userComposer, /borderRadius: "18px"/);
+  assert.match(userComposer, /boxShadow: "none"/);
+  assert.ok(userComposer.includes('bgcolor: "transparent"'));
+  assert.doesNotMatch(userComposer, /backdropFilter|WebkitBackdropFilter|0 8px 28px/);
+
+  assert.match(adminComposer, /borderRadius: 2\.5/);
+  assert.match(adminComposer, /boxShadow:/);
+  assert.ok(adminComposer.includes('bgcolor: "background.paper"'));
 });
 
 
