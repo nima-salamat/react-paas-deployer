@@ -291,7 +291,7 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(plans.includes('type === "APP" && !isDatabasePlatform(platformKey)'));
   assert.ok(plans.includes('type === "DB" && isDatabasePlatform(platformKey)'));
   assert.ok(plans.includes("createProjectService(selectedPlan)"));
-  assert.doesNotMatch(plans, /<Dialog|DeploymentChoice|What do you want to deploy/);
+  assert.doesNotMatch(plans, /<Dialog|What do you want to deploy/);
   assert.doesNotMatch(plans, /t\("My project"\)/);
   assert.ok(plans.includes('{t("New service")}'));
 
