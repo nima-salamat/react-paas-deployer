@@ -1949,6 +1949,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
           setIntervalMenuAnchor={setIntervalMenuAnchor}
           onRefresh={silentRefresh}
           navigate={navigate}
+          glassTokens={detailGlass}
         />
 
         <ServiceErrorAlert
