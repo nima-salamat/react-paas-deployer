@@ -176,11 +176,81 @@ function SidebarContent({ onNavigate }) {
             selected={activePath === "/dashboard/v1"}
             onClick={() => { navigate("/dashboard/v1"); onNavigate?.(); }}
             sx={{
-              minHeight: 44, px: 1.5, borderRadius: "10px", mb: 1.4,
+              position: "relative",
+              isolation: "isolate",
+              overflow: "hidden",
+              minHeight: 46,
+              px: 1.5,
+              borderRadius: "13px",
+              mb: 1.4,
+              border: "1px solid",
+              borderColor: "transparent",
+              color: activePath === "/dashboard/v1" ? "primary.main" : "text.secondary",
+              transition: "background 170ms ease, border-color 170ms ease, box-shadow 170ms ease, transform 170ms ease",
               "&.Mui-selected": {
-                bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.1),
+                zIndex: 1,
+                transform: "translateY(-1px) scale(1.012)",
+                background: theme.palette.mode === "dark"
+                  ? `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.3)}, ${alpha(theme.palette.primary.main, 0.13)} 60%, ${alpha(theme.palette.background.paper, 0.12)})`
+                  : `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.15)}, ${alpha(theme.palette.primary.main, 0.07)} 62%, rgba(255,255,255,0.68))`,
+                borderColor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.34 : 0.25),
                 color: "primary.main",
-                "&:hover": { bgcolor: alpha(theme.palette.primary.main, 0.16) },
+                backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(180%)",
+                WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(180%)",
+                boxShadow: theme.palette.mode === "dark"
+                  ? "0 8px 20px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.15), inset 0 -1px 0 rgba(255,255,255,0.035)"
+                  : "0 8px 20px rgba(39,75,130,0.12), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(49,86,145,0.055)",
+                "&:hover": {
+                  background: theme.palette.mode === "dark"
+                    ? `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.34)}, ${alpha(theme.palette.primary.main, 0.15)} 60%, ${alpha(theme.palette.background.paper, 0.13)})`
+                    : `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.17)}, ${alpha(theme.palette.primary.main, 0.08)} 62%, rgba(255,255,255,0.72))`,
+                  boxShadow: theme.palette.mode === "dark"
+                    ? "0 9px 22px rgba(0,0,0,0.27), inset 0 1px 0 rgba(255,255,255,0.16)"
+                    : "0 9px 22px rgba(39,75,130,0.14), inset 0 1px 0 rgba(255,255,255,0.95)",
+                },
+                "&::before": {
+                  content: '""',
+                  position: "absolute",
+                  insetBlock: 10,
+                  insetInlineStart: 0,
+                  width: 3,
+                  borderRadius: "0 5px 5px 0",
+                  bgcolor: "primary.main",
+                  boxShadow: `0 0 12px ${alpha(theme.palette.primary.main, 0.62)}`,
+                },
+                "&::after": {
+                  content: '""',
+                  position: "absolute",
+                  top: 1,
+                  insetInline: 11,
+                  height: 1,
+                  borderRadius: 99,
+                  pointerEvents: "none",
+                  background: theme.palette.mode === "dark"
+                    ? "linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent)"
+                    : "linear-gradient(90deg, transparent, rgba(255,255,255,0.95), transparent)",
+                },
+                "& .MuiListItemIcon-root": {
+                  width: 30,
+                  height: 30,
+                  minWidth: 30,
+                  mr: 0.9,
+                  display: "grid",
+                  placeItems: "center",
+                  borderRadius: "9px",
+                  bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.22 : 0.13),
+                  border: "1px solid",
+                  borderColor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.22 : 0.14),
+                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.16)",
+                },
+              },
+              "&:not(.Mui-selected):hover": {
+                bgcolor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.055 : 0.035),
+              },
+              "&:focus-visible": {
+                outline: "2px solid",
+                outlineColor: alpha(theme.palette.primary.main, 0.48),
+                outlineOffset: 2,
               },
             }}
           >
@@ -215,19 +285,83 @@ function SidebarContent({ onNavigate }) {
                       onClick={() => { navigate(path); onNavigate?.(); }}
                       sx={{
                         position: "relative",
-                        minHeight: 40, px: 1.4, mb: 0.25, borderRadius: "9px",
+                        isolation: "isolate",
+                        overflow: "hidden",
+                        minHeight: 40,
+                        px: 1.4,
+                        mb: 0.3,
+                        borderRadius: "11px",
+                        border: "1px solid",
+                        borderColor: "transparent",
                         color: selected ? "primary.main" : "text.secondary",
+                        transition: "background 170ms ease, border-color 170ms ease, box-shadow 170ms ease, transform 170ms ease, min-height 170ms ease",
                         "&.Mui-selected": {
-                          bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.18 : 0.075),
+                          zIndex: 1,
+                          minHeight: 44,
+                          mb: 0.45,
+                          transform: "translateY(-1px) scale(1.012)",
+                          background: theme.palette.mode === "dark"
+                            ? `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.28)}, ${alpha(theme.palette.primary.main, 0.115)} 62%, ${alpha(theme.palette.background.paper, 0.1)})`
+                            : `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.14)}, ${alpha(theme.palette.primary.main, 0.06)} 64%, rgba(255,255,255,0.64))`,
+                          borderColor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.3 : 0.22),
                           color: "primary.main",
-                          "&:hover": { bgcolor: alpha(theme.palette.primary.main, 0.13) },
+                          backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(175%)",
+                          WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(175%)",
+                          boxShadow: theme.palette.mode === "dark"
+                            ? "0 7px 17px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.13), inset 0 -1px 0 rgba(255,255,255,0.03)"
+                            : "0 7px 17px rgba(39,75,130,0.1), inset 0 1px 0 rgba(255,255,255,0.86), inset 0 -1px 0 rgba(49,86,145,0.045)",
+                          "&:hover": {
+                            background: theme.palette.mode === "dark"
+                              ? `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.32)}, ${alpha(theme.palette.primary.main, 0.13)} 62%, ${alpha(theme.palette.background.paper, 0.11)})`
+                              : `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.16)}, ${alpha(theme.palette.primary.main, 0.07)} 64%, rgba(255,255,255,0.7))`,
+                            boxShadow: theme.palette.mode === "dark"
+                              ? "0 8px 19px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.15)"
+                              : "0 8px 19px rgba(39,75,130,0.12), inset 0 1px 0 rgba(255,255,255,0.92)",
+                          },
                           "&::before": {
-                            content: '""', position: "absolute",
-                            insetBlock: 9, insetInlineStart: 0,
-                            width: 3, borderRadius: "4px", bgcolor: "primary.main",
+                            content: '""',
+                            position: "absolute",
+                            insetBlock: 9,
+                            insetInlineStart: 0,
+                            width: 3,
+                            borderRadius: "0 5px 5px 0",
+                            bgcolor: "primary.main",
+                            boxShadow: `0 0 11px ${alpha(theme.palette.primary.main, 0.58)}`,
+                          },
+                          "&::after": {
+                            content: '""',
+                            position: "absolute",
+                            top: 1,
+                            insetInline: 10,
+                            height: 1,
+                            borderRadius: 99,
+                            pointerEvents: "none",
+                            background: theme.palette.mode === "dark"
+                              ? "linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)"
+                              : "linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent)",
+                          },
+                          "& .MuiListItemIcon-root": {
+                            width: 28,
+                            height: 28,
+                            minWidth: 28,
+                            mr: 1,
+                            display: "grid",
+                            placeItems: "center",
+                            borderRadius: "9px",
+                            bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.115),
+                            border: "1px solid",
+                            borderColor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.13),
+                            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.14)",
                           },
                         },
-                        "&:hover": { bgcolor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.055 : 0.035) },
+                        "&:not(.Mui-selected):hover": {
+                          bgcolor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.055 : 0.035),
+                        },
+                        "&:focus-visible": {
+                          outline: "2px solid",
+                          outlineColor: alpha(theme.palette.primary.main, 0.46),
+                          outlineOffset: 2,
+                        },
                       }}
                     >
                       <ListItemIcon sx={{ minWidth: 36, color: "inherit" }}>
