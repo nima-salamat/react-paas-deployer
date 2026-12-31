@@ -1013,7 +1013,7 @@ test("Dashboard and Service Detail share one account menu with Home and preferen
   const detail = read("src/components/service_detail/ServiceDetail.jsx");
   const accountMenu = read("src/components/layout/AccountMenu.jsx");
   const accountPreferences = read("src/components/layout/AccountPreferences.jsx");
-  const controlsStart = navbar.indexOf('<Stack direction="row" alignItems="center" spacing={{ xs: 0.4, sm: 0.75 }}');
+  const controlsStart = navbar.search(/<Stack\s+direction="row"\s+alignItems="center"\s+spacing=\{\{\s*xs:\s*0\.4,\s*sm:\s*0\.75\s*\}\}/);
   const accountStart = navbar.indexOf("<AccountMenu", controlsStart);
   const rightControls = navbar.slice(controlsStart, accountStart);
 
@@ -1081,7 +1081,8 @@ test("Service Detail top chrome remains compact and exposes refresh settings wit
   const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
   const detail = read("src/components/service_detail/ServiceDetail.jsx");
   const controls = read("src/components/service_detail/components/GlobalServiceControls.jsx");
-  assert.match(navbar, /maxWidth: serviceDetail \? 1360 : "100%"/);
+  assert.match(navbar, /maxWidth: serviceDetail \? "none" : "100%"/);
+  assert.match(navbar, /width: serviceDetail[\s\S]*?calc\(100% - 32px\)/);
   assert.match(navbar, /onRefresh = null/);
   assert.match(detail, /<DashboardNavbar[\s\S]*?onRefresh=\{handleManualRefresh\}/);
   assert.match(controls, /maxWidth: "100%"/);
@@ -1131,4 +1132,23 @@ test("Dashboard navbar action slots share consistent touch targets and responsiv
   assert.match(navbar, /minWidth: \{ xs: 52, sm: 58 \}/);
   assert.match(navbar, /"& > \*":\s*\{ flexShrink: 0 \}/);
   assert.match(navbar, /width: \{ xs: 36, sm: 38 \}[\s\S]*?placeItems: "center"/);
+});
+
+
+test("Service Detail refresh interval menu stays content-sized instead of stretching to full width", () => {
+  const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
+  assert.match(navbar, /width: "max-content !important"/);
+  assert.match(navbar, /minWidth: "min\(220px, calc\(100vw - 24px\)\) !important"/);
+  assert.match(navbar, /maxWidth: "calc\(100vw - 24px\) !important"/);
+});
+
+test("Service Detail background SVG remains viewport-anchored while tab content height changes", () => {
+  const detail = read("src/components/service_detail/ServiceDetail.jsx");
+  assert.match(detail, /data-service-detail-background="true"/);
+  const fixedLayer = detail.slice(detail.indexOf('data-service-detail-background="true"'), detail.indexOf("<DashboardNavbar"));
+  assert.match(fixedLayer, /position: "fixed"/);
+  assert.match(fixedLayer, /inset: 0/);
+  assert.match(fixedLayer, /backgroundSize: "cover"/);
+  const pageRoot = detail.slice(detail.indexOf('data-service-detail-page="true"'), detail.indexOf('data-service-detail-background="true"'));
+  assert.doesNotMatch(pageRoot, /backgroundImage:/);
 });

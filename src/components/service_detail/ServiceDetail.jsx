@@ -1979,11 +1979,8 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
         position: "relative",
         isolation: "isolate",
         bgcolor: "background.default",
-        backgroundImage: `url("${getDashboardBackgroundAsset(theme.palette.mode, dashboardAppearance.background)}")`,
-        backgroundSize: "cover",
-        backgroundPosition: "center top",
-        backgroundRepeat: "no-repeat",
-        backgroundAttachment: "scroll",
+        // Keep the artwork independent from content height so changing tabs
+        // never recalculates the SVG's cover scale or moves its visual anchor.
         pb: { xs: 9, md: 2 },
         "& > header": {
           background: `${navbarGlass.background} !important`,
@@ -2029,6 +2026,21 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
         },
       }}
     >
+      <Box
+        aria-hidden="true"
+        data-service-detail-background="true"
+        sx={{
+          position: "fixed",
+          inset: 0,
+          zIndex: -1,
+          pointerEvents: "none",
+          bgcolor: "background.default",
+          backgroundImage: `url("${getDashboardBackgroundAsset(theme.palette.mode, dashboardAppearance.background)}")`,
+          backgroundSize: "cover",
+          backgroundPosition: "center top",
+          backgroundRepeat: "no-repeat",
+        }}
+      />
       <DashboardNavbar
         serviceDetail
         serviceName={service?.name || t("Service")}

@@ -196,9 +196,9 @@ export default function DashboardNavbar({
         right: serviceDetail ? 0 : "auto",
         zIndex: theme.zIndex.appBar,
         width: serviceDetail
-          ? { xs: "calc(100% - 20px)", sm: "calc(100% - 32px)" }
+          ? { xs: "calc(100% - 16px)", sm: "calc(100% - 32px)" }
           : "100%",
-        maxWidth: serviceDetail ? 1360 : "100%",
+        maxWidth: serviceDetail ? "none" : "100%",
         mx: serviceDetail ? "auto" : 0,
         mt: 0,
         // Keep the glass island visually seamless; only the regular dashboard
@@ -385,7 +385,21 @@ export default function DashboardNavbar({
                   onClose={closeRefreshMenu}
                   anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
                   transformOrigin={{ vertical: "top", horizontal: "right" }}
-                  PaperProps={{ sx: { minWidth: 172, borderRadius: 2, mt: 0.75 } }}
+                  PaperProps={{
+                    sx: {
+                      width: "max-content !important",
+                      minWidth: "min(220px, calc(100vw - 24px)) !important",
+                      maxWidth: "calc(100vw - 24px) !important",
+                      boxSizing: "border-box",
+                      borderRadius: 2,
+                      mt: 0.75,
+                      "& .MuiMenu-list": {
+                        width: "max-content",
+                        minWidth: "100%",
+                        boxSizing: "border-box",
+                      },
+                    },
+                  }}
                 >
                   <MenuItem disabled dense>
                     <ListItemText primary={t("Auto-refresh interval")} />
