@@ -4063,6 +4063,7 @@ Object.assign(fa, {
   "Search and compare the resources before choosing what to deploy.": "پیش از انتخاب نوع استقرار، منابع پلن‌ها را جست‌وجو و مقایسه کنید.",
   "plans available": "پلن موجود",
   "Search plans by name, platform or resources…": "جست‌وجوی پلن بر اساس نام، پلتفرم یا منابع…",
+  "Search plans…": "جست‌وجوی پلن…",
   "Applications": "اپلیکیشن‌ها",
   "All platforms": "همه پلتفرم‌ها",
   "Filter by platform": "فیلتر بر اساس پلتفرم",
@@ -4106,6 +4107,7 @@ Object.assign(fa, {
 // V1 deployment path selection and plan filters.
 Object.assign(fa, {
   "My project": "پروژهٔ من",
+  "New app": "اپلیکیشن جدید",
   "What are you deploying?": "چه چیزی می‌خواهید مستقر کنید؟",
   "Deployment type": "نوع استقرار",
   "Bring your own source code and choose its runtime resources.": "کد پروژهٔ خودتان را وارد کنید و منابع Runtime آن را انتخاب کنید.",
