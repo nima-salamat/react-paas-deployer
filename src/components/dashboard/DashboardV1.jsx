@@ -804,7 +804,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
                 </Stack>
               }
             >
-              <Outlet context={{ onMenuClick: () => setMobileOpen(true) }} />
+              <Outlet context={{ onMenuClick: () => setMobileOpen((open) => !open) }} />
             </Suspense>
           </Box>
         </Box>

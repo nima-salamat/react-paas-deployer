@@ -874,7 +874,7 @@ test("Service Detail stays inside the V1 dashboard shell and transitions the exi
   assert.ok(dashboard.includes("{!isServiceDetailRoute && header}"));
   assert.ok(dashboard.includes("collapsed={isServiceDetailRoute && !mobileOpen}"));
   assert.ok(dashboard.includes("px: isServiceDetailRoute ? 0 :"));
-  assert.ok(dashboard.includes('<Outlet context={{ onMenuClick: () => setMobileOpen(true) }} />'));
+  assert.ok(dashboard.includes('<Outlet context={{ onMenuClick: () => setMobileOpen((open) => !open) }} />'));
   assert.ok(sidebar.includes("width: collapsed ? 0 : SIDEBAR_WIDTH"));
   assert.ok(sidebar.includes("width 280ms cubic-bezier"));
   assert.ok(sidebar.includes("translateX(${outwardOffset}px)"));
