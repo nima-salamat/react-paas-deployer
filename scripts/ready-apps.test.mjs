@@ -136,6 +136,10 @@ testFn("Ready App detail shows child plans and statuses without a duplicate aggr
 testFn("Dashboard V1 asks for deployment type first and opens the Ready App catalog directly", () => {
   const app = read("src/App.jsx");
   const shell = read("src/components/dashboard/DashboardV1.jsx");
+  assert.ok(shell.includes('isDeploymentArea ? t("Deployment") : t("Control plane")'));
+  assert.ok(shell.includes('color: isDeploymentArea ? "primary.main" : "text.primary"'));
+  assert.ok(shell.includes('return t("Ready Apps")'));
+  assert.ok(shell.includes('t("Application plans")'));
   const studio = read("src/components/dashboard/DeploymentStudio.jsx");
   const pathSwitcher = read("src/components/dashboard/DeploymentPathSwitcher.jsx");
   const workspaceBar = read("src/components/dashboard/DeploymentWorkspaceBar.jsx");
@@ -163,7 +167,8 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(workspaceBar.includes('<DeploymentPathSwitcher value={value} fullWidth />'));
   assert.ok(plans.includes('filteredPlans.length === 2'));
   assert.ok(plans.includes('maxWidth: filteredPlans.length === 1 ? 760 : filteredPlans.length === 2 ? 1120 : "none"'));
-  assert.doesNotMatch(plans, /matching plans/);
+  assert.doesNotMatch(plans, /t\("matching plans"\)/);
+  assert.doesNotMatch(plans, /<Typography variant="overline" color="primary.main"[^>]*>\s*\{t\("DEPLOYMENT"\)\}/);
   assert.ok(plans.includes('t("Clear filters")'));
   assert.ok(plans.includes('const mode = searchParams.get("mode") === "project" ? "project" : ""'));
   assert.ok(plans.includes("minHeight: \"calc(100dvh - 180px)\""));
@@ -186,6 +191,8 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(catalog.includes("const { t } = useLocale();"));
   assert.ok(catalog.includes("Ready Apps"));
   assert.ok(catalog.includes('<DeploymentWorkspaceBar value="ready">'));
+  assert.doesNotMatch(catalog, /Browse ready-to-run applications, configure their services and deploy/);
+  assert.doesNotMatch(catalog, /component="h1"/);
   assert.ok(catalog.includes('width: "100%"'));
   assert.ok(!catalog.includes('maxWidth: 560'));
   assert.ok(pathSwitcher.includes("value === \"ready\" ? \"secondary\" : \"primary\""));
