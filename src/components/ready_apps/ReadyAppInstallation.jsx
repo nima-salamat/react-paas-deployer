@@ -85,7 +85,9 @@ export default function ReadyAppInstallation() {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const installationPath = `/dashboard/ready-apps/installations/${encodeURIComponent(id)}`;
+  const dashboardBase = location.pathname.startsWith("/dashboard/v1") ? "/dashboard/v1" : "/dashboard";
+  const installationPath = `${dashboardBase}/ready-apps/installations/${encodeURIComponent(id)}`;
+  const appCatalogEntry = dashboardBase === "/dashboard/v1" ? "/dashboard/v1/plans" : "/dashboard/ready-apps";
   const locationPathRef = useRef(location.pathname);
   const cleanupDeleteTargetRef = useRef(null);
   const cleanupDeleteNavigateRef = useRef(false);
@@ -183,7 +185,7 @@ export default function ReadyAppInstallation() {
             const shouldNavigate = cleanupDeleteNavigateRef.current;
             cleanupDeleteNavigateRef.current = false;
             if (shouldNavigate && locationPathRef.current === installationPath) {
-              navigate("/dashboard/ready-apps/installations");
+              navigate(dashboardBase + "/ready-apps/installations");
             }
           }
         }
@@ -196,7 +198,7 @@ export default function ReadyAppInstallation() {
           const shouldNavigate = cleanupDeleteNavigateRef.current;
           cleanupDeleteNavigateRef.current = false;
           if (shouldNavigate && locationPathRef.current === installationPath) {
-            navigate("/dashboard/ready-apps/installations");
+            navigate(dashboardBase + "/ready-apps/installations");
           }
           return;
         }
@@ -316,13 +318,13 @@ export default function ReadyAppInstallation() {
         && locationPathRef.current === installationPath
       ) {
         cleanupDeleteNavigateRef.current = false;
-        navigate("/dashboard/ready-apps/installations");
+        navigate(dashboardBase + "/ready-apps/installations");
       }
     } catch (err) {
       if (err?.response?.status === 404) {
         if (shouldNavigateAfterDelete && locationPathRef.current === installationPath) {
           cleanupDeleteNavigateRef.current = false;
-          navigate("/dashboard/ready-apps/installations");
+          navigate(dashboardBase + "/ready-apps/installations");
         }
         return;
       }
@@ -411,7 +413,7 @@ export default function ReadyAppInstallation() {
   if (!installation) {
     return (
       <Container maxWidth="md" sx={{ py: 4 }}>
-        <Button startIcon={<ArrowBackRoundedIcon />} onClick={() => navigate("/dashboard/ready-apps")}>Apps</Button>
+        <Button startIcon={<ArrowBackRoundedIcon />} onClick={() => navigate(appCatalogEntry)}>Apps</Button>
         <Alert severity="error" sx={{ mt: 2, borderRadius: 2 }}>{error || "Installation not found."}</Alert>
       </Container>
     );
@@ -422,7 +424,7 @@ export default function ReadyAppInstallation() {
     <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4 } }}>
       <Button
         startIcon={<ArrowBackRoundedIcon />}
-        onClick={() => navigate("/dashboard/ready-apps/installations")}
+        onClick={() => navigate(dashboardBase + "/ready-apps/installations")}
         sx={{ mb: 2 }}
       >
         Deployed Apps
@@ -598,7 +600,7 @@ export default function ReadyAppInstallation() {
                           <Chip size="small" color={statusColor(service.status)} label={pretty(service.status)} />
                           <Button
                             size="small"
-                            onClick={() => navigate("/dashboard/services/" + service.service_id)}
+                            onClick={() => navigate(dashboardBase + "/services/" + service.service_id)}
                             sx={{ borderRadius: 1.4 }}
                           >
                             View details
