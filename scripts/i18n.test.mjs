@@ -24,7 +24,9 @@ test("translates Persian UI labels and preserves surrounding whitespace", () => 
   assert.equal(translateText("New app", "fa"), "اپلیکیشن جدید");
   assert.equal(translateText("Search plans…", "fa"), "جست‌وجوی پلن…");
   assert.equal(translateText("Search networks…", "fa"), "جستجوی شبکه‌ها…");
+  assert.equal(translateText("Search networks on this page…", "fa"), "جستجوی شبکه‌ها در این صفحه…");
   assert.equal(translateText("Search volumes by name, path or service…", "fa"), "جستجوی Volumeها بر اساس نام، مسیر یا سرویس…");
+  assert.equal(translateText("Search this page of volumes by name, path or service…", "fa"), "جستجوی Volumeهای این صفحه بر اساس نام، مسیر یا سرویس…");
   assert.equal(translateText("Search agents by name, description or status…", "fa"), "جستجوی ایجنت‌ها بر اساس نام، توضیحات یا وضعیت…");
   assert.equal(translateText("No networks match your search.", "fa"), "شبکه‌ای با این عبارت جستجو پیدا نشد.");
   assert.equal(translateText("No volumes match your search.", "fa"), "Volumeای با این عبارت جستجو پیدا نشد.");
