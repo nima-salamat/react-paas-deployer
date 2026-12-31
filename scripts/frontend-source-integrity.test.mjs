@@ -202,6 +202,18 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
 
   assert.ok(dashboard.includes("DASHBOARD_APPEARANCE_EVENT"));
   assert.ok(dashboard.includes("--dashboard-glass-blur"));
+  const activeNavStyles = dashboard.slice(
+    dashboard.indexOf("function sidebarNavItemSx"),
+    dashboard.indexOf("function SidebarContent")
+  );
+  assert.ok(activeNavStyles.includes('borderRadius: "999px"'));
+  assert.ok(activeNavStyles.includes('bottom: 0'));
+  assert.ok(activeNavStyles.includes('width: "42%"'));
+  assert.ok(activeNavStyles.includes('saturate(180%)'));
+  assert.match(dashboard, /sx=\{sidebarNavItemSx\(theme, \{ overview: true \}\)\}/);
+  assert.match(dashboard, /sx=\{sidebarNavItemSx\(theme\)\}/);
+  assert.match(dashboard, /aria-current=\{selected \? "page" : undefined\}/);
+  assert.doesNotMatch(activeNavStyles, /translateY|scale\(/);
   assert.ok(dashboard.includes("getDashboardBackgroundAsset(theme.palette.mode, appearance.background)"));
   assert.ok(dashboard.includes('zIndex: 2,\n          isolation: "isolate"'));
   assert.ok(dashboard.includes('zIndex: 0, isolation: "isolate"'));
