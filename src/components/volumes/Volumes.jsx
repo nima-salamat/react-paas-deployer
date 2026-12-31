@@ -332,7 +332,7 @@ export default function Volumes() {
           p: 2,
           border: "1px solid",
           borderColor: "divider",
-          borderRadius: 1.75,
+          borderRadius: "14px",
           mb: 1.5,
         }}
       >
@@ -445,7 +445,7 @@ export default function Volumes() {
             sx={{
               width: 36,
               height: 36,
-              borderRadius: 1.75,
+              borderRadius: "9px",
               display: "grid",
               placeItems: "center",
               bgcolor: "primary.main",
@@ -476,7 +476,7 @@ export default function Volumes() {
           sx={{
             border: "1px solid",
             borderColor: "divider",
-            borderRadius: 1.75,
+            borderRadius: "9px",
             alignSelf: { xs: "flex-end", sm: "center" },
           }}
         >
@@ -487,7 +487,7 @@ export default function Volumes() {
       {error && (
         <Alert
           severity="error"
-          sx={{ mb: 2, borderRadius: 1 }}
+          sx={{ mb: 2, borderRadius: "12px" }}
           onClose={() => setError(null)}
         >
           {tr(error)}
@@ -513,7 +513,7 @@ export default function Volumes() {
           sx={{
             border: "1px solid",
             borderColor: "divider",
-            borderRadius: 1.75,
+            borderRadius: "14px",
             py: 6,
             textAlign: "center",
           }}
@@ -530,7 +530,7 @@ export default function Volumes() {
         <Paper
           elevation={0}
           sx={{
-            borderRadius: 1.75,
+            borderRadius: "14px",
             border: "1px solid",
             borderColor: "divider",
             overflow: "hidden",
@@ -698,11 +698,11 @@ export default function Volumes() {
         fullWidth
         maxWidth="sm"
         fullScreen={isMobile}
-        PaperProps={{ sx: { borderRadius: isMobile ? 0 : 1 } }}
+        PaperProps={{ sx: { borderRadius: isMobile ? 0 : "16px" } }}
       >
         <DialogTitle sx={{ fontWeight: 700, pb: 1 }}>{tr("Edit volume")}</DialogTitle>
         <DialogContent>
-          <Alert severity="info" sx={{ mb: 2, borderRadius: 1 }}>
+          <Alert severity="info" sx={{ mb: 2, borderRadius: "12px" }}>
             {tr("Metadata (path, size, mode) can only change before the volume exists in Docker. After provision, detach/delete and recreate if you need changes.")}
           </Alert>
           <Stack spacing={2} sx={{ mt: 0.5 }}>
@@ -760,7 +760,7 @@ export default function Volumes() {
             variant="contained"
             onClick={handleSaveVolume}
             disabled={saving}
-            sx={{ textTransform: "none", fontWeight: 700, borderRadius: 1 }}
+            sx={{ textTransform: "none", fontWeight: 700, borderRadius: "9px" }}
           >
             {tr(saving ? "Saving…" : "Save")}
           </Button>
