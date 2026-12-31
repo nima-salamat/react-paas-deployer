@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Alert, Box, Button, CardActionArea, Chip, CircularProgress, IconButton, InputAdornment,
+  Alert, Box, Button, CardActionArea, Chip, CircularProgress, Drawer, IconButton, InputAdornment,
   MenuItem, Paper, Skeleton, Stack, TextField, ToggleButton, ToggleButtonGroup,
   Typography,
 } from "@mui/material";
@@ -8,6 +8,8 @@ import { alpha, useTheme } from "@mui/material/styles";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
+import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
 import TerminalRoundedIcon from "@mui/icons-material/TerminalRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
@@ -155,6 +157,7 @@ export default function DeploymentPlans() {
   const [plans, setPlans] = useState([]);
   const [query, setQuery] = useState("");
   const [platform, setPlatform] = useState("all");
+  const [platformFilterOpen, setPlatformFilterOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
@@ -528,7 +531,7 @@ export default function DeploymentPlans() {
             </Alert>
           ) : null}
 
-          <Stack direction={{ xs: "column", sm: "row" }} gap={1}>
+          <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} gap={1}>
             <TextField
               fullWidth
               size="small"
@@ -539,8 +542,24 @@ export default function DeploymentPlans() {
                 startAdornment: <InputAdornment position="start"><SearchRoundedIcon color="action" fontSize="small" /></InputAdornment>,
                 endAdornment: query ? <InputAdornment position="end"><IconButton size="small" onClick={() => setQuery("")} aria-label={t("Clear search")}>×</IconButton></InputAdornment> : null,
               }}
+              sx={{ minWidth: 0 }}
             />
-            <Stack direction="row" alignItems="center" gap={0.65} sx={{ minWidth: { xs: "100%", sm: 270 } }}>
+            <Stack direction="row" alignItems="center" justifyContent={{ xs: "flex-end", sm: "flex-start" }} gap={0.65} sx={{ minWidth: { xs: "100%", sm: 270 }, width: { xs: "100%", sm: "auto" } }}>
+              <Button
+                variant="outlined"
+                size="small"
+                startIcon={<TuneRoundedIcon />}
+                onClick={() => setPlatformFilterOpen(true)}
+                sx={{
+                  display: { xs: "inline-flex", sm: "none" },
+                  minHeight: 40,
+                  px: 1.5,
+                  borderRadius: 2,
+                  fontWeight: 800,
+                }}
+              >
+                {platform === "all" ? t("Platform") : platform.toUpperCase()}
+              </Button>
               <TextField
                 select
                 fullWidth
@@ -548,14 +567,13 @@ export default function DeploymentPlans() {
                 label={t("Platform")}
                 value={platform}
                 onChange={(event) => setPlatform(event.target.value)}
-                sx={{ minWidth: 0 }}
+                sx={{ display: { xs: "none", sm: "block" }, minWidth: 0 }}
               >
                 <MenuItem value="all">{t("All platforms")}</MenuItem>
                 {platforms.map((item) => (
                   <MenuItem key={item} value={item}>{item.toUpperCase()}</MenuItem>
                 ))}
               </TextField>
-              
             </Stack>
           </Stack>
 
@@ -609,6 +627,67 @@ export default function DeploymentPlans() {
               </Button>
             </Paper>
           )}
+
+
+          <Drawer
+            anchor="bottom"
+            open={platformFilterOpen}
+            onClose={() => setPlatformFilterOpen(false)}
+            ModalProps={{ keepMounted: true }}
+            sx={{
+              display: { xs: "block", sm: "none" },
+              "& .MuiDrawer-paper": {
+                maxHeight: "76dvh",
+                px: 2,
+                pt: 1.35,
+                pb: "calc(18px + env(safe-area-inset-bottom))",
+                borderTopLeftRadius: 24,
+                borderTopRightRadius: 24,
+                border: "1px solid",
+                borderBottom: 0,
+                borderColor: "divider",
+                bgcolor: "background.paper",
+                overflow: "hidden",
+              },
+            }}
+          >
+            <Box sx={{ width: 38, height: 4, borderRadius: 4, bgcolor: "action.disabled", mx: "auto", mb: 1.8 }} />
+            <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 0.35 }}>
+              <Typography variant="subtitle1" fontWeight={900}>{t("Filter by platform")}</Typography>
+              <Chip size="small" variant="outlined" label={platforms.length.toLocaleString(locale) + " " + t("platforms")} />
+            </Stack>
+            <Typography variant="caption" color="text.secondary" sx={{ mb: 1.3 }}>
+              {t("Choose a platform to narrow the available plans.")}
+            </Typography>
+            <Stack spacing={0.75} sx={{ overflowY: "auto", minHeight: 0, maxHeight: "54dvh", pb: 0.5 }}>
+              {["all", ...platforms].map((item) => {
+                const selected = platform === item;
+                return (
+                  <Button
+                    key={item}
+                    fullWidth
+                    variant={selected ? "contained" : "outlined"}
+                    color={selected ? "primary" : "inherit"}
+                    onClick={() => {
+                      setPlatform(item);
+                      setPlatformFilterOpen(false);
+                    }}
+                    endIcon={selected ? <CheckRoundedIcon /> : null}
+                    sx={{
+                      minHeight: 46,
+                      justifyContent: "space-between",
+                      borderRadius: 2,
+                      px: 1.5,
+                      fontWeight: selected ? 850 : 700,
+                      borderColor: selected ? "primary.main" : "divider",
+                    }}
+                  >
+                    {item === "all" ? t("All platforms") : item.toUpperCase()}
+                  </Button>
+                );
+              })}
+            </Stack>
+          </Drawer>
 
           <Suspense fallback={<Box sx={{ py: 3, display: "grid", placeItems: "center" }}><CircularProgress size={26} /></Box>}>
             <CreateServiceWizard
