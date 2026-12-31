@@ -181,13 +181,13 @@ test("resource list pages use compact searchable toolbars without duplicate page
   assert.match(networks, /placeholder=\{tr\("Search networks…"\)\}/);
   assert.match(networks, /filteredNetworks\.map/);
   assert.match(networks, /onClick=\{loadNetworks\}/);
-  assert.doesNotMatch(networks, />\\s*Networks\\s*<\\/Typography>/);
+  assert.doesNotMatch(networks, />\s*Networks\s*<\/Typography>/);
   assert.match(volumes, /placeholder=\{tr\("Search volumes by name, path or service…"\)\}/);
   assert.match(volumes, /filteredVolumes\.map/);
   assert.match(volumes, /onClick=\{loadVolumes\}/);
-  assert.doesNotMatch(volumes, />\\s*Volumes\\s*<\\/Typography>/);
+  assert.doesNotMatch(volumes, />\s*Volumes\s*<\/Typography>/);
   assert.match(agents, /placeholder=\{tr\("Search agents by name, description or status…"\)\}/);
   assert.match(agents, /onClick=\{handleRefresh\}/);
   assert.match(agents, /filteredAgents\.filter/);
-  assert.doesNotMatch(agents, />\\s*\{tr\("Agents"\)\}\\s*<\\/Typography>/);
+  assert.doesNotMatch(agents, />\s*\{tr\("Agents"\)\}\s*<\/Typography>/);
 });
