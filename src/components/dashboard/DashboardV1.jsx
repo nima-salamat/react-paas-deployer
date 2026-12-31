@@ -271,7 +271,7 @@ function SidebarContent({ onNavigate }) {
             selected={activePath === "/dashboard/v1"}
             aria-current={activePath === "/dashboard/v1" ? "page" : undefined}
             onClick={() => { navigate("/dashboard/v1"); onNavigate?.(); }}
-            sx={sidebarNavItemSx(theme, { overview: true })}}
+            sx={sidebarNavItemSx(theme, { overview: true })}
           >
             <ListItemIcon>
               <DashboardRoundedIcon fontSize="small" />
