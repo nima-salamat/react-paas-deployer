@@ -584,6 +584,7 @@ export default function DeploymentPlans() {
             >
               <Paper
                 variant="outlined"
+                data-dashboard-surface="new-service-card"
                 sx={(theme) => ({
                   minWidth: 0,
                   height: "100%",
@@ -642,6 +643,7 @@ export default function DeploymentPlans() {
 
               <Paper
                 variant="outlined"
+                data-dashboard-surface="ready-app-card"
                 sx={(theme) => ({
                   minWidth: 0,
                   height: "100%",
