@@ -1225,11 +1225,14 @@ const Profile = ({ embedded = false }) => {
     borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.075 : 0.055),
     backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.54 : 0.7),
     backgroundImage: "none",
+    backgroundClip: "padding-box",
+    position: "relative",
+    isolation: "isolate",
     backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
     WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
     boxShadow: theme.palette.mode === "dark"
-      ? "0 8px 24px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.03)"
-      : "0 8px 24px rgba(34,52,80,0.055), inset 0 1px 0 rgba(255,255,255,0.54)",
+      ? "0 4px 12px rgba(0,0,0,0.1), inset 0 1px 0 rgba(255,255,255,0.03)"
+      : "0 4px 12px rgba(34,52,80,0.03), inset 0 1px 0 rgba(255,255,255,0.54)",
   };
 
   const canUpload = Boolean(newImageFile || originalFile);
@@ -1383,7 +1386,9 @@ const Profile = ({ embedded = false }) => {
                   bgcolor: (theme) => alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.96 : 0.94),
                   backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
                   WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
-                  boxShadow: { xs: "0 5px 22px rgba(15,23,42,0.07)", md: "0 8px 28px rgba(15,23,42,0.045)" },
+                  position: "relative",
+                  isolation: "isolate",
+                  boxShadow: { xs: "0 4px 12px rgba(15,23,42,0.04)", md: "0 5px 14px rgba(15,23,42,0.03)" },
                 }}
               >
                 <Typography
