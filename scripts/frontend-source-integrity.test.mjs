@@ -180,7 +180,9 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.match(dashboard, /function pageIcon\(pathname, search\)/);
   assert.match(dashboard, /const PageIcon = pageIcon\(location\.pathname, location\.search\)/);
   assert.match(dashboard, /<PageIcon sx=\{\{ fontSize:/);
-  assert.match(dashboard, /headerSectionLabel/);
+  assert.doesNotMatch(dashboard, /headerSectionLabel|t\("Control plane"\)/);
+  assert.match(dashboard, /fontSize: \{ xs: 18, sm: 21 \}/);
+  assert.match(dashboard, /letterSpacing: "-0.035em"/);
   assert.doesNotMatch(overview, /Workspace health and recent activity/);
   assert.doesNotMatch(overview, /variant="h4"[^>]*>Overview/);
 });
