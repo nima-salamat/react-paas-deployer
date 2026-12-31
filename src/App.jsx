@@ -27,6 +27,7 @@ const AgentDetail = lazy(() => import("./components/agents/AgentDetail.jsx"));
 const Dashboard = lazy(() => import("./components/dashboard/Dashboard.jsx"));
 const DashboardV1 = lazy(() => import("./components/dashboard/DashboardV1.jsx"));
 const DashboardV1Overview = lazy(() => import("./components/dashboard/DashboardV1Overview.jsx"));
+const DashboardPersonalization = lazy(() => import("./components/dashboard/DashboardPersonalization.jsx"));
 const DeploymentStudio = lazy(() => import("./components/dashboard/DeploymentStudio.jsx"));
 const DeploymentPlans = lazy(() => import("./components/dashboard/DeploymentPlans.jsx"));
 const DashboardOverview = lazy(() => import("./components/dashboard/DashboardOverview.jsx"));
@@ -506,6 +507,7 @@ export function App({ prerender = false }) {
                 <Route path="tickets" element={<TicketList />} />
                 <Route path="tickets/new" element={<CreateTicket />} />
                 <Route path="tickets/:id" element={<TicketDetail />} />
+                <Route path="personalization" element={<DashboardPersonalization />} />
                 <Route path="profile" element={<Profile embedded />} />
               </Route>
 
