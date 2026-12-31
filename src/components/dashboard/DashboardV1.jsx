@@ -753,7 +753,6 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
-          backgroundAttachment: "fixed",
           color: "text.primary",
         }}
       >
@@ -842,7 +841,13 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             },
             "& .MuiCard-root": {
               borderRadius: V1_RADIUS.surface,
-              borderColor: alpha(theme.palette.divider, theme.palette.mode === "dark" ? 0.9 : 0.86),
+              borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.075 : 0.055),
+              backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.5 : 0.66),
+              backdropFilter: "blur(16px) saturate(145%)",
+              WebkitBackdropFilter: "blur(16px) saturate(145%)",
+              boxShadow: theme.palette.mode === "dark"
+                ? "0 8px 24px rgba(0,0,0,0.13)"
+                : "0 8px 24px rgba(39,61,97,0.045)",
             },
             "& .MuiCardActionArea-root": {
               transition: "background-color 150ms ease",
