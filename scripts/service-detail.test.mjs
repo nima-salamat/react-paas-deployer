@@ -875,3 +875,29 @@ test("Service Detail route scrolls independently and uses an island navbar", () 
   assert.ok(navbar.includes('backdropFilter: serviceDetail ? "blur(22px) saturate(175%)"'));
   assert.ok(detail.includes('data-service-detail-page="true"'));
 });
+
+
+test("Service Detail keeps the navbar compact and moves credit, language and theme into the account menu", () => {
+  const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
+  const accountMenu = read("src/components/layout/AccountMenu.jsx");
+  const controlsStart = navbar.indexOf('<Stack direction="row" alignItems="center" spacing={{ xs: 0.4, sm: 0.75 }}');
+  const accountStart = navbar.indexOf("<AccountMenu", controlsStart);
+  const rightControls = navbar.slice(controlsStart, accountStart);
+
+  assert.ok(controlsStart >= 0 && accountStart > controlsStart);
+  assert.match(rightControls, /!\s*serviceDetail\s*&&\s*\(/);
+  assert.match(rightControls, /<LanguageSwitcher buttonSx=\{navButtonSx\} \/>/);
+  assert.match(rightControls, /<ThemeMenuButton/);
+  assert.match(rightControls, /<WalletOutlinedIcon/);
+  assert.match(navbar, /usagePath=\{dashboardBase \+ "\/usage"\}/);
+  assert.match(navbar, /balance=\{serviceDetail \? balance : undefined\}/);
+  assert.match(navbar, /preferences=\{serviceDetail \? \(/);
+  assert.match(navbar, /t\("Interface language"\)/);
+  assert.match(navbar, /t\("Change theme"\)/);
+  assert.match(navbar, /<LanguageSwitcher[\s\S]*?\/>/);
+  assert.match(navbar, /<ThemeMenuButton[\s\S]*?\/>/);
+  assert.match(accountMenu, /balance = undefined/);
+  assert.match(accountMenu, /preferences = null/);
+  assert.match(accountMenu, /\{preferences \? \(/);
+  assert.match(accountMenu, /\{balance !== undefined \? \(/);
+});
