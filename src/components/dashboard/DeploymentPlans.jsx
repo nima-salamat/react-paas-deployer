@@ -5,7 +5,7 @@ import {
   Skeleton, Stack, TextField, Typography,
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
@@ -110,12 +110,17 @@ function PlanCard({ plan, onChoose, t, locale }) {
 
       <Box sx={{ mt: "auto", pt: 1.8 }}>
         <Divider sx={{ mb: 1.45 }} />
-        <Stack direction="row" alignItems="baseline" justifyContent="space-between" gap={1}>
+        <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
           <Box sx={{ minWidth: 0 }}>
             <Typography variant="caption" color="text.secondary">{t("Price per hour")}</Typography>
             <Typography variant="subtitle1" fontWeight={950} sx={{ fontVariantNumeric: "tabular-nums" }}>
               {money(plan.price_per_hour, locale)}
             </Typography>
+            {plan.price_per_hour != null && Number.isFinite(Number(plan.price_per_hour)) ? (
+              <Typography variant="caption" color="text.secondary">
+                ≈ {money(Number(plan.price_per_hour) * 730, locale)} / {t("month")} · {t("Estimated at 730 hours")}
+              </Typography>
+            ) : null}
           </Box>
           <Chip size="small" color={database ? "info" : "primary"} variant="outlined" label={typeLabel} sx={{ fontWeight: 800 }} />
         </Stack>
@@ -168,6 +173,7 @@ export default function DeploymentPlans() {
   const navigate = useNavigate();
   const { t, language } = useLocale();
   const locale = language === "fa" ? "fa-IR" : "en-US";
+  const [searchParams, setSearchParams] = useSearchParams();
   const [plans, setPlans] = useState([]);
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("all");
@@ -232,6 +238,21 @@ export default function DeploymentPlans() {
     void loadPlans();
     return () => { requestId.current += 1; };
   }, [loadPlans]);
+
+  useEffect(() => {
+    const requestedPlanId = searchParams.get("create");
+    if (!requestedPlanId || loading) return;
+    const requestedPlan = plans.find((plan) => planId(plan) === String(requestedPlanId));
+    const next = new URLSearchParams(searchParams);
+    next.delete("create");
+    setSearchParams(next, { replace: true });
+    if (requestedPlan) {
+      setSelectedPlan(requestedPlan);
+      setChoiceOpen(true);
+    } else {
+      setError(t("The selected plan is no longer available."));
+    }
+  }, [searchParams, setSearchParams, loading, plans, t]);
 
   const platforms = useMemo(
     () => [...new Set(plans.map((plan) => String(plan.platform || "").trim()).filter(Boolean))].sort(),
