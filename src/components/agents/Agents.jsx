@@ -212,7 +212,7 @@ export default function Agents() {
     <Container maxWidth="lg" sx={{ py: { xs: 1, sm: 1.5 } }}>
       <Stack spacing={1.75}>
         <Paper
-          className="dashboard-page-toolbar"
+          
           elevation={0}
           sx={{
             p: { xs: 0.75, sm: 0.9 },
