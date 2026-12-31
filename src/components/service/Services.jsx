@@ -1143,7 +1143,7 @@ export default function ServicesListMui({
         <Alert
           severity={alertState?.severity || "info"}
           onClose={() => setAlertState(null)}
-          sx={{ width: "100%", borderRadius: 1.5 }}
+          sx={{ width: "100%", borderRadius: "12px" }}
         >
           {alertState?.message}
         </Alert>
@@ -1161,18 +1161,18 @@ export default function ServicesListMui({
           sx={{
             p: 3,
             mb: 3,
-            borderRadius: 2,
+            borderRadius: "14px",
             border: "1px solid",
             borderColor: "divider",
           }}
         >
-          <Alert severity="error" sx={{ mb: 2, borderRadius: 1.5 }}>
+          <Alert severity="error" sx={{ mb: 2, borderRadius: "12px" }}>
             {servicesFetchError}
           </Alert>
           <Button
             variant="contained"
             onClick={() => fetchServices(false)}
-            sx={{ borderRadius: 1.5, textTransform: "none", fontWeight: 700 }}
+            sx={{ borderRadius: "9px", textTransform: "none", fontWeight: 700 }}
           >
             Retry
           </Button>
@@ -1187,7 +1187,7 @@ export default function ServicesListMui({
               sx={{
                 py: 6,
                 textAlign: "center",
-                borderRadius: 2.5,
+                borderRadius: "14px",
                 border: "1px dashed",
                 borderColor: "divider",
               }}
@@ -1294,7 +1294,7 @@ export default function ServicesListMui({
             onClick={() => setPage((p) => p + 1)}
             disabled={loadingMore}
             sx={{
-              borderRadius: 1.5,
+              borderRadius: "9px",
               textTransform: "none",
               fontWeight: 700,
               px: 3,
