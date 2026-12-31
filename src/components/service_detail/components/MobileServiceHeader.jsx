@@ -86,7 +86,8 @@ export default function MobileServiceHeader({
         borderRadius: 2,
         border: "1px solid",
         borderColor: "divider",
-        mb: 1.5,
+        width: "100%",
+        mb: 1.1,
         overflow: "hidden",
         bgcolor: (t) =>
           t.palette.mode === "dark" ? "rgba(15,23,42,0.92)" : "rgba(255,255,255,0.96)",
@@ -99,50 +100,46 @@ export default function MobileServiceHeader({
           display: "block",
           width: "100%",
           textAlign: "left",
-          px: 1.5,
-          py: 1.25,
+          px: 1.25,
+          py: 0.85,
         }}
       >
-        <Stack spacing={0.8} sx={{ width: "100%", minWidth: 0 }}>
-          <Stack direction="row" spacing={1} alignItems="flex-start" sx={{ width: "100%", minWidth: 0 }}>
-            <ServicePlatformBadge
-              platformKey={platformKey || selectedPlatform || service?.plan?.platform || ""}
-              platformLabel={managedByApplication ? managedAppLabel : (platformKey || selectedPlatform || service?.plan?.platform || "Unknown platform")}
-              typeLabel={managedByApplication ? "Ready App" : selectedIsDb ? "Database" : "Application"}
-              isDatabase={selectedIsDb}
-              isReadyApp={managedByApplication}
-            />
-            <Stack direction="row" spacing={0.5} justifyContent="flex-end" alignItems="center" flexWrap="wrap" useFlexGap
-              sx={{ ml: "auto", minWidth: 0, flexShrink: 0 }}>
-              <Chip label={statusLabel} size="small" color={statusColor} sx={{ height: 22, fontWeight: 700, fontSize: 11 }} />
-              {activeTabLabel ? <Chip label={activeTabLabel} size="small" variant="outlined" color="primary"
-                sx={{ height: 22, fontSize: 11, fontWeight: 600 }} /> : null}
-            </Stack>
+        <Stack spacing={0.65} sx={{ width: "100%", minWidth: 0 }}>
+          <Stack direction="row" spacing={0.9} alignItems="center" sx={{ width: "100%", minWidth: 0 }}>
+            <Box sx={{ flexShrink: 0, transform: "scale(.9)", transformOrigin: "left center", mr: -0.6 }}>
+              <ServicePlatformBadge
+                platformKey={platformKey || selectedPlatform || service?.plan?.platform || ""}
+                platformLabel={managedByApplication ? managedAppLabel : (platformKey || selectedPlatform || service?.plan?.platform || "Unknown platform")}
+                typeLabel={managedByApplication ? "Ready App" : selectedIsDb ? "Database" : "Application"}
+                isDatabase={selectedIsDb}
+                isReadyApp={managedByApplication}
+              />
+            </Box>
+            <Typography variant="subtitle2" title={service?.name || "Service"}
+              sx={{ flex: 1, minWidth: 0, textAlign: "left", fontWeight: 900, lineHeight: 1.2,
+                letterSpacing: "-0.02em", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+              {service?.name || "Service"}
+            </Typography>
+            <Chip label={statusLabel} size="small" color={statusColor}
+              sx={{ height: 21, fontWeight: 800, fontSize: 10.5, flexShrink: 0 }} />
           </Stack>
-          <Typography variant="subtitle1" title={service?.name || "Service"}
-            sx={{ width: "100%", minWidth: 0, textAlign: "left", fontWeight: 800, lineHeight: 1.2,
-              letterSpacing: "-0.02em", overflowWrap: "anywhere" }}>
-            {service?.name || "Service"}
-          </Typography>
-          <Stack direction="row" alignItems="center" justifyContent="flex-start" spacing={1} sx={{ minWidth: 0 }}>
-            {(host || serviceName) ? (
-              <Typography variant="caption" color="text.secondary"
-                sx={{ minWidth: 0, flex: 1, fontFamily: "ui-monospace, Menlo, Monaco, Consolas, monospace",
-                  fontSize: 11, textAlign: "left", overflowWrap: "anywhere", wordBreak: "break-all", lineHeight: 1.35 }}>
-                {host || serviceName}
-              </Typography>
-            ) : <Box sx={{ flex: 1 }} />}
-            <Stack direction="row" alignItems="center" spacing={0.25} sx={{ flexShrink: 0 }}>
-              {copyTarget ? (
-                <Tooltip title={copied ? "Copied" : "Copy host"}>
-                  <IconButton size="small" onClick={(e) => { e.stopPropagation(); handleCopy(); }}
-                    sx={{ p: 0.5 }} aria-label="Copy service host">
-                    {copied ? <CheckIcon sx={{ fontSize: 18, color: "success.main" }} /> : <ContentCopyIcon sx={{ fontSize: 18 }} />}
-                  </IconButton>
-                </Tooltip>
-              ) : null}
-              {expanded ? <ExpandLessIcon sx={{ color: "text.secondary", fontSize: 22 }} /> : <ExpandMoreIcon sx={{ color: "text.secondary", fontSize: 22 }} />}
-            </Stack>
+          <Stack direction="row" alignItems="center" spacing={0.6} sx={{ minWidth: 0 }}>
+            <Typography variant="caption" color="text.secondary"
+              sx={{ minWidth: 0, flex: 1, fontFamily: "ui-monospace, Menlo, Monaco, Consolas, monospace",
+                fontSize: 10.5, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", lineHeight: 1.35 }}>
+              {host || serviceName || "No host assigned"}
+            </Typography>
+            {activeTabLabel ? <Chip label={activeTabLabel} size="small" variant="outlined" color="primary"
+              sx={{ height: 20, maxWidth: 84, fontSize: 10, fontWeight: 700, flexShrink: 0, "& .MuiChip-label": { overflow: "hidden", textOverflow: "ellipsis", px: 0.8 } }} /> : null}
+            {copyTarget ? (
+              <Tooltip title={copied ? "Copied" : "Copy host"}>
+                <IconButton size="small" onClick={(e) => { e.stopPropagation(); handleCopy(); }}
+                  sx={{ p: 0.35, flexShrink: 0 }} aria-label="Copy service host">
+                  {copied ? <CheckIcon sx={{ fontSize: 16, color: "success.main" }} /> : <ContentCopyIcon sx={{ fontSize: 16 }} />}
+                </IconButton>
+              </Tooltip>
+            ) : null}
+            {expanded ? <ExpandLessIcon sx={{ color: "text.secondary", fontSize: 20, flexShrink: 0 }} /> : <ExpandMoreIcon sx={{ color: "text.secondary", fontSize: 20, flexShrink: 0 }} />}
           </Stack>
         </Stack>
       </ButtonBase>

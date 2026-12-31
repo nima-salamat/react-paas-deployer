@@ -26,7 +26,6 @@ import GlobalServiceControls from "./components/GlobalServiceControls";
 import OverviewPanel from "./components/OverviewPanel";
 import CreateDeployPanel from "./components/CreateDeployPanel";
 import LogsPanel from "./components/LogsPanel";
-import ServiceToolbar from "./components/ServiceToolbar";
 import SettingsPanel from "./components/SettingsPanel";
 import ServiceSharingPanel from "./components/ServiceSharingPanel";
 import ShellPanel from "./components/ShellPanel";
@@ -289,6 +288,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
 
   const [refreshIntervalMs, setRefreshIntervalMs] = useState(DEFAULT_REFRESH_INTERVAL_MS);
   const [intervalMenuAnchor, setIntervalMenuAnchor] = useState(null);
+  const [manualRefreshing, setManualRefreshing] = useState(false);
 
   const [service, setService] = useState(serviceSeed);
   const [planDetail, setPlanDetail] = useState(null);
@@ -1090,6 +1090,16 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
     } catch (err) {} finally { autoRefreshBusyRef.current = false; }
   }, [id, fetchService, fetchDeploys, checkServiceRunning, fetchAttachedVolumes, fetchVolumeCapabilities]);
 
+  const handleManualRefresh = useCallback(async () => {
+    if (manualRefreshing) return;
+    setManualRefreshing(true);
+    try {
+      await silentRefresh();
+    } finally {
+      setManualRefreshing(false);
+    }
+  }, [manualRefreshing, silentRefresh]);
+
   useEffect(() => {
     if (refreshIntervalRef.current) {
       clearInterval(refreshIntervalRef.current);
@@ -1197,7 +1207,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
     e?.preventDefault();
     setError(null); setSnackbar(null);
 
-    if (!name || name.length < 4) { setError("Name must be at least 4 characters."); return; }
+    if (!name || name.length < 4) { setError("Name must be at least 4 characters."); return false; }
 
     const effectivePlatform = planPlatform || createPlatform || "docker";
     const effectiveIsDb = isDbPlatform(effectivePlatform);
@@ -1207,20 +1217,21 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
     } catch (cfgErr) {
       setError(cfgErr?.message || "Invalid config JSON.");
       setSubmitting(false);
-      return;
+      return false;
     }
 
     if (effectiveIsDb) {
       const cfg = typeof configPayload === "object" && configPayload ? configPayload : {};
       const p = String(effectivePlatform || "").toLowerCase();
-      if ((p === "mysql" || p === "mariadb") && !String(cfg.root_password || cfg.password || "").trim()) { setError("MySQL/MariaDB requires root_password (or password)."); return; }
-      if (p === "postgresql" && !String(cfg.password || "").trim()) { setError("PostgreSQL requires password."); return; }
-      if (p === "mongodb" && (!String(cfg.username || "").trim() || !String(cfg.password || "").trim())) { setError("MongoDB requires username and password."); return; }
-      if (p === "oracle" && !String(cfg.password || "").trim()) { setError("Oracle requires password."); return; }
+      if ((p === "mysql" || p === "mariadb") && !String(cfg.root_password || cfg.password || "").trim()) { setError("MySQL/MariaDB requires root_password (or password)."); return false; }
+      if (p === "postgresql" && !String(cfg.password || "").trim()) { setError("PostgreSQL requires password."); return false; }
+      if (p === "mongodb" && (!String(cfg.username || "").trim() || !String(cfg.password || "").trim())) { setError("MongoDB requires username and password."); return false; }
+      if (p === "oracle" && !String(cfg.password || "").trim()) { setError("Oracle requires password."); return false; }
     }
 
-    if (!effectiveIsDb && !zipFile) { setError("App deploys require a .zip source package."); return; }
+    if (!effectiveIsDb && !zipFile) { setError("App deploys require a .zip source package."); return false; }
 
+    let createdSuccessfully = false;
     setSubmitting(true);
     try {
       // Creation is server-allocated: the API automatically suffixes a requested
@@ -1236,6 +1247,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
           await fetchDeploys(1);
           setName(""); setVersion(""); setConfig("");
           setCreateDbFields({ root_password: "", password: "", username: "", database: "", port: "", env: "" });
+          createdSuccessfully = true;
         } else { setError("Create request failed."); }
       } else {
         const fd = new FormData();
@@ -1257,6 +1269,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
           await fetchDeploys(1);
           setName(""); setVersion(""); setConfig(""); setZipFile(null);
           if (zipInputRef.current) zipInputRef.current.value = "";
+          createdSuccessfully = true;
         } else { setError("Create upload failed."); }
       }
     } catch (err) {
@@ -1264,6 +1277,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
     } finally {
       if (mountedRef.current) setSubmitting(false);
     }
+    return createdSuccessfully;
   };
 
   const handleUpdateDeploy = async (deployId) => {
@@ -2019,20 +2033,16 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
         serviceDetail
         serviceName={service?.name || t("Service")}
         servicePlatform={servicePlatform}
+        onRefresh={handleManualRefresh}
+        refreshing={manualRefreshing}
+        refreshIntervalMs={refreshIntervalMs}
+        setRefreshIntervalMs={setRefreshIntervalMs}
+        intervalMenuAnchor={intervalMenuAnchor}
+        setIntervalMenuAnchor={setIntervalMenuAnchor}
         themeMode={themeMode}
         onThemeModeChange={onThemeModeChange}
       />
       <Box sx={{ p: { xs: 1, sm: 1.5, md: 2 }, pt: { xs: "76px", sm: "94px", md: "94px" } }}>
-      <ServiceToolbar
-          dashboardBase={dashboardBase}
-          refreshIntervalMs={refreshIntervalMs}
-          setRefreshIntervalMs={setRefreshIntervalMs}
-          intervalMenuAnchor={intervalMenuAnchor}
-          setIntervalMenuAnchor={setIntervalMenuAnchor}
-          onRefresh={silentRefresh}
-          navigate={navigate}
-          glassTokens={detailGlass}
-        />
 
         <ServiceErrorAlert
           error={errorMeta || error}

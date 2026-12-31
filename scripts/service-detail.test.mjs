@@ -426,7 +426,6 @@ test("service settings normalizes plan API envelopes and offers retry", () => {
 test("service detail uses semantic resource icons and distinct navigation actions", () => {
   const detail = read("src/components/service_detail/ServiceDetail.jsx");
   const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
-  const toolbar = read("src/components/service_detail/components/ServiceToolbar.jsx");
   const overview = read("src/components/service_detail/components/OverviewPanel.jsx");
   const globalControls = read("src/components/service_detail/components/GlobalServiceControls.jsx");
   const mobileHeader = read("src/components/service_detail/components/MobileServiceHeader.jsx");
@@ -436,12 +435,13 @@ test("service detail uses semantic resource icons and distinct navigation action
   const editDialog = read("src/components/service/services/ServiceEditDialog.jsx");
   const serviceItem = read("src/components/service/services/ServiceItem.jsx");
 
-  assert.ok(detail.includes("dashboardBase={dashboardBase}"));
-  assert.ok(toolbar.includes('dashboardBase = "/dashboard"'));
-  assert.ok(toolbar.includes('const handleBack = () => navigate(`${dashboardBase}/services`);'));
-  assert.ok(!toolbar.includes('navigate("/dashboard/services")'));
-  assert.doesNotMatch(toolbar, /navigate\(-1\)/);
-  assert.match(navbar, /const showBack = profileMode && !serviceDetail/);
+  assert.match(detail, /onRefresh=\{handleManualRefresh\}/);
+  assert.match(detail, /refreshIntervalMs=\{refreshIntervalMs\}/);
+  assert.doesNotMatch(detail, /<ServiceToolbar/);
+  assert.match(navbar, /const showBack = serviceDetail \|\| \(profileMode && !serviceDetail\)/);
+  assert.match(navbar, /REFRESH_INTERVAL_OPTIONS/);
+  assert.match(navbar, /Refresh service data/);
+  assert.match(navbar, /Back to services/);
   assert.match(navbar, /serviceDetail && servicePlatform/);
   assert.match(navbar, /PlatformIcon/);
   assert.match(detail, /servicePlatform = String\([\s\S]*selectedPlatform \|\| planPlatform/);
@@ -858,7 +858,7 @@ test("Service Detail shares the dashboard glass background and surface preferenc
   const settings = read("src/components/service_detail/components/SettingsPanel.jsx");
   const shell = read("src/components/service_detail/components/ShellPanel.jsx");
   const mobileNav = read("src/components/service_detail/components/MobileNavFab.jsx");
-  const toolbar = read("src/components/service_detail/components/ServiceToolbar.jsx");
+  const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
 
   assert.match(detail, /DASHBOARD_APPEARANCE_EVENT/);
   assert.match(detail, /readDashboardAppearance/);
@@ -884,8 +884,9 @@ test("Service Detail shares the dashboard glass background and surface preferenc
   assert.match(mobileNav, /glassTokens = null/);
   assert.match(mobileNav, /backdropFilter: glassTokens\?\.blur/);
   assert.match(mobileNav, /background: glassTokens\?\.background/);
-  assert.match(toolbar, /glassTokens = null/);
-  assert.match(toolbar, /backdropFilter: glassTokens\?\.blur/);
+  assert.match(navbar, /onRefresh = null/);
+  assert.match(navbar, /refreshIntervalLabel/);
+  assert.match(navbar, /setIntervalMenuAnchor/);
 });
 
 
@@ -955,12 +956,13 @@ test("Services opens Service Detail directly inside the active dashboard route",
 
 test("Service Detail returns directly to the services route in the active dashboard", () => {
   const detail = read("src/components/service_detail/ServiceDetail.jsx");
-  const toolbar = read("src/components/service_detail/components/ServiceToolbar.jsx");
+  const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
 
-  assert.ok(detail.includes("dashboardBase={dashboardBase}"));
-  assert.ok(toolbar.includes('dashboardBase = "/dashboard"'));
-  assert.ok(toolbar.includes('const handleBack = () => navigate(`${dashboardBase}/services`);'));
-  assert.ok(!toolbar.includes('navigate("/dashboard/services")'));
+  assert.ok(detail.includes("serviceDetail"));
+  assert.ok(detail.includes("onRefresh={handleManualRefresh}"));
+  assert.ok(!detail.includes("<ServiceToolbar"));
+  assert.ok(navbar.includes("navigate(dashboardBase + \"/services\")"));
+  assert.ok(navbar.includes('t("Back to services")'));
 });
 
 test("Dashboard navbar uses borderless glass controls for profile and credit", () => {
@@ -1052,4 +1054,37 @@ test("Service Detail has no sidebar menu and does not mount a second sidebar", (
   assert.match(v1Sidebar, /transition: \[/);
   assert.match(classicSidebar, /variant="permanent"/);
   assert.doesNotMatch(classicSidebar, /desktopOverlay/);
+});
+
+
+test("Service Detail keeps all six sections in the mobile bottom sheet without a More group", () => {
+  const mobileNav = read("src/components/service_detail/components/MobileNavFab.jsx");
+  const tests = ["overview", "create", "logs", "settings", "sharing", "shell"];
+  for (const tab of tests) assert.ok(mobileNav.includes(`value: "${tab}"`), `Missing mobile section: ${tab}`);
+  assert.match(mobileNav, /anchor="bottom"/);
+  assert.doesNotMatch(mobileNav, /label: "More"|primary: "More"|more-sections/i);
+});
+
+test("Service Detail deployment creation uses a three-step dialog wizard and keeps editing in the same flow", () => {
+  const panel = read("src/components/service_detail/components/CreateDeployPanel.jsx");
+  const detail = read("src/components/service_detail/ServiceDetail.jsx");
+  assert.match(panel, /<Stepper activeStep=\{wizardStep\}/);
+  assert.match(panel, /\["Details", "Configure", "Review"\]/);
+  assert.match(panel, /fullScreen=\{isMobile\}/);
+  assert.match(panel, /onSubmit=\{handleWizardSubmit\}/);
+  assert.match(panel, /openCreateWizard/);
+  assert.match(panel, /if \(editingDeployId\) \{/);
+  assert.match(detail, /return createdSuccessfully;/);
+});
+
+test("Service Detail top chrome remains compact and exposes refresh settings without a second toolbar", () => {
+  const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
+  const detail = read("src/components/service_detail/ServiceDetail.jsx");
+  const controls = read("src/components/service_detail/components/GlobalServiceControls.jsx");
+  assert.match(navbar, /maxWidth: serviceDetail \? 1360 : "100%"/);
+  assert.match(navbar, /onRefresh = null/);
+  assert.match(detail, /<DashboardNavbar[\s\S]*?onRefresh=\{handleManualRefresh\}/);
+  assert.match(controls, /maxWidth: 1080/);
+  assert.match(controls, /flex: "1 1 220px"/);
+  assert.doesNotMatch(detail, /<ServiceToolbar/);
 });

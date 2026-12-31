@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import {
   Paper,
   Typography,
@@ -11,6 +11,16 @@ import {
   Divider,
   CircularProgress,
   Tooltip,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Stepper,
+  Step,
+  StepLabel,
+  IconButton,
+  useTheme,
+  useMediaQuery,
 } from "@mui/material";
 import DeployCard from "./DeployCard";
 import {
@@ -24,6 +34,7 @@ import AddIcon from "@mui/icons-material/Add";
 import EditIcon from "@mui/icons-material/Edit";
 import AutoFixHighIcon from "@mui/icons-material/AutoFixHigh";
 import SearchIcon from "@mui/icons-material/Search";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import ConfigBuilder from "./ConfigBuilder";
 import apiRequest from "../../customHooks/apiRequest";
 import TranslatedTextTree from "../../../i18n/TranslatedTextTree.jsx";
@@ -47,6 +58,11 @@ export default function CreateDeployPanel({
   error,
 }) {
   const { t } = useLocale();
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down("sm"));
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [wizardStep, setWizardStep] = useState(0);
+  const wasEditingRef = useRef(false);
   const {
     name,
     version,
@@ -183,6 +199,59 @@ export default function CreateDeployPanel({
     if (jsonStr) setConfig(jsonStr);
   }, [inspectResult, setConfig]);
 
+  useEffect(() => {
+    if (editingDeployId) {
+      setWizardOpen(true);
+      setWizardStep(0);
+      wasEditingRef.current = true;
+    } else if (wasEditingRef.current) {
+      setWizardOpen(false);
+      setWizardStep(0);
+      wasEditingRef.current = false;
+    }
+  }, [editingDeployId]);
+
+  const openCreateWizard = () => {
+    setWizardStep(0);
+    setWizardOpen(true);
+  };
+
+  const closeWizard = () => {
+    if (editingDeployId) handleCancelEdit();
+    setWizardOpen(false);
+    setWizardStep(0);
+  };
+
+  const handleWizardSubmit = async (event) => {
+    event.preventDefault();
+    if (wizardStep < 2) {
+      setWizardStep((step) => Math.min(2, step + 1));
+      return;
+    }
+    if (editingDeployId) {
+      await handleUpdateDeploy(editingDeployId);
+      return;
+    }
+    const created = await handleCreate(event);
+    if (created) {
+      setWizardOpen(false);
+      setWizardStep(0);
+    }
+  };
+
+  const canAdvance = wizardStep === 0
+    ? String(editingDeployId ? editData?.name || "" : name || "").trim().length >= 4
+    : wizardStep === 1
+      ? isDb || Boolean(editingDeployId) || Boolean(zipFile)
+      : true;
+
+  const reviewName = editingDeployId ? editData?.name : name;
+  const reviewVersion = editingDeployId ? editData?.version : version;
+  const reviewPlatform = (editingDeployId ? editData?.platform : planPlatform || createPlatform) || "docker";
+  const reviewSource = isDb
+    ? "Database configuration"
+    : zipFile?.name || editZipFile?.name || (editingDeployId ? "Keep existing package" : "No package selected");
+
   const deploysGrid = (
     <Box
       sx={{
@@ -246,66 +315,38 @@ export default function CreateDeployPanel({
   return (
     <TranslatedTextTree>
     <Stack spacing={2.5} sx={{ maxWidth: 960 }}>
-      {/* Create / Edit form */}
-      <Paper
-        elevation={0}
-        sx={{
-          p: { xs: 2, sm: 2.5 },
-          borderRadius: 2.5,
-          border: "1px solid",
-          borderColor: "divider",
-          backgroundImage: (t) =>
-            t.palette.mode === "dark"
-              ? "linear-gradient(145deg, rgba(30,41,59,0.4), rgba(15,23,42,0.6))"
-              : "linear-gradient(145deg, #ffffff, #f8fafc)",
-        }}
+
+      <Dialog
+        open={wizardOpen}
+        onClose={closeWizard}
+        fullWidth
+        maxWidth="md"
+        fullScreen={isMobile}
+        PaperProps={{ sx: { borderRadius: { xs: 0, sm: 3 }, maxHeight: { sm: "min(92vh, 900px)" }, overflow: "hidden" } }}
       >
-        <Box
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            gap: 1,
-            flexWrap: "wrap",
-            mb: 2,
-          }}
-        >
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            {editingDeployId ? (
-              <EditIcon color="warning" fontSize="small" />
-            ) : (
-              <AddIcon color="primary" fontSize="small" />
-            )}
-            <Box>
-              <Typography variant="h6" sx={{ fontWeight: 800, lineHeight: 1.2 }}>
-                {editingDeployId ? "Edit deploy" : "Create deploy"}
+        <DialogTitle sx={{ px: { xs: 2, sm: 3 }, pt: 2.25, pb: 1.5 }}>
+          <Stack direction="row" alignItems="center" spacing={1.25}>
+            <Box sx={{ width: 38, height: 38, borderRadius: 2, display: "grid", placeItems: "center", bgcolor: editingDeployId ? "warning.light" : "primary.main", color: editingDeployId ? "warning.contrastText" : "primary.contrastText", flexShrink: 0 }}>
+              {editingDeployId ? <EditIcon fontSize="small" /> : <AddIcon fontSize="small" />}
+            </Box>
+            <Box sx={{ minWidth: 0, flex: 1 }}>
+              <Typography variant="h6" sx={{ fontWeight: 900, lineHeight: 1.2 }}>
+                {editingDeployId ? "Edit deployment" : "Create a deployment"}
               </Typography>
               <Typography variant="caption" color="text.secondary">
-                {editingDeployId
-                  ? "Update name, version, config or package."
-                  : "Fill the form and create a new deploy."}
+                {editingDeployId ? "Review the existing revision and save your changes." : "A guided setup for a new service deployment."}
               </Typography>
             </Box>
-          </Box>
-          <Chip
-            label={editingDeployId ? "Editing" : "New"}
-            color={editingDeployId ? "warning" : "primary"}
-            size="small"
-            sx={{ fontWeight: 700 }}
-          />
-        </Box>
+            <IconButton onClick={closeWizard} size="small" aria-label={t("Close wizard")}><CloseRoundedIcon /></IconButton>
+          </Stack>
+          <Stepper activeStep={wizardStep} alternativeLabel sx={{ mt: 2.25, "& .MuiStepLabel-label": { fontSize: { xs: 10.5, sm: 12 }, mt: 0.6, fontWeight: 700 }, "& .MuiStepIcon-root": { fontSize: 22 }, "& .MuiStepConnector-line": { borderColor: "divider" } }}>
+            {["Details", "Configure", "Review"].map((label) => <Step key={label}><StepLabel>{t(label)}</StepLabel></Step>)}
+          </Stepper>
+        </DialogTitle>
 
-        <Divider sx={{ mb: 2 }} />
-
-        <Box
-          component="form"
-          className="create-deploy-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (editingDeployId) handleUpdateDeploy(editingDeployId);
-            else handleCreate(e);
-          }}
-        >
+        <DialogContent dividers sx={{ px: { xs: 2, sm: 3 }, py: 2.25, overflowY: "auto" }}>
+          <Box component="form" className="create-deploy-form" onSubmit={handleWizardSubmit}>
+            <Box sx={{ display: wizardStep === 0 ? "block" : "none" }}>
           <TextField
             fullWidth
             label="Name"
@@ -371,6 +412,29 @@ export default function CreateDeployPanel({
             </Stack>
           </Box>
 
+
+              <Stack direction="row" justifyContent="flex-end" sx={{ mt: 0.5 }}>
+                <Button
+                  size="small"
+                  color="inherit"
+                  onClick={() => {
+                    setName("");
+                    setVersion("");
+                    setConfig("");
+                    setZipFile(null);
+                    setCreatePlatform(planPlatform || "docker");
+                    setCreateDbFields({ root_password: "", password: "", username: "", database: "", port: "", env: "" });
+                    setInspectResult(null);
+                    setInspectError(null);
+                    if (zipInputRef.current) zipInputRef.current.value = "";
+                  }}
+                >
+                  Reset fields
+                </Button>
+              </Stack>
+            </Box>
+
+            <Box sx={{ display: wizardStep === 1 ? "block" : "none" }}>
           {isDb ? (
             <Box sx={{ mb: 1.5 }}>
               <Typography
@@ -668,93 +732,70 @@ export default function CreateDeployPanel({
             </>
           )}
 
-          <Stack
-            direction={{ xs: "column", sm: "row" }}
-            spacing={1}
-            justifyContent="flex-end"
-          >
-            {!editingDeployId ? (
-              <>
-                <Button
-                  variant="contained"
-                  type="submit"
-                  disabled={submitting}
-                  sx={{
-                    borderRadius: 1.5,
-                    fontWeight: 700,
-                    textTransform: "none",
-                    px: 3,
-                  }}
-                >
-                  {submitting ? "Submitting..." : "Create deploy"}
-                </Button>
-                <Button
-                  variant="outlined"
-                  onClick={() => {
-                    setName("");
-                    setVersion("");
-                    setConfig("");
-                    setZipFile(null);
-                    setCreatePlatform("docker");
-                    setCreateDbFields({
-                      root_password: "",
-                      password: "",
-                      username: "",
-                      database: "",
-                      port: "",
-                      env: "",
-                    });
-                    if (zipInputRef.current) zipInputRef.current.value = "";
-                  }}
-                  sx={{
-                    borderRadius: 1.5,
-                    fontWeight: 600,
-                    textTransform: "none",
-                  }}
-                >
-                  Reset
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button
-                  variant="contained"
-                  onClick={() => handleUpdateDeploy(editingDeployId)}
-                  disabled={actionState[editingDeployId]?.updating}
-                  sx={{
-                    borderRadius: 1.5,
-                    fontWeight: 700,
-                    textTransform: "none",
-                    px: 3,
-                  }}
-                >
-                  {actionState[editingDeployId]?.updating
-                    ? "Updating..."
-                    : "Update"}
-                </Button>
-                <Button
-                  variant="outlined"
-                  color="error"
-                  onClick={handleCancelEdit}
-                  sx={{
-                    borderRadius: 1.5,
-                    fontWeight: 600,
-                    textTransform: "none",
-                  }}
-                >
-                  Cancel edit
-                </Button>
-              </>
-            )}
-          </Stack>
 
-          {error ? (
-            <Alert severity="error" sx={{ mt: 2, borderRadius: 1.5 }}>
-              {t(error)}
-            </Alert>
-          ) : null}
-        </Box>
-      </Paper>
+            </Box>
+
+            <Box sx={{ display: wizardStep === 2 ? "block" : "none" }}>
+              <Stack spacing={1.5}>
+                <Box>
+                  <Typography variant="subtitle1" fontWeight={900}>Review deployment</Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    Check the details below before {editingDeployId ? "saving your changes" : "creating the deployment"}.
+                  </Typography>
+                </Box>
+                <Paper elevation={0} variant="outlined" sx={{ p: { xs: 1.5, sm: 2 }, borderRadius: 2, bgcolor: "action.hover" }}>
+                  <Stack spacing={1.2} divider={<Divider flexItem />}>
+                    <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
+                      <Typography variant="body2" color="text.secondary">Name</Typography>
+                      <Typography variant="body2" fontWeight={800} sx={{ textAlign: "right", overflowWrap: "anywhere" }}>{reviewName || "—"}</Typography>
+                    </Box>
+                    <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
+                      <Typography variant="body2" color="text.secondary">Version</Typography>
+                      <Typography variant="body2" fontWeight={800}>{reviewVersion || "—"}</Typography>
+                    </Box>
+                    <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
+                      <Typography variant="body2" color="text.secondary">Platform</Typography>
+                      <Chip size="small" label={reviewPlatform} color={isDbPlatform(reviewPlatform) ? "info" : "default"} variant="outlined" />
+                    </Box>
+                    <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
+                      <Typography variant="body2" color="text.secondary">Source</Typography>
+                      <Typography variant="body2" fontWeight={800} sx={{ textAlign: "right", overflowWrap: "anywhere", maxWidth: "65%" }}>{reviewSource}</Typography>
+                    </Box>
+                    <Box sx={{ display: "flex", justifyContent: "space-between", gap: 2 }}>
+                      <Typography variant="body2" color="text.secondary">Configuration</Typography>
+                      <Typography variant="body2" fontWeight={800} sx={{ textAlign: "right" }}>
+                        {isDb ? "Database settings and credentials" : "Runtime configuration"}
+                      </Typography>
+                    </Box>
+                  </Stack>
+                </Paper>
+                {inspectResult ? <Alert severity="success" sx={{ borderRadius: 2 }}>Detected {inspectResult.framework || inspectResult.platform || "project configuration"} from the uploaded package.</Alert> : null}
+                <Alert severity="info" sx={{ borderRadius: 2 }}>
+                  {isDb ? "Database secrets are not displayed in this review." : "The uploaded ZIP package and runtime configuration will be attached to this deployment."}
+                </Alert>
+              </Stack>
+            </Box>
+
+            {error ? <Alert severity="error" sx={{ mt: 2 }}>{t(error)}</Alert> : null}
+
+            <DialogActions sx={{ px: 0, pt: 2.25, pb: 0.25, gap: 0.75, flexWrap: "wrap" }}>
+              <Button color="inherit" onClick={closeWizard} sx={{ mr: "auto" }}>Cancel</Button>
+              {wizardStep > 0 ? <Button onClick={() => setWizardStep((step) => Math.max(0, step - 1))}>Back</Button> : null}
+              {wizardStep < 2 ? (
+                <Button type="submit" variant="contained" disabled={!canAdvance || submitting || inspecting} sx={{ fontWeight: 850, px: 2.5 }}>
+                  Continue
+                </Button>
+              ) : (
+                <Button type="submit" variant="contained" disabled={submitting || Boolean(actionState[editingDeployId]?.updating)} sx={{ fontWeight: 850, px: 2.5 }}>
+                  {editingDeployId
+                    ? (actionState[editingDeployId]?.updating ? "Saving…" : "Save changes")
+                    : (submitting ? "Creating…" : "Create deploy")}
+                </Button>
+              )}
+            </DialogActions>
+          </Box>
+        </DialogContent>
+      </Dialog>
 
       {/* Deploys list */}
       <Paper
@@ -784,16 +825,25 @@ export default function CreateDeployPanel({
               Latest deploys first.
             </Typography>
           </Box>
-          <Chip
-            label={
-              deploysLoading
-                ? "Loading..."
-                : `${pageInfo.count ?? 0} total`
-            }
-            size="small"
-            variant="outlined"
-            sx={{ fontWeight: 600 }}
-          />
+          <Stack direction="row" alignItems="center" spacing={1}>
+            <Chip
+              label={deploysLoading ? "Loading..." : `${pageInfo.count ?? 0} total`}
+              size="small"
+              variant="outlined"
+              sx={{ fontWeight: 600 }}
+            />
+            {!managedByApplication ? (
+              <Button
+                onClick={openCreateWizard}
+                size="small"
+                variant="contained"
+                startIcon={<AddIcon />}
+                sx={{ borderRadius: 1.5, fontWeight: 850, whiteSpace: "nowrap" }}
+              >
+                New deploy
+              </Button>
+            ) : null}
+          </Stack>
         </Box>
 
         {deploysLoading ? (

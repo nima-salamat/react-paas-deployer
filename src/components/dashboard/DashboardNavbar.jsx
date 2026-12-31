@@ -6,12 +6,24 @@ import {
   Tooltip,
   Typography,
   alpha,
+  Menu,
+  MenuItem,
+  Divider,
+  ListItemIcon,
+  ListItemText,
+  Button,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
 import { useLocation, useNavigate } from "react-router-dom";
 import ArrowBackRoundedIcon from "@mui/icons-material/ArrowBackRounded";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
 import WalletOutlinedIcon from "@mui/icons-material/WalletOutlined";
+import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
+import TimerOutlinedIcon from "@mui/icons-material/TimerOutlined";
+import TimerOffOutlinedIcon from "@mui/icons-material/TimerOffOutlined";
+import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
+import { REFRESH_INTERVAL_OPTIONS } from "../service_detail/constants.js";
 import ThemeMenuButton from "../layout/ThemeMenuButton.jsx";
 import LanguageSwitcher from "../layout/LanguageSwitcher.jsx";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
@@ -26,7 +38,7 @@ const formatCredit = (value) => Number(value || 0).toLocaleString(undefined, { m
 /**
  * Shared dashboard chrome.
  * - default: title Dashboard + mobile menu
- * - serviceDetail: platform mark + service name (no duplicate back action)
+ * - serviceDetail: compact service identity, back navigation, and refresh controls
  * - profileMode: back + Profile (only when profile is outside the shell)
  */
 export default function DashboardNavbar({
@@ -36,6 +48,12 @@ export default function DashboardNavbar({
   profileMode = false,
   onBack = null,
   onMenuClick = null,
+  onRefresh = null,
+  refreshing = false,
+  refreshIntervalMs = 5000,
+  setRefreshIntervalMs = null,
+  intervalMenuAnchor = null,
+  setIntervalMenuAnchor = null,
   themeMode = "system",
   onThemeModeChange,
 }) {
@@ -93,7 +111,7 @@ export default function DashboardNavbar({
     if (!element || typeof ResizeObserver === "undefined") return undefined;
 
     const observer = new ResizeObserver(([entry]) => {
-      setShowInlineCredit(entry.contentRect.width >= 720);
+      setShowInlineCredit(entry.contentRect.width >= 900);
     });
     observer.observe(element);
     return () => observer.disconnect();
@@ -126,8 +144,19 @@ export default function DashboardNavbar({
       ? "Account settings"
       : "Infrastructure";
 
-  const showBack = profileMode && !serviceDetail;
+  const showBack = serviceDetail || (profileMode && !serviceDetail);
   const showMenu = !profileMode && typeof onMenuClick === "function";
+  const refreshMenuOpen = Boolean(intervalMenuAnchor);
+  const autoRefreshOff = refreshIntervalMs == null || refreshIntervalMs < 1000;
+  const refreshIntervalLabel = autoRefreshOff
+    ? "Off"
+    : REFRESH_INTERVAL_OPTIONS.find((option) => option.value === refreshIntervalMs)?.label
+      || `${Math.round(refreshIntervalMs / 1000)}s`;
+  const closeRefreshMenu = () => setIntervalMenuAnchor?.(null);
+  const chooseRefreshInterval = (value) => {
+    setRefreshIntervalMs?.(value);
+    closeRefreshMenu();
+  };
 
   const handleBack = () => {
     if (typeof onBack === "function") {
@@ -162,7 +191,7 @@ export default function DashboardNavbar({
         width: serviceDetail
           ? { xs: "calc(100% - 20px)", sm: "calc(100% - 32px)" }
           : "100%",
-        maxWidth: serviceDetail ? 1600 : "100%",
+        maxWidth: serviceDetail ? 1360 : "100%",
         mx: serviceDetail ? "auto" : 0,
         mt: 0,
         // Keep the glass island visually seamless; only the regular dashboard
@@ -216,12 +245,12 @@ export default function DashboardNavbar({
             )}
 
             {showBack && (
-              <Tooltip title={t("Back to Dashboard")}>
+              <Tooltip title={t(serviceDetail ? "Back to services" : "Back to Dashboard")}>
                 <IconButton
                   size="small"
                   onClick={handleBack}
                   sx={navButtonSx}
-                  aria-label={t("Back to dashboard")}
+                  aria-label={t(serviceDetail ? "Back to services" : "Back to dashboard")}
                 >
                   <ArrowBackRoundedIcon sx={{ fontSize: { xs: 18, sm: 19 } }} />
                 </IconButton>
@@ -277,6 +306,85 @@ export default function DashboardNavbar({
           </Stack>
 
           <Stack direction="row" alignItems="center" spacing={{ xs: 0.4, sm: 0.75 }} sx={{ flexShrink: 0 }}>
+            {serviceDetail && onRefresh ? (
+              <>
+                <Tooltip title={t("Refresh service data")} arrow>
+                  <span>
+                    <IconButton
+                      size="small"
+                      onClick={onRefresh}
+                      disabled={refreshing}
+                      sx={navButtonSx}
+                      aria-label={t("Refresh service data")}
+                    >
+                      <RefreshRoundedIcon
+                        sx={{
+                          fontSize: { xs: 19, sm: 20 },
+                          animation: refreshing ? "service-navbar-refresh 900ms linear infinite" : "none",
+                          "@keyframes service-navbar-refresh": { to: { transform: "rotate(360deg)" } },
+                        }}
+                      />
+                    </IconButton>
+                  </span>
+                </Tooltip>
+                <Tooltip title={t("Auto-refresh: ") + refreshIntervalLabel} arrow>
+                  <Button
+                    size="small"
+                    onClick={(event) => setIntervalMenuAnchor?.(event.currentTarget)}
+                    startIcon={autoRefreshOff ? <TimerOffOutlinedIcon /> : <TimerOutlinedIcon />}
+                    endIcon={<ExpandMoreRoundedIcon sx={{ ml: -0.4 }} />}
+                    aria-haspopup="menu"
+                    aria-expanded={refreshMenuOpen ? "true" : undefined}
+                    sx={{
+                      minWidth: 0,
+                      height: { xs: 34, sm: 36 },
+                      px: { xs: 0.55, sm: 0.8 },
+                      borderRadius: 99,
+                      color: autoRefreshOff ? "text.secondary" : "primary.main",
+                      fontWeight: 800,
+                      fontSize: 11,
+                      "& .MuiButton-startIcon": { mr: 0.35, ml: 0 },
+                      "& .MuiButton-endIcon": { ml: 0.1, mr: -0.35 },
+                    }}
+                  >
+                    {refreshIntervalLabel}
+                  </Button>
+                </Tooltip>
+                <Menu
+                  anchorEl={intervalMenuAnchor}
+                  open={refreshMenuOpen}
+                  onClose={closeRefreshMenu}
+                  anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+                  transformOrigin={{ vertical: "top", horizontal: "right" }}
+                  PaperProps={{ sx: { minWidth: 172, borderRadius: 2, mt: 0.75 } }}
+                >
+                  <MenuItem disabled dense>
+                    <ListItemText primary={t("Auto-refresh interval")} />
+                  </MenuItem>
+                  <Divider sx={{ my: 0.5 }} />
+                  {REFRESH_INTERVAL_OPTIONS.map((option) => (
+                    <MenuItem
+                      key={option.value}
+                      dense
+                      selected={refreshIntervalMs === option.value}
+                      onClick={() => chooseRefreshInterval(option.value)}
+                    >
+                      <ListItemIcon sx={{ minWidth: 30 }}>
+                        {refreshIntervalMs === option.value ? <CheckRoundedIcon fontSize="small" color="primary" /> : null}
+                      </ListItemIcon>
+                      <ListItemText primary={option.label} />
+                    </MenuItem>
+                  ))}
+                  <Divider sx={{ my: 0.5 }} />
+                  <MenuItem dense selected={autoRefreshOff} onClick={() => chooseRefreshInterval(0)}>
+                    <ListItemIcon sx={{ minWidth: 30 }}>
+                      {autoRefreshOff ? <CheckRoundedIcon fontSize="small" color="primary" /> : <TimerOffOutlinedIcon fontSize="small" />}
+                    </ListItemIcon>
+                    <ListItemText primary={t("Turn off")} />
+                  </MenuItem>
+                </Menu>
+              </>
+            ) : null}
             {(!serviceDetail || showInlineCredit) && (
               <Tooltip title={balance == null ? t("Account credit") : `${formatCredit(balance)} ${t("Toman")}`} arrow>
                 <Box

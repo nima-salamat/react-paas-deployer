@@ -222,9 +222,12 @@ export default function GlobalServiceControls({
     <Paper
       elevation={0}
       sx={{
-        p: compact ? { xs: 1.5, sm: 2 } : { xs: 2, sm: 2.5 },
+        width: "100%",
+        maxWidth: 1080,
+        mx: "auto",
+        p: compact ? { xs: 1.25, sm: 1.5 } : { xs: 1.5, sm: 1.75 },
         borderRadius: 2.5,
-        mb: compact ? 1.5 : 2.5,
+        mb: compact ? 1.25 : 1.5,
         border: "1px solid",
         borderColor: "divider",
         backgroundImage: (t) =>
@@ -261,7 +264,7 @@ export default function GlobalServiceControls({
               typeLabel={serviceTypeLabel} isDatabase={selectedIsDb} isReadyApp={managedByApplication} />
           </Box>
           <Box className="service-header-title" sx={{ minWidth: 0, textAlign: "left" }}>
-            <Typography variant="h5" title={service?.name || "Service"}
+            <Typography variant="h6" title={service?.name || "Service"}
               sx={{ fontWeight: 800, lineHeight: 1.25, letterSpacing: "-0.02em", mb: 0, minWidth: 0,
                 textAlign: "left", overflowWrap: "anywhere" }}>
               {service?.name || "Service"}
@@ -317,10 +320,10 @@ export default function GlobalServiceControls({
       ) : null}
 
       <Stack
-        direction={{ xs: compact ? "row" : "column", sm: "row" }}
-        spacing={1}
-        sx={{ mb: compact ? 1.5 : 2.5 }}
-        flexWrap={compact ? "wrap" : "nowrap"}
+        direction="row"
+        spacing={{ xs: 0.75, sm: 0.9 }}
+        sx={{ mb: compact ? 1.25 : 1.5, alignItems: "center" }}
+        flexWrap="wrap"
         useFlexGap
       >
 
@@ -329,9 +332,9 @@ export default function GlobalServiceControls({
           startIcon={<PlayArrowIcon />}
           onClick={() => startService()}
           disabled={managedByApplication || !service || serviceLoading || serviceBusy || !selectedDeployId || !canStartService}
-          fullWidth={!compact}
-          size={compact ? "small" : "medium"}
-          sx={{ borderRadius: 1.5, fontWeight: 700, textTransform: "none", py: compact ? 0.75 : 1, flex: compact ? "1 1 40%" : undefined, minWidth: compact ? 0 : undefined }}
+          fullWidth={false}
+          size="small"
+          sx={{ borderRadius: 1.5, fontWeight: 700, textTransform: "none", py: 0.7, flex: compact ? "1 1 42%" : "0 1 auto", minWidth: compact ? 0 : 118, fontSize: 12.5, px: 1.25 }}
         >
           Start
         </Button>
@@ -343,9 +346,9 @@ export default function GlobalServiceControls({
           disabled={
             managedByApplication || !service || serviceLoading || serviceBusy || rebuildLoading || !selectedDeployId || !canRebuildService
           }
-          fullWidth={!compact}
-          size={compact ? "small" : "medium"}
-          sx={{ borderRadius: 1.5, fontWeight: 600, textTransform: "none", py: compact ? 0.75 : 1, flex: compact ? "1 1 40%" : undefined, minWidth: compact ? 0 : undefined }}
+          fullWidth={false}
+          size="small"
+          sx={{ borderRadius: 1.5, fontWeight: 600, textTransform: "none", py: 0.7, flex: compact ? "1 1 42%" : "0 1 auto", minWidth: compact ? 0 : 118, fontSize: 12.5, px: 1.25 }}
         >
           {rebuildLoading
             ? "Rebuilding..."
@@ -360,10 +363,10 @@ export default function GlobalServiceControls({
             startIcon={<CancelIcon />}
             onClick={() => forceCancelDeploy?.()}
             disabled={managedByApplication || !service || forceCancelLoading || !forceCancelDeploy || !canForceCancelService}
-            fullWidth={!compact}
-            size={compact ? "small" : "medium"}
+            fullWidth={false}
+            size="small"
             title="Stop deploy immediately and remove intermediate containers/images"
-            sx={{ borderRadius: 1.5, fontWeight: 700, textTransform: "none", py: compact ? 0.75 : 1, flex: compact ? "1 1 40%" : undefined, minWidth: compact ? 0 : undefined }}
+            sx={{ borderRadius: 1.5, fontWeight: 700, textTransform: "none", py: 0.7, flex: compact ? "1 1 42%" : "0 1 auto", minWidth: compact ? 0 : 118, fontSize: 12.5, px: 1.25 }}
           >
             {forceCancelLoading ? "Cancelling..." : "Force cancel"}
           </Button>
@@ -374,9 +377,9 @@ export default function GlobalServiceControls({
           startIcon={<StopIcon />}
           onClick={stopService}
           disabled={managedByApplication || !service || serviceLoading || serviceBusy || !canStopService}
-          fullWidth={!compact}
-          size={compact ? "small" : "medium"}
-          sx={{ borderRadius: 1.5, fontWeight: 600, textTransform: "none", py: compact ? 0.75 : 1, flex: compact ? "1 1 40%" : undefined, minWidth: compact ? 0 : undefined }}
+          fullWidth={false}
+          size="small"
+          sx={{ borderRadius: 1.5, fontWeight: 600, textTransform: "none", py: 0.7, flex: compact ? "1 1 42%" : "0 1 auto", minWidth: compact ? 0 : 118, fontSize: 12.5, px: 1.25 }}
         >
           Stop
         </Button>
@@ -384,9 +387,9 @@ export default function GlobalServiceControls({
           variant="outlined"
           onClick={() => checkServiceRunning(false)}
           disabled={!service || serviceStatusLoadingManual || !canViewMetricsService}
-          fullWidth={!compact}
-          size={compact ? "small" : "medium"}
-          sx={{ borderRadius: 1.5, fontWeight: 600, textTransform: "none", py: compact ? 0.75 : 1, flex: compact ? "1 1 40%" : undefined, minWidth: compact ? 0 : undefined }}
+          fullWidth={false}
+          size="small"
+          sx={{ borderRadius: 1.5, fontWeight: 600, textTransform: "none", py: 0.7, flex: compact ? "1 1 42%" : "0 1 auto", minWidth: compact ? 0 : 118, fontSize: 12.5, px: 1.25 }}
         >
           {serviceStatusLoadingManual ? "Checking..." : "Check status"}
         </Button>
@@ -395,10 +398,10 @@ export default function GlobalServiceControls({
           onClick={openServiceInNewTab}
           disabled={!canOpen}
           startIcon={<LinkIcon />}
-          fullWidth={!compact}
-          size={compact ? "small" : "medium"}
+          fullWidth={false}
+          size="small"
           title={selectedIsDb ? "DB services are not opened in browser" : undefined}
-          sx={{ borderRadius: 1.5, fontWeight: 600, textTransform: "none", py: compact ? 0.75 : 1, flex: compact ? "1 1 40%" : undefined, minWidth: compact ? 0 : undefined }}
+          sx={{ borderRadius: 1.5, fontWeight: 600, textTransform: "none", py: 0.7, flex: compact ? "1 1 42%" : "0 1 auto", minWidth: compact ? 0 : 118, fontSize: 12.5, px: 1.25 }}
         >
           Open
         </Button>
@@ -519,8 +522,8 @@ export default function GlobalServiceControls({
       ) : null}
 
 
-      <Stack spacing={1.5}>
-        <Box>
+      <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap">
+        <Box sx={{ flex: "1 1 220px", minWidth: 0 }}>
           <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}>
             <Typography
               variant="caption"
@@ -547,7 +550,7 @@ export default function GlobalServiceControls({
             }}
           />
         </Box>
-        <Box>
+        <Box sx={{ flex: "1 1 220px", minWidth: 0 }}>
           <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}>
             <Typography
               variant="caption"
