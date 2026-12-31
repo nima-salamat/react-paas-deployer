@@ -499,6 +499,7 @@ test("dashboard theme, cursor selection, service identity badges and wizard icon
   const volumes = read("src/components/volumes/Volumes.jsx");
   const volumeIcon = read("src/components/VolumeIcon.jsx");
   const toolbar = read("src/components/service/services/ServicesToolbar.jsx");
+  const servicePlatformBadge = read("src/components/service/ServicePlatformBadge.jsx");
   const plans = read("src/components/plans/plans.jsx");
   const plansPreview = read("src/components/home/PlansPreview.jsx");
   const adminServiceDrawer = read("src/components/admin/components/ServiceAdminDrawer.jsx");
@@ -538,7 +539,10 @@ test("dashboard theme, cursor selection, service identity badges and wizard icon
   assert.match(toolbar, /flex: 1, minWidth: 0/);
   assert.match(toolbar, /direction=\{\{ xs: "column", md: "row" \}\}/);
   assert.match(toolbar, /WidgetsOutlinedIcon/);
-  assert.match(toolbar, /<AppsOutlinedIcon sx=\{\{ fontSize: 18 \}\} \/>/);
+  assert.doesNotMatch(toolbar, /AppsOutlinedIcon|App Library/);
+  assert.match(servicePlatformBadge, /iconSize = 16/);
+  assert.match(servicePlatformBadge, /size=\{iconSize\}/);
+  assert.match(serviceItem, /iconSize=\{layout === "card" \? 28 : 20\}/);
   assert.match(plans, /SellOutlinedIcon/);
   assert.doesNotMatch(plans, /LayersOutlinedIcon/);
   assert.match(plansPreview, /SellOutlinedIcon/);
