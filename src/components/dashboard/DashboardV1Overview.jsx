@@ -165,57 +165,124 @@ export default function DashboardV1Overview() {
   const { t, language } = useLocale();
   const locale = language === "fa" ? "fa-IR" : undefined;
   const [state, setState] = useState({
-    loading: true, error: null, services: [], tickets: [],
-    total: null, running: null, stopped: null, failed: null, billing: null,
+    loading: true,
+    servicesLoading: true,
+    statusLoading: true,
+    ticketsLoading: true,
+    billingLoading: true,
+    error: null,
+    services: [],
+    tickets: [],
+    total: null,
+    running: null,
+    stopped: null,
+    failed: null,
+    billing: null,
   });
 
   const load = useCallback(async () => {
-    setState((previous) => ({ ...previous, loading: true, error: null }));
-    const results = await Promise.allSettled([
-      apiRequest({ method: "GET", url: SERVICE_API + "?page=1&page_size=6" }),
+    setState((previous) => ({
+      ...previous,
+      loading: true,
+      servicesLoading: true,
+      statusLoading: true,
+      ticketsLoading: true,
+      billingLoading: true,
+      error: null,
+    }));
+
+    const updateState = (patch) => {
+      setState((previous) => {
+        const next = { ...previous, ...patch };
+        next.loading = Boolean(
+          next.servicesLoading ||
+          next.statusLoading ||
+          next.ticketsLoading ||
+          next.billingLoading
+        );
+        return next;
+      });
+    };
+
+    const servicesTask = apiRequest({
+      method: "GET",
+      url: SERVICE_API + "?page=1&page_size=6",
+    }).then((response) => {
+      const servicePage = response?.data;
+      const services = Array.isArray(servicePage?.results)
+        ? servicePage.results.slice(0, 6)
+        : Array.isArray(servicePage) ? servicePage.slice(0, 6) : [];
+
+      updateState({
+        services,
+        total: servicePage?.count ?? (
+          Array.isArray(servicePage?.results)
+            ? servicePage.results.length
+            : Array.isArray(servicePage) ? servicePage.length : 0
+        ),
+        servicesLoading: false,
+        error: null,
+      });
+    }).catch(() => {
+      updateState({
+        servicesLoading: false,
+        error: "Unable to load the service overview.",
+      });
+    });
+
+    const statusTask = Promise.allSettled([
       apiRequest({ method: "GET", url: SERVICE_API + "?page=1&page_size=1&status=running" }),
       apiRequest({ method: "GET", url: SERVICE_API + "?page=1&page_size=1&status=stopped" }),
       apiRequest({ method: "GET", url: SERVICE_API + "?page=1&page_size=1&status=failed" }),
+    ]).then(([running, stopped, failed]) => {
+      updateState({
+        running: running.status === "fulfilled" ? running.value.data?.count ?? 0 : null,
+        stopped: stopped.status === "fulfilled" ? stopped.value.data?.count ?? 0 : null,
+        failed: failed.status === "fulfilled" ? failed.value.data?.count ?? 0 : null,
+        statusLoading: false,
+      });
+    });
+
+    const ticketsTask = Promise.allSettled([
       apiRequest({ method: "GET", url: TICKETS_API + "?page=1&page_size=5&status=open" }),
       apiRequest({ method: "GET", url: TICKETS_API + "?page=1&page_size=5&status=in_progress" }),
-      apiRequest({ method: "GET", url: BILLING_API + "/services/billing/usage/?days=7" }),
-    ]);
-
-    const servicePage = results[0].status === "fulfilled" ? results[0].value.data : null;
-    const billing = results[6].status === "fulfilled"
-      ? results[6].value.data?.data || results[6].value.data
-      : null;
-    const tickets = [];
-    [results[4], results[5]].forEach((result) => {
-      if (result.status === "fulfilled") tickets.push(...unwrapList(result.value));
+    ]).then((results) => {
+      const tickets = [];
+      results.forEach((result) => {
+        if (result.status === "fulfilled") {
+          tickets.push(...unwrapList(result.value));
+        }
+      });
+      tickets.sort((a, b) =>
+        new Date(b?.last_message_at || b?.updated_at || b?.created_at || 0) -
+        new Date(a?.last_message_at || a?.updated_at || a?.created_at || 0)
+      );
+      updateState({
+        tickets: tickets.slice(0, 5),
+        ticketsLoading: false,
+      });
     });
-    tickets.sort((a, b) =>
-      new Date(b?.last_message_at || b?.updated_at || b?.created_at || 0) -
-      new Date(a?.last_message_at || a?.updated_at || a?.created_at || 0)
-    );
 
-    const services = Array.isArray(servicePage?.results)
-      ? servicePage.results.slice(0, 6)
-      : Array.isArray(servicePage) ? servicePage.slice(0, 6) : [];
-
-    setState({
-      loading: false,
-      error: results[0].status === "rejected" ? "Unable to load the service overview." : null,
-      total: servicePage?.count ?? (Array.isArray(servicePage?.results) ? servicePage.results.length : Array.isArray(servicePage) ? servicePage.length : 0),
-      running: results[1].status === "fulfilled" ? results[1].value.data?.count ?? 0 : null,
-      stopped: results[2].status === "fulfilled" ? results[2].value.data?.count ?? 0 : null,
-      failed: results[3].status === "fulfilled" ? results[3].value.data?.count ?? 0 : null,
-      services,
-      tickets: tickets.slice(0, 5),
-      billing,
+    const billingTask = apiRequest({
+      method: "GET",
+      url: BILLING_API + "/services/billing/usage/?days=7",
+    }).then((response) => {
+      updateState({
+        billing: response?.data?.data || response?.data || null,
+        billingLoading: false,
+      });
+    }).catch(() => {
+      updateState({ billing: null, billingLoading: false });
     });
+
+    await Promise.all([servicesTask, statusTask, ticketsTask, billingTask]);
   }, []);
 
   useEffect(() => { void load(); }, [load]);
 
   const healthKnown = state.failed != null;
   const hasAttention = healthKnown && Number(state.failed) > 0;
-  const healthy = !state.loading && healthKnown && state.failed === 0;
+  const healthy = !state.statusLoading && healthKnown && Number(state.failed) === 0;
   const panelActionSx = { fontWeight: 850, fontSize: 11.5, whiteSpace: "nowrap" };
 
   return (
@@ -256,7 +323,7 @@ export default function DashboardV1Overview() {
             <Chip
               size="small"
               icon={healthy ? <CheckCircleRoundedIcon /> : hasAttention ? <ErrorOutlineRoundedIcon /> : <TimerOutlinedIcon />}
-              label={state.loading || !healthKnown ? t("Checking workspace") : hasAttention ? t("Attention required") : t("Workspace operational")}
+              label={state.statusLoading || !healthKnown ? t("Checking workspace") : hasAttention ? t("Attention required") : t("Workspace operational")}
               sx={{
                 mb: 1.6, height: 27, color: "#fff",
                 bgcolor: "rgba(255,255,255,0.12)",
@@ -314,10 +381,10 @@ export default function DashboardV1Overview() {
       ) : null}
 
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "repeat(2,minmax(0,1fr))", sm: "repeat(2,minmax(0,1fr))", xl: "repeat(4,minmax(0,1fr))" }, gap: 1.25 }}>
-        <StatTile icon={MiscellaneousServicesRoundedIcon} label={t("Total services")} value={state.total} detail={t("Across your workspace")} loading={state.loading} />
-        <StatTile icon={CheckCircleRoundedIcon} label={t("Running")} value={state.running} detail={t("Healthy services")} tone="success" loading={state.loading} />
-        <StatTile icon={TimerOutlinedIcon} label={t("Stopped")} value={state.stopped} detail={t("Not currently running")} tone="warning" loading={state.loading} />
-        <StatTile icon={ErrorOutlineRoundedIcon} label={t("Failed")} value={state.failed} detail={t("Requires attention")} tone="error" loading={state.loading} />
+        <StatTile icon={MiscellaneousServicesRoundedIcon} label={t("Total services")} value={state.total} detail={t("Across your workspace")} loading={state.servicesLoading} />
+        <StatTile icon={CheckCircleRoundedIcon} label={t("Running")} value={state.running} detail={t("Healthy services")} tone="success" loading={state.statusLoading} />
+        <StatTile icon={TimerOutlinedIcon} label={t("Stopped")} value={state.stopped} detail={t("Not currently running")} tone="warning" loading={state.statusLoading} />
+        <StatTile icon={ErrorOutlineRoundedIcon} label={t("Failed")} value={state.failed} detail={t("Requires attention")} tone="error" loading={state.statusLoading} />
       </Box>
 
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "minmax(0,1.35fr) minmax(300px,0.85fr)" }, gap: 1.5, alignItems: "start" }}>
@@ -326,7 +393,7 @@ export default function DashboardV1Overview() {
           description={t("A quick view of the latest services in your workspace.")}
           action={<Button component={RouterLink} to="/dashboard/v1/services" size="small" endIcon={<ArrowForwardRoundedIcon />} sx={panelActionSx}>{t("View all")}</Button>}
         >
-          {state.loading ? (
+          {state.servicesLoading ? (
             <Stack spacing={0.8}>
               {[0, 1, 2, 3].map((key) => <Skeleton key={key} variant="rounded" height={56} />)}
             </Stack>
@@ -364,21 +431,21 @@ export default function DashboardV1Overview() {
             }}>
               <Typography variant="caption" color="text.secondary" fontWeight={750}>{t("Available credit")}</Typography>
               <Typography variant="h5" sx={{ mt: 0.45, fontWeight: 950, letterSpacing: "-0.035em", fontVariantNumeric: "tabular-nums", overflowWrap: "anywhere" }}>
-                {state.loading ? <Skeleton width={130} /> : state.billing ? money(state.billing.balance, locale) : "—"}
+                {state.billingLoading ? <Skeleton width={130} /> : state.billing ? money(state.billing.balance, locale) : "—"}
               </Typography>
             </Box>
             <Stack direction="row" spacing={1} sx={{ mt: 1.2 }}>
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography variant="caption" color="text.secondary">{t("Spent today")}</Typography>
                 <Typography variant="subtitle1" fontWeight={900} sx={{ fontVariantNumeric: "tabular-nums", overflowWrap: "anywhere" }}>
-                  {state.loading ? <Skeleton width={80} /> : state.billing ? money(state.billing.today, locale) : "—"}
+                  {state.billingLoading ? <Skeleton width={80} /> : state.billing ? money(state.billing.today, locale) : "—"}
                 </Typography>
               </Box>
               <Divider orientation="vertical" flexItem />
               <Box sx={{ flex: 1, minWidth: 0 }}>
                 <Typography variant="caption" color="text.secondary">{t("Last 7 days")}</Typography>
                 <Typography variant="subtitle1" fontWeight={900} sx={{ fontVariantNumeric: "tabular-nums", overflowWrap: "anywhere" }}>
-                  {state.loading ? <Skeleton width={80} /> : state.billing ? money(state.billing.period_total, locale) : "—"}
+                  {state.billingLoading ? <Skeleton width={80} /> : state.billing ? money(state.billing.period_total, locale) : "—"}
                 </Typography>
               </Box>
             </Stack>
@@ -392,7 +459,7 @@ export default function DashboardV1Overview() {
             description={t("Open requests and conversations that need a response.")}
             action={<SupportAgentRoundedIcon color="action" fontSize="small" />}
           >
-            {state.loading ? (
+            {state.ticketsLoading ? (
               <Stack spacing={0.8}><Skeleton height={45} /><Skeleton height={45} /></Stack>
             ) : state.tickets.length ? (
               <Stack spacing={0.25}>

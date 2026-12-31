@@ -115,8 +115,6 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     borderRadius: "var(--dashboard-card-radius) !important",
     background: "var(--dashboard-card-background) !important",
     borderColor: "var(--dashboard-card-border) !important",
-    backdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
-    WebkitBackdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
     boxShadow: "var(--dashboard-card-shadow) !important",
   },
   ...Object.fromEntries(DASHBOARD_SURFACES.filter(({ id }) => !["navbar", "menu-bar", "nav-item", "card"].includes(id)).map(({ id }) => [
@@ -701,8 +699,6 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             "& .MuiPaper-outlined": {
               borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.07 : 0.052),
               backgroundColor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.54 : 0.68),
-              backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
-              WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(155%)",
               boxShadow: theme.palette.mode === "dark"
                 ? "0 7px 22px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.035)"
                 : "0 7px 22px rgba(34,52,80,0.055), inset 0 1px 0 rgba(255,255,255,0.58)",

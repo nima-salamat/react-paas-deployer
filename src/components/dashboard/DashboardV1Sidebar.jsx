@@ -177,6 +177,7 @@ function SidebarNavItem({ selected, overview = false, onClick, onPrefetch, child
       aria-current={selected ? "page" : undefined}
       onClick={onClick}
       onMouseEnter={onPrefetch}
+      onPointerDown={onPrefetch}
       onFocus={onPrefetch}
       onTouchStart={onPrefetch}
       sx={sidebarNavItemSx(theme, { overview, selected })}
@@ -510,7 +511,7 @@ export default function DashboardV1Sidebar({
         sx={{
           display: { xs: "none", md: "block" },
           position: "relative",
-          zIndex: 2,
+          zIndex: theme.zIndex.drawer,
           isolation: "isolate",
           alignSelf: "stretch",
           width: collapsed ? 0 : SIDEBAR_WIDTH,
