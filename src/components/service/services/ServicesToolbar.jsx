@@ -1,7 +1,6 @@
 import React from "react";
 import TranslatedTextTree from "../../../i18n/TranslatedTextTree.jsx";
 import { useLocale } from "../../../i18n/LocaleProvider.jsx";
-import { Link as RouterLink } from "react-router-dom";
 import {
   Box,
   Chip,
@@ -22,7 +21,6 @@ import {
 import RefreshIcon from "@mui/icons-material/Refresh";
 import SettingsIcon from "@mui/icons-material/Settings";
 import FilterListIcon from "@mui/icons-material/FilterList";
-import AppsOutlinedIcon from "@mui/icons-material/AppsOutlined";
 import WidgetsOutlinedIcon from "@mui/icons-material/WidgetsOutlined";
 import StorageOutlinedIcon from "@mui/icons-material/StorageOutlined";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
@@ -219,19 +217,6 @@ export default function ServicesToolbar({
               </FormControl>
 
               <Stack direction="row" alignItems="center" spacing={0.35} sx={{ flexShrink: 0 }}>
-                {shareScope === "mine" && (
-                  <Tooltip title="App Library">
-                    <IconButton
-                      component={RouterLink}
-                      to="/dashboard/ready-apps"
-                      size="small"
-                      aria-label="App Library"
-                      sx={{ width: 34, height: 34, border: "1px solid", borderColor: "divider", borderRadius: "9px" }}
-                    >
-                      <AppsOutlinedIcon sx={{ fontSize: 18 }} />
-                    </IconButton>
-                  </Tooltip>
-                )}
                 <Tooltip title="Refresh">
                   <span>
                     <IconButton
