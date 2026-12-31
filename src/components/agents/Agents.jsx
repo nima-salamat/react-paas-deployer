@@ -143,35 +143,35 @@ export default function Agents() {
           </Box>
           <Stack direction="row" spacing={1}>
             <Tooltip title={tr("Refresh")}>
-              <IconButton onClick={() => refresh(agentPage)} disabled={loading} sx={{ border: "1px solid", borderColor: "divider", borderRadius: 1.5 }}>
+              <IconButton onClick={() => refresh(agentPage)} disabled={loading} sx={{ border: "1px solid", borderColor: "divider", borderRadius: "9px" }}>
                 <RefreshRoundedIcon />
               </IconButton>
             </Tooltip>
-            <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={openCreate} sx={{ borderRadius: 1.5, fontWeight: 800 }}>
+            <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={openCreate} sx={{ borderRadius: "9px", fontWeight: 800 }}>
               {tr("Create agent")}
             </Button>
           </Stack>
         </Stack>
 
-        {serviceContext ? <Alert severity="info" sx={{ borderRadius: 2 }}>
+        {serviceContext ? <Alert severity="info" sx={{ borderRadius: "9px" }}>
           {tr("You arrived here from a service. Agents remain account-level resources; the service is only navigation context.")}
         </Alert> : null}
 
-        {error ? <Alert severity="error" sx={{ borderRadius: 2 }} action={<IconButton color="inherit" onClick={() => refresh(agentPage)}><RefreshRoundedIcon /></IconButton>}>{tr(error)}</Alert> : null}
+        {error ? <Alert severity="error" sx={{ borderRadius: "9px" }} action={<IconButton color="inherit" onClick={() => refresh(agentPage)}><RefreshRoundedIcon /></IconButton>}>{tr(error)}</Alert> : null}
 
         {loading ? <Box sx={{ py: 10, display: "flex", justifyContent: "center" }}><CircularProgress /></Box> : agents.length === 0 ? (
-          <Paper variant="outlined" sx={{ p: { xs: 3, md: 5 }, borderRadius: 2.5, textAlign: "center" }}>
+          <Paper variant="outlined" sx={{ p: { xs: 3, md: 5 }, borderRadius: "14px", textAlign: "center" }}>
             <SmartToyOutlinedIcon sx={{ fontSize: 42, color: "primary.main" }} />
             <Typography variant="h6" sx={{ mt: 1.2, fontWeight: 850 }}>{tr("No Agents yet")}</Typography>
             <Typography color="text.secondary" sx={{ mt: 0.5, maxWidth: 560, mx: "auto" }}>
               {tr("Create an Agent, grant only the scopes it needs, then issue a short-lived credential for your automation client.")}
             </Typography>
-            <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={openCreate} sx={{ mt: 2, borderRadius: 1.5 }}>{tr("Create your first agent")}</Button>
+            <Button variant="contained" startIcon={<AddRoundedIcon />} onClick={openCreate} sx={{ mt: 2, borderRadius: "9px" }}>{tr("Create your first agent")}</Button>
           </Paper>
         ) : (
           <Stack spacing={1.25}>
             {agents.map((agent) => (
-              <Paper key={agent.id} variant="outlined" sx={{ p: { xs: 1.75, sm: 2 }, borderRadius: 2.25 }}>
+              <Paper key={agent.id} variant="outlined" sx={{ p: { xs: 1.75, sm: 2 }, borderRadius: "14px" }}>
                 <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ xs: "stretch", md: "center" }}>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Stack direction="row" spacing={0.8} alignItems="center" flexWrap="wrap" useFlexGap>
@@ -189,7 +189,7 @@ export default function Agents() {
                     </Stack>
                   </Box>
                   <Stack direction={{ xs: "column", sm: "row" }} spacing={1} sx={{ alignSelf: { xs: "stretch", md: "center" } }}>
-                    <Button variant="outlined" endIcon={<ArrowForwardRoundedIcon />} onClick={() => navigate("/dashboard/agents/" + agent.id)} sx={{ borderRadius: 1.5, fontWeight: 750 }}>
+                    <Button variant="outlined" endIcon={<ArrowForwardRoundedIcon />} onClick={() => navigate("/dashboard/agents/" + agent.id)} sx={{ borderRadius: "9px", fontWeight: 750 }}>
                       {tr("Manage")}
                     </Button>
                     <Button
@@ -198,7 +198,7 @@ export default function Agents() {
                       startIcon={<DeleteOutlineRoundedIcon />}
                       onClick={() => removeAgent(agent)}
                       disabled={saving}
-                      sx={{ borderRadius: 1.5, fontWeight: 750 }}
+                      sx={{ borderRadius: "9px", fontWeight: 750 }}
                     >
                       {tr("Delete")}
                     </Button>
@@ -231,7 +231,7 @@ export default function Agents() {
         onClose={() => !saving && setDeleteTarget(null)}
         fullWidth
         maxWidth="xs"
-        PaperProps={{ sx: { borderRadius: 3, overflow: "hidden" } }}
+        PaperProps={{ sx: { borderRadius: "16px", overflow: "hidden" } }}
       >
         <DialogTitle sx={{ pb: 1.2, fontWeight: 900, letterSpacing: "-0.02em" }}>
           {tr("Delete Agent")}
@@ -242,7 +242,7 @@ export default function Agents() {
               sx={{
                 width: 44,
                 height: 44,
-                borderRadius: 2,
+                borderRadius: "9px",
                 display: "grid",
                 placeItems: "center",
                 bgcolor: "error.main",
@@ -271,7 +271,7 @@ export default function Agents() {
             startIcon={<DeleteOutlineRoundedIcon />}
             onClick={confirmDeleteAgent}
             disabled={saving}
-            sx={{ borderRadius: 1.5, fontWeight: 800 }}
+            sx={{ borderRadius: "9px", fontWeight: 800 }}
           >
             {tr(saving ? "Deleting…" : "Delete permanently")}
           </Button>
@@ -310,7 +310,7 @@ export default function Agents() {
                       }));
                     }}
                     disabled={saving || catalogLoading || !(scopeCatalog.scopes || []).length}
-                    sx={{ borderRadius: 1.25, fontWeight: 750 }}
+                    sx={{ borderRadius: "9px", fontWeight: 750 }}
                   >
                     {tr("All")}
                   </Button>
@@ -322,7 +322,7 @@ export default function Agents() {
                       scopes: [...(scopeCatalog.defaults || [])],
                     }))}
                     disabled={saving || catalogLoading}
-                    sx={{ borderRadius: 1.25, fontWeight: 750 }}
+                    sx={{ borderRadius: "9px", fontWeight: 750 }}
                   >
                     {tr("Reset")}
                   </Button>
