@@ -335,7 +335,7 @@ export default function Agents() {
         ) : (
           <Stack spacing={1.25}>
             {visibleAgents.map((agent) => (
-              <Paper key={agent.id} variant="outlined" sx={{ p: { xs: 1.75, sm: 2 }, borderRadius: "14px" }}>
+              <Paper key={agent.id} className="dashboard-interactive-card" variant="outlined" sx={{ p: { xs: 1.75, sm: 2 }, borderRadius: "14px" }}>
                 <Stack direction={{ xs: "column", md: "row" }} spacing={2} alignItems={{ xs: "stretch", md: "center" }}>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Stack direction="row" spacing={0.8} alignItems="center" flexWrap="wrap" useFlexGap>
