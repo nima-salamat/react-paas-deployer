@@ -874,14 +874,15 @@ test("Service Detail stays inside the V1 dashboard shell and transitions the exi
   assert.ok(dashboard.includes("{!isServiceDetailRoute && header}"));
   assert.ok(dashboard.includes("collapsed={isServiceDetailRoute && !mobileOpen}"));
   assert.ok(dashboard.includes("px: isServiceDetailRoute ? 0 :"));
-  assert.ok(dashboard.includes('<Outlet context={{ onMenuClick: () => setMobileOpen((open) => !open) }} />'));
+  assert.ok(dashboard.includes("<Outlet />"));
+  assert.ok(!dashboard.includes("<Outlet context="));
   assert.ok(sidebar.includes("width: collapsed ? 0 : SIDEBAR_WIDTH"));
   assert.ok(sidebar.includes("width 280ms cubic-bezier"));
   assert.ok(sidebar.includes("translateX(${outwardOffset}px)"));
   assert.ok(navbar.includes('top: serviceDetail ? { xs: 8, sm: 12 } : 0'));
   assert.ok(navbar.includes('borderRadius: serviceDetail ? { xs: "16px", sm: "20px" } : 0'));
-  assert.ok(detail.includes("useOutletContext"));
-  assert.ok(detail.includes("onMenuClick={dashboardOutletContext.onMenuClick}"));
+  assert.ok(!detail.includes("useOutletContext"));
+  assert.ok(!detail.includes("onMenuClick="));
   assert.ok(!detail.includes("DashboardV1Sidebar"));
   assert.ok(!detail.includes("dashboardMenuOpen"));
   assert.ok(detail.includes('data-service-detail-page="true"'));
@@ -914,14 +915,14 @@ test("Service Detail keeps the navbar compact and moves credit, language and the
 });
 
 
-test("Service Detail uses the shell menu toggle rather than mounting a second sidebar", () => {
+test("Service Detail has no sidebar menu and does not mount a second sidebar", () => {
   const detail = read("src/components/service_detail/ServiceDetail.jsx");
   const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
   const dashboard = read("src/components/dashboard/DashboardV1.jsx");
   const v1Sidebar = read("src/components/dashboard/DashboardV1Sidebar.jsx");
   const classicSidebar = read("src/components/dashboard/DashboardSidebar.jsx");
 
-  assert.match(detail, /onMenuClick=\{dashboardOutletContext\.onMenuClick\}/);
+  assert.doesNotMatch(detail, /onMenuClick=|useOutletContext/);
   assert.doesNotMatch(detail, /<DashboardV1Sidebar|<DashboardSidebar|dashboardMenuOpen/);
   assert.match(navbar, /const showMenu = !profileMode && typeof onMenuClick === "function"/);
   assert.match(navbar, /display: serviceDetail \? "inline-flex" : \{ xs: "inline-flex", md: "none" \}/);

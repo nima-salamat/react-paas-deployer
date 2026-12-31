@@ -281,7 +281,7 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.ok(dashboardSidebar.includes("onFocus={onPrefetch}"));
   assert.ok(dashboardSidebar.includes("onTouchStart={onPrefetch}"));
   assert.ok(dashboard.includes("<Suspense"));
-  assert.ok(dashboard.includes('<Outlet context={{ onMenuClick: () => setMobileOpen(true) }} />'));
+  assert.ok(dashboard.includes("<Outlet />"));
   const routePrefetch = read("src/components/dashboard/dashboardRoutePrefetch.js");
   assert.ok(routePrefetch.includes("export function prefetchDashboardRoute(pathname)"));
   for (const routeChunk of ["DashboardV1Overview.jsx", "UsagePage.jsx", "ReadyAppInstallations.jsx", "Services.jsx", "DeploymentPlans.jsx", "ReadyApps.jsx", "DashboardPersonalization.jsx", "profile.jsx"]) {
