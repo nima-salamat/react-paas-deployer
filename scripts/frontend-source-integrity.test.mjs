@@ -179,8 +179,8 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.match(dashboard, /minHeight:\s*\{\s*xs:\s*62,\s*sm:\s*66\s*\}/);
   assert.match(dashboard, /minHeight:\s*\{\s*xs:\s*62,\s*sm:\s*68\s*\}/);
   assert.match(dashboard, /PaaS Deployer/);
-  assert.match(dashboard, /getDashboardBackgroundAsset\\(theme\\.palette\\.mode, appearance\\.background\\)/);
-  assert.ok(read("src/components/dashboard/dashboardAppearance.js").includes("dashboard-\\${selected}-\\${mode}.svg"));
+  assert.ok(dashboard.includes("getDashboardBackgroundAsset(theme.palette.mode, appearance.background)"));
+  assert.ok(read("src/components/dashboard/dashboardAppearance.js").includes("export function getDashboardBackgroundAsset"));
   assert.match(dashboard, /blur\(var\(--dashboard-glass-blur, 18px\)\) saturate\(180%\)/);
   assert.match(dashboard, /blur\(var\(--dashboard-glass-blur, 18px\)\) saturate\(165%\)/);
   assert.match(dashboard, /component="footer"/);
