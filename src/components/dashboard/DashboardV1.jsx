@@ -194,6 +194,8 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
   '[data-dashboard-version="v1"] main .MuiPaper-root .MuiPaper-outlined:not([data-dashboard-surface]), [data-dashboard-version="v1"] main .MuiPaper-root .MuiCard-root:not([data-dashboard-surface])': {
     backdropFilter: "none !important",
     WebkitBackdropFilter: "none !important",
+    filter: "none !important",
+    WebkitFilter: "none !important",
     boxShadow: "none !important",
   },
   // All content surfaces share the same glow boundary. Blur/filter output is
@@ -787,11 +789,6 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             "& [data-dashboard-surface]:not([data-dashboard-surface='nav-item'])": {
               backgroundColor: theme.palette.background.paper + " !important",
               backgroundImage: "none !important",
-              backdropFilter: "none !important",
-              WebkitBackdropFilter: "none !important",
-              filter: "none !important",
-              WebkitFilter: "none !important",
-              boxShadow: "none !important",
             },
             "& .MuiPaper-root .MuiPaper-root": {
               borderRadius: V1_RADIUS.nested,
