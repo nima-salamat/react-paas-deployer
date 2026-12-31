@@ -234,7 +234,7 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.match(catalog, /export default function ReadyApps\(\) \{\s*const \{ t, language \} = useLocale\(\);\s*const locale = language === "fa" \? "fa-IR" : "en-US";/);
   assert.ok(catalog.includes('py: isPlanCatalog ? 0 : { xs: 1.25, md: 1.75 }'));
   assert.ok(catalog.includes("spacing={isPlanCatalog ? 1.7 : 1.6}"));
-  assert.ok(catalog.includes("borderRadius: isPlanCatalog ? 2 : 2.5"));
+  assert.ok(catalog.includes('borderRadius: isPlanCatalog ? "9px" : "10px"'));
   assert.match(plans, /<Drawer\s+anchor="bottom"/);
   assert.match(plans, /platformFilterOpen/);
   assert.match(plans, /display: \{ xs: "inline-flex", sm: "none" \}/);
