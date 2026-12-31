@@ -409,18 +409,43 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             px: { xs: 1.25, sm: 2, lg: 2.5 }, py: { xs: 1.5, sm: 2, lg: 2.5 },
             boxSizing: "border-box",
             "& .MuiContainer-root": { width: "100%", maxWidth: "none", px: "0 !important" },
-            "& .MuiPaper-outlined": { borderRadius: 3, borderColor: "divider" },
+            "& .MuiPaper-outlined": {
+              borderRadius: 3, borderColor: "divider",
+              boxShadow: "0 2px 10px rgba(15,23,42,0.025)",
+            },
             "& .MuiCard-root": { borderRadius: 3 },
+            "& .MuiTableContainer-root": { maxWidth: "100%", borderRadius: 2.5 },
+            "& .MuiTable-root": { borderCollapse: "separate", borderSpacing: 0 },
             "& .MuiTableHead-root .MuiTableCell-root": {
               bgcolor: "action.hover", color: "text.secondary",
               fontSize: 10.5, fontWeight: 900, letterSpacing: "0.045em",
               whiteSpace: "nowrap", borderColor: "divider",
             },
-            "& .MuiTableCell-root": { borderColor: "divider" },
-            "& .MuiDialog-paper": { borderRadius: 3, border: "1px solid", borderColor: "divider" },
-            "& .MuiOutlinedInput-root": { borderRadius: 2 },
+            "& .MuiTableCell-root": { borderColor: "divider", py: 1.25 },
+            "& .MuiTableBody-root .MuiTableRow-root": {
+              transition: "background-color 140ms ease",
+              "&:last-child .MuiTableCell-root": { borderBottom: 0 },
+            },
+            "& .MuiTableBody-root .MuiTableRow-root:hover": { bgcolor: "action.hover" },
+            "& .MuiDialog-paper": {
+              borderRadius: 3, border: "1px solid", borderColor: "divider",
+              boxShadow: "0 24px 70px rgba(15,23,42,0.18)",
+            },
+            "& .MuiDialogTitle-root": { px: { xs: 2.25, sm: 3 }, pt: 2.5, pb: 1, fontWeight: 900, letterSpacing: "-0.02em" },
+            "& .MuiDialogContent-root": { px: { xs: 2.25, sm: 3 }, py: 2 },
+            "& .MuiDialogActions-root": { px: { xs: 2.25, sm: 3 }, pb: 2.5, gap: 0.75 },
+            "& .MuiOutlinedInput-root": {
+              borderRadius: 2,
+              bgcolor: "background.paper",
+              transition: "box-shadow 140ms ease, border-color 140ms ease",
+              "&.Mui-focused": { boxShadow: (theme) => "0 0 0 3px " + alpha(theme.palette.primary.main, 0.12) },
+            },
             "& .MuiButton-root": { fontWeight: 750 },
-            "& .MuiTableContainer-root": { maxWidth: "100%" },
+            "& .MuiButton-contained": { boxShadow: "none", "&:hover": { boxShadow: "none" } },
+            "& .MuiAlert-root": { borderRadius: 2.5, alignItems: "center" },
+            "& .MuiChip-root": { borderRadius: 1.6, fontWeight: 750 },
+            "& .MuiTabs-indicator": { height: 3, borderRadius: 3 },
+            "& .MuiTab-root": { minHeight: 44, fontWeight: 750, textTransform: "none" },
           }}
         >
           <Box sx={{ width: "100%", maxWidth: 1580, mx: "auto", minWidth: 0 }}>
