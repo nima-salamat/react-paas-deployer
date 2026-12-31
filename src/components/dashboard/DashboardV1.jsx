@@ -6,7 +6,9 @@ import {
 import { ThemeProvider, createTheme, useTheme } from "@mui/material/styles";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import AutoAwesomeRoundedIcon from "@mui/icons-material/AutoAwesomeRounded";
+import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
 import DashboardRoundedIcon from "@mui/icons-material/DashboardRounded";
+import CodeRoundedIcon from "@mui/icons-material/CodeRounded";
 import HubRoundedIcon from "@mui/icons-material/HubRounded";
 import LayersRoundedIcon from "@mui/icons-material/LayersRounded";
 import MenuRoundedIcon from "@mui/icons-material/MenuRounded";
@@ -90,16 +92,30 @@ function SidebarContent({ onNavigate }) {
 
   return (
     <Stack sx={{ height: "100%", minHeight: 0, overflow: "hidden" }}>
-      <Stack component="header" direction="row" alignItems="center" spacing={1.25} sx={{ px: 2.2, py: 2.1, flexShrink: 0, borderBottom: "1px solid", borderColor: "divider" }}>
+      <Stack
+        component="header"
+        direction="row"
+        alignItems="center"
+        spacing={1.25}
+        sx={{
+          px: 2.2,
+          height: { xs: 62, sm: 70 },
+          minHeight: { xs: 62, sm: 70 },
+          boxSizing: "border-box",
+          flexShrink: 0,
+          borderBottom: "1px solid",
+          borderColor: "divider",
+        }}
+      >
         <Box
           sx={{
-            width: 42, height: 42, borderRadius: "12px", flexShrink: 0,
+            width: { xs: 38, sm: 40 }, height: { xs: 38, sm: 40 }, borderRadius: "12px", flexShrink: 0,
             display: "grid", placeItems: "center",
             bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.1),
             border: "1px solid", borderColor: alpha(theme.palette.primary.main, 0.18),
           }}
         >
-          <Box component="img" src="/icon.svg" alt="" sx={{ width: 27, height: 27, objectFit: "contain" }} />
+          <Box component="img" src="/icon.svg" alt="" sx={{ width: 26, height: 26, objectFit: "contain" }} />
         </Box>
         <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography sx={{ fontWeight: 950, letterSpacing: "-0.045em", fontSize: 16, lineHeight: 1.1 }}>
@@ -259,6 +275,25 @@ function pageTitle(pathname, search, t) {
   return t("Workspace");
 }
 
+function pageIcon(pathname, search) {
+  if (pathname === "/dashboard/v1") return DashboardRoundedIcon;
+  if (pathname.startsWith("/dashboard/v1/ready-apps/installations")) return AutoAwesomeRoundedIcon;
+  if (pathname.startsWith("/dashboard/v1/plans/catalog")) return AppsRoundedIcon;
+  if (pathname.startsWith("/dashboard/v1/services")) return MiscellaneousServicesRoundedIcon;
+  if (pathname.startsWith("/dashboard/v1/agents")) return SmartToyRoundedIcon;
+  if (pathname.startsWith("/dashboard/v1/networks")) return HubRoundedIcon;
+  if (pathname.startsWith("/dashboard/v1/volumes")) return LayersRoundedIcon;
+  if (pathname.startsWith("/dashboard/v1/usage")) return WalletRoundedIcon;
+  if (pathname.startsWith("/dashboard/v1/plans")) {
+    return new URLSearchParams(search).get("mode") === "project"
+      ? CodeRoundedIcon
+      : SellOutlinedIcon;
+  }
+  if (pathname.startsWith("/dashboard/v1/tickets")) return SupportAgentRoundedIcon;
+  if (pathname.startsWith("/dashboard/v1/profile")) return PersonRoundedIcon;
+  return DashboardRoundedIcon;
+}
+
 export default function DashboardV1({ themeMode = "system", onThemeModeChange }) {
   const theme = useTheme();
   const { t } = useLocale();
@@ -267,6 +302,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
   const [mobileOpen, setMobileOpen] = useState(false);
   const [balance, setBalance] = useState(null);
   const title = useMemo(() => pageTitle(location.pathname, location.search, t), [location.pathname, location.search, t]);
+  const PageIcon = pageIcon(location.pathname, location.search);
   const isDeploymentArea = location.pathname.startsWith("/dashboard/v1/plans");
   const headerSectionLabel = isDeploymentArea ? t("Deployment") : t("Control plane");
   const legacyTab = new URLSearchParams(location.search).get("tab");
@@ -426,27 +462,34 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
         </IconButton>
       </Tooltip>
 
-      <Box sx={{ minWidth: 0, flex: 1 }}>
+      <Box sx={{ minWidth: 0, flex: 1, display: "flex", alignItems: "center", gap: { xs: 1, sm: 1.25 } }}>
         <Box
           sx={{
-            display: "inline-flex",
-            alignItems: "center",
-            alignSelf: "flex-start",
-            px: 0.8,
-            py: 0.22,
-            mb: 0.15,
-            borderRadius: "9px",
+            width: { xs: 36, sm: 40 },
+            height: { xs: 36, sm: 40 },
+            flexShrink: 0,
+            display: "grid",
+            placeItems: "center",
+            borderRadius: "12px",
             color: "primary.main",
-            bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.17 : 0.1),
+            bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.09),
+            border: "1px solid",
+            borderColor: alpha(theme.palette.primary.main, 0.18),
+            boxShadow: theme.palette.mode === "dark"
+              ? "inset 0 1px 0 rgba(255,255,255,0.035)"
+              : "inset 0 1px 0 rgba(255,255,255,0.7)",
           }}
         >
-          <Typography sx={{ fontSize: 9, fontWeight: 950, letterSpacing: "0.1em", textTransform: "uppercase", lineHeight: 1.35 }}>
+          <PageIcon sx={{ fontSize: { xs: 19, sm: 21 } }} />
+        </Box>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography sx={{ fontSize: 9, fontWeight: 950, letterSpacing: "0.105em", textTransform: "uppercase", lineHeight: 1.25, color: "text.secondary", mb: 0.3 }}>
             {headerSectionLabel}
           </Typography>
+          <Typography noWrap sx={{ fontSize: { xs: 15, sm: 17 }, lineHeight: 1.15, fontWeight: 950, letterSpacing: "-0.025em", color: isDeploymentArea ? "primary.main" : "text.primary" }}>
+            {title}
+          </Typography>
         </Box>
-        <Typography noWrap sx={{ fontSize: { xs: 15, sm: 17 }, lineHeight: 1.15, fontWeight: 950, letterSpacing: "-0.025em", color: isDeploymentArea ? "primary.main" : "text.primary" }}>
-          {title}
-        </Typography>
       </Box>
 
       <Chip
