@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Glass } from "@samasante/liquid-glass";
 import {
   Box, Button, Chip, Drawer, IconButton, List,
   ListItemButton, ListItemIcon, ListItemText, Stack, Tooltip, Typography, alpha,
@@ -85,56 +84,93 @@ function getActivePath(pathname) {
   return "/dashboard/v1";
 }
 
-const SIDEBAR_ACTIVE_GLASS_OPTICS = Object.freeze({
-  strength: 0.055,
-  depth: 0.34,
-  curvature: 0.58,
-  dispersion: 0.24,
-  frost: 2.2,
-  saturate: 1.18,
-  brightness: 0,
-  specular: 1.15,
-  sheenAngle: 42,
-  sheen: 0.58,
-  sheenWidth: 3.6,
-  sheenFalloff: 1.35,
-  glow: 0.1,
-  glowSpread: 0.9,
-  glowFalloff: 0.55,
-  bend: 0.92,
-  bendWidth: 0.24,
-});
-
 function sidebarNavItemSx(theme, { overview = false, selected = false } = {}) {
+  const dark = theme.palette.mode === "dark";
+  const selectedBackground = dark
+    ? `linear-gradient(118deg, ${alpha(theme.palette.primary.main, 0.2)} 0%, ${alpha(theme.palette.primary.main, 0.12)} 58%, rgba(255,255,255,0.035) 100%)`
+    : `linear-gradient(118deg, ${alpha(theme.palette.primary.main, 0.13)} 0%, ${alpha(theme.palette.primary.main, 0.075)} 58%, rgba(255,255,255,0.48) 100%)`;
+  const selectedBorder = alpha(theme.palette.primary.main, dark ? 0.3 : 0.22);
+  const selectedShadow = dark
+    ? "0 5px 14px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(0,0,0,0.18)"
+    : "0 5px 14px rgba(38,75,135,0.09), inset 0 1px 0 rgba(255,255,255,0.82), inset 0 -1px 0 rgba(60,90,130,0.055)";
+
   return {
     position: "relative",
+    isolation: "isolate",
+    overflow: "hidden",
+    display: "flex",
+    alignItems: "center",
+    boxSizing: "border-box",
     width: "100%",
+    height: overview ? 46 : 42,
     minHeight: overview ? 46 : 42,
+    maxHeight: overview ? 46 : 42,
     px: overview ? 1.5 : 1.4,
+    py: 0,
     mb: overview ? 1.4 : 0.35,
+    border: "1px solid transparent",
     borderRadius: "999px",
     color: selected ? "primary.main" : "text.secondary",
     backgroundColor: "transparent",
-    transition: "color 160ms ease, background-color 160ms ease",
+    transition: "color 140ms ease, background-color 140ms ease, border-color 140ms ease",
     "&.Mui-selected": {
       color: "primary.main",
-      backgroundColor: "transparent",
+      background: selectedBackground,
+      borderColor: selectedBorder,
+      boxShadow: selectedShadow,
     },
     "&.Mui-selected:hover": {
-      backgroundColor: "transparent",
+      color: "primary.main",
+      background: selectedBackground,
+      borderColor: selectedBorder,
+      boxShadow: selectedShadow,
+    },
+    "&.Mui-selected::before": {
+      content: '""',
+      position: "absolute",
+      zIndex: 0,
+      inset: 0,
+      borderRadius: "inherit",
+      pointerEvents: "none",
+      background: dark
+        ? "linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0.025) 1px, transparent 46%), linear-gradient(110deg, rgba(96,165,250,0.1), transparent 42%, rgba(255,255,255,0.025))"
+        : "linear-gradient(180deg, rgba(255,255,255,0.88), rgba(255,255,255,0.24) 1px, transparent 48%), linear-gradient(110deg, rgba(96,165,250,0.075), transparent 44%, rgba(255,255,255,0.22))",
+    },
+    "&.Mui-selected::after": {
+      content: '""',
+      position: "absolute",
+      zIndex: 0,
+      top: 1,
+      insetInline: overview ? 14 : 12,
+      height: 1,
+      borderRadius: "999px",
+      pointerEvents: "none",
+      background: dark
+        ? "linear-gradient(90deg, transparent, rgba(219,234,254,0.34), rgba(147,197,253,0.12), transparent)"
+        : "linear-gradient(90deg, transparent, rgba(255,255,255,0.9), rgba(147,197,253,0.22), transparent)",
     },
     "& .MuiListItemIcon-root": {
       minWidth: 36,
       color: "inherit",
-      transition: "color 160ms ease",
+      position: "relative",
+      zIndex: 1,
+      transition: "color 140ms ease",
+    },
+    "& .MuiListItemText-root": {
+      minWidth: 0,
+      position: "relative",
+      zIndex: 1,
     },
     "& .MuiListItemText-primary": {
       color: "inherit",
       fontWeight: selected ? 850 : overview ? 800 : 650,
-      transition: "color 160ms ease, font-weight 160ms ease",
+      whiteSpace: "nowrap",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
     },
+    "& > *": { position: "relative", zIndex: 1 },
     "&:not(.Mui-selected):hover": {
-      backgroundColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.055 : 0.035),
+      backgroundColor: alpha(theme.palette.text.primary, dark ? 0.055 : 0.035),
       color: "text.primary",
     },
     "&:focus-visible": {
@@ -142,13 +178,16 @@ function sidebarNavItemSx(theme, { overview = false, selected = false } = {}) {
       outlineColor: alpha(theme.palette.primary.main, 0.48),
       outlineOffset: 2,
     },
+    "@media (prefers-reduced-motion: reduce)": {
+      transition: "none",
+    },
   };
 }
 
 function SidebarNavItem({ selected, overview = false, onClick, children }) {
   const theme = useTheme();
-  const dark = theme.palette.mode === "dark";
-  const button = (
+
+  return (
     <ListItemButton
       selected={selected}
       aria-current={selected ? "page" : undefined}
@@ -157,25 +196,6 @@ function SidebarNavItem({ selected, overview = false, onClick, children }) {
     >
       {children}
     </ListItemButton>
-  );
-
-  if (!selected) return button;
-
-  return (
-    <Glass
-      optics={SIDEBAR_ACTIVE_GLASS_OPTICS}
-      style={{
-        width: "100%",
-        borderRadius: "999px",
-        background: alpha(theme.palette.primary.main, dark ? 0.16 : 0.1),
-        border: "1px solid " + alpha(theme.palette.primary.main, dark ? 0.28 : 0.2),
-        boxShadow: dark
-          ? "0 8px 22px rgba(0,0,0,0.16)"
-          : "0 8px 18px rgba(39,75,130,0.08)",
-      }}
-    >
-      {button}
-    </Glass>
   );
 }
 
