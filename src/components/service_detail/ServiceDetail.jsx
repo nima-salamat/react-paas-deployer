@@ -2317,6 +2317,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
             volumeCount={volumeCount}
             networkName={networkName}
             serviceRunning={serviceRunning}
+            glassTokens={detailGlass}
           />
         ) : null}
 
