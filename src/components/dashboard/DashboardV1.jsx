@@ -77,8 +77,8 @@ function SidebarContent({ onNavigate }) {
   const activePath = getActivePath(location.pathname);
 
   return (
-    <Stack sx={{ height: "100%", minHeight: 0 }}>
-      <Stack direction="row" alignItems="center" spacing={1.25} sx={{ px: 2.2, py: 2.4 }}>
+    <Stack sx={{ height: "100%", minHeight: 0, overflow: "hidden" }}>
+      <Stack component="header" direction="row" alignItems="center" spacing={1.25} sx={{ px: 2.2, py: 2.1, flexShrink: 0, borderBottom: "1px solid", borderColor: "divider" }}>
         <Box
           sx={{
             width: 42, height: 42, borderRadius: 2.5, flexShrink: 0,
@@ -106,7 +106,7 @@ function SidebarContent({ onNavigate }) {
         />
       </Stack>
 
-      <Box sx={{ px: 1.2, pb: 1.8 }}>
+      <Box component="nav" aria-label={t("Main navigation")} sx={{ px: 1.2, py: 1.35, flex: "1 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", scrollbarWidth: "thin", scrollbarColor: "rgba(127,127,127,.35) transparent", "&::-webkit-scrollbar": { width: 5 }, "&::-webkit-scrollbar-thumb": { borderRadius: 8, bgcolor: "action.disabledBackground" } }}>
         <List disablePadding>
           <ListItemButton
             selected={activePath === "/dashboard/v1"}
@@ -182,7 +182,7 @@ function SidebarContent({ onNavigate }) {
         </List>
       </Box>
 
-      <Box sx={{ mt: "auto", p: 1.5 }}>
+      <Box component="footer" sx={{ flexShrink: 0, p: 1.35, borderTop: "1px solid", borderColor: "divider", bgcolor: "background.paper" }}>
         <Box sx={{
           p: 1.6, mb: 1.2, borderRadius: 2.5,
           bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.12 : 0.055),
@@ -455,7 +455,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
         ModalProps={{ keepMounted: true }}
         sx={{
           display: { xs: "block", md: "none" },
-          "& .MuiDrawer-paper": { width: SIDEBAR_WIDTH, maxWidth: "86vw", boxSizing: "border-box", border: 0, borderInlineEnd: "1px solid", borderColor: "divider" },
+          "& .MuiDrawer-paper": { width: SIDEBAR_WIDTH, maxWidth: "86vw", height: "100dvh", maxHeight: "100dvh", overflow: "hidden", boxSizing: "border-box", border: 0, borderInlineEnd: "1px solid", borderColor: "divider" },
         }}
       >
         <SidebarContent onNavigate={() => setMobileOpen(false)} />
@@ -465,14 +465,14 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
         component="aside"
         sx={{
           display: { xs: "none", md: "block" },
-          width: SIDEBAR_WIDTH, flexShrink: 0, minHeight: "100vh",
+          position: "sticky", top: 0, alignSelf: "flex-start",
+          width: SIDEBAR_WIDTH, minWidth: SIDEBAR_WIDTH, flex: "0 0 " + SIDEBAR_WIDTH + "px",
+          height: "100dvh", maxHeight: "100dvh", overflow: "hidden",
           borderInlineEnd: "1px solid", borderColor: "divider",
           bgcolor: theme.palette.mode === "dark" ? alpha(theme.palette.background.paper, 0.96) : "#fbfcff",
         }}
       >
-        <Box sx={{ position: "sticky", top: 0, height: "100vh", overflowY: "auto" }}>
-          <SidebarContent />
-        </Box>
+        <SidebarContent />
       </Box>
 
       <Box sx={{ minWidth: 0, flex: 1, display: "flex", flexDirection: "column" }}>
