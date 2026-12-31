@@ -254,6 +254,13 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.ok(dashboard.includes('data-dashboard-surface="nav-item"'));
   assert.ok(dashboard.includes("appearanceSurfaceVariables"));
   assert.ok(dashboard.includes("GlobalStyles"));
+  const sidebarScrollRegion = dashboard.slice(
+    dashboard.indexOf('<Box\n        component="nav"'),
+    dashboard.indexOf('<Box\n        component="footer"')
+  );
+  assert.ok(sidebarScrollRegion.includes('marginInlineEnd: "10px"'));
+  assert.ok(sidebarScrollRegion.includes('scrollbarWidth: "thin"'));
+  assert.ok(sidebarScrollRegion.includes('"&::-webkit-scrollbar": { width: 5 }'));
   assert.ok(dashboard.includes("import { prefetchDashboardRoute } from \"./dashboardRoutePrefetch.js\";"));
   assert.ok(dashboard.includes("onMouseEnter={onPrefetch}"));
   assert.ok(dashboard.includes("onFocus={onPrefetch}"));
