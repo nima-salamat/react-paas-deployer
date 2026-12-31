@@ -11,6 +11,7 @@ import {
   DialogContent,
   DialogTitle,
   IconButton,
+  InputAdornment,
   Paper,
   Stack,
   Table,
@@ -31,6 +32,7 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import HubIcon from "@mui/icons-material/Hub";
 import RefreshIcon from "@mui/icons-material/Refresh";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import apiRequest from "../customHooks/apiRequest";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
 
@@ -76,6 +78,7 @@ export default function Networks() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [currentNetwork, setCurrentNetwork] = useState(null);
   const [formData, setFormData] = useState(DEFAULT_FORM);
+  const [searchQuery, setSearchQuery] = useState("");
 
   const loadNetworks = useCallback(async () => {
     setLoading(true);
@@ -100,6 +103,12 @@ export default function Networks() {
     const t = setTimeout(() => setSuccess(null), 3500);
     return () => clearTimeout(t);
   }, [success]);
+
+  const normalizedSearch = searchQuery.trim().toLocaleLowerCase();
+  const filteredNetworks = normalizedSearch
+    ? networks.filter((network) => [network.name, network.description]
+      .some((value) => String(value || "").toLocaleLowerCase().includes(normalizedSearch)))
+    : networks;
 
   const openCreateDialog = () => {
     setCurrentNetwork(null);
@@ -257,73 +266,68 @@ export default function Networks() {
 
   return (
     <Container maxWidth="lg" sx={{ py: { xs: 2, sm: 3 }, px: { xs: 1.5, sm: 3 } }}>
-      {/* Header */}
-      <Stack
-        direction={{ xs: "column", sm: "row" }}
-        justifyContent="space-between"
-        alignItems={{ xs: "stretch", sm: "center" }}
-        spacing={1.5}
-        sx={{ mb: 2.5 }}
+      <Paper
+        elevation={0}
+        sx={{
+          p: { xs: 0.75, sm: 0.9 },
+          mb: { xs: 1.5, sm: 2 },
+          border: "1px solid",
+          borderColor: "divider",
+          borderRadius: "12px",
+          bgcolor: "background.paper",
+        }}
       >
-        <Stack direction="row" spacing={1.25} alignItems="center">
-          <Box
-            sx={{
-              width: 36,
-              height: 36,
-              borderRadius: "9px",
-              display: "grid",
-              placeItems: "center",
-              bgcolor: "primary.main",
-              color: "#fff",
-              flexShrink: 0,
-            }}
-          >
-            <HubIcon fontSize="small" />
-          </Box>
-          <Box sx={{ minWidth: 0 }}>
-            <Typography
-              variant={isMobile ? "h6" : "h5"}
-              fontWeight={800}
-              sx={{ letterSpacing: "-0.01em", lineHeight: 1.2 }}
-            >
-              Networks
-            </Typography>
-            <Typography variant="body2" color="text.secondary" noWrap>
-              Private Docker networks for your services
-            </Typography>
-          </Box>
-        </Stack>
-
-        <Stack direction="row" spacing={1} sx={{ width: { xs: "100%", sm: "auto" } }}>
-          <IconButton
-            onClick={loadNetworks}
-            disabled={loading}
+        <Stack direction="row" spacing={0.75} alignItems="center">
+          <TextField
+            fullWidth
             size="small"
-            sx={{
-              border: "1px solid",
-              borderColor: "divider",
-              borderRadius: "9px",
-              flexShrink: 0,
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder={tr("Search networks…")}
+            inputProps={{ "aria-label": tr("Search networks") }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchRoundedIcon fontSize="small" color="action" />
+                </InputAdornment>
+              ),
             }}
-          >
-            <RefreshIcon fontSize="small" />
-          </IconButton>
+            sx={{
+              flex: 1,
+              minWidth: 0,
+              "& .MuiOutlinedInput-root": {
+                minHeight: 38,
+                borderRadius: "9px",
+                bgcolor: "action.hover",
+              },
+              "& .MuiOutlinedInput-input": { py: 0.85, fontSize: 12.5 },
+            }}
+          />
+          <Tooltip title={tr("Refresh")}>
+            <span>
+              <IconButton
+                onClick={loadNetworks}
+                disabled={loading}
+                size="small"
+                aria-label={tr("Refresh networks")}
+                sx={{ width: 36, height: 36, border: "1px solid", borderColor: "divider", borderRadius: "9px", flexShrink: 0 }}
+              >
+                <RefreshIcon fontSize="small" />
+              </IconButton>
+            </span>
+          </Tooltip>
           <Button
             variant="contained"
+            size="small"
             startIcon={<AddIcon />}
             onClick={openCreateDialog}
-            fullWidth={isMobile}
-            sx={{
-              textTransform: "none",
-              fontWeight: 700,
-              borderRadius: "9px",
-              whiteSpace: "nowrap",
-            }}
+            sx={{ minHeight: 36, px: { xs: 1.1, sm: 1.6 }, borderRadius: "9px", whiteSpace: "nowrap", fontWeight: 800, flexShrink: 0 }}
           >
-            Create network
+            <Box component="span" sx={{ display: { xs: "none", sm: "inline" } }}>{tr("Create network")}</Box>
+            <Box component="span" sx={{ display: { xs: "inline", sm: "none" } }}>{tr("Add")}</Box>
           </Button>
         </Stack>
-      </Stack>
+      </Paper>
 
       {error && (
         <Alert
@@ -371,10 +375,15 @@ export default function Networks() {
             {tr("Create your first network")}
           </Button>
         </Paper>
+      ) : filteredNetworks.length === 0 ? (
+        <Paper elevation={0} sx={{ p: 3, border: "1px solid", borderColor: "divider", borderRadius: "12px", textAlign: "center" }}>
+          <Typography color="text.secondary">{tr("No networks match your search.")}</Typography>
+          <Button size="small" onClick={() => setSearchQuery("")} sx={{ mt: 0.75 }}>{tr("Clear search")}</Button>
+        </Paper>
       ) : isMobile || isTablet ? (
         /* Card layout for mobile / tablet */
         <Box>
-          {networks.map((network) => (
+          {filteredNetworks.map((network) => (
             <NetworkCard key={network.id ?? network.pk} network={network} />
           ))}
         </Box>
@@ -411,7 +420,7 @@ export default function Networks() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {networks.map((network) => {
+                {filteredNetworks.map((network) => {
                   const id = network.id ?? network.pk;
                   const connected = network.connected_services ?? 0;
                   return (
