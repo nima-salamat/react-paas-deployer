@@ -22,6 +22,7 @@ import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
 import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
+import TerminalRoundedIcon from "@mui/icons-material/TerminalRounded";
 import ReadyAppBrandMark from "./ReadyAppBrandMark.jsx";
 import PlatformIcon from "../plans/PlatformIcon.jsx";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
