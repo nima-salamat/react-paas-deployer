@@ -164,7 +164,7 @@ export default function AccountMenu({
         }}
       >
         <MenuItem disabled sx={{ opacity: 1, py: 1.25 }}>
-          <Stack spacing={0.15} sx={{ minWidth: 0 }}>
+          <Stack spacing={0.15} sx={{ minWidth: 0, width: "100%" }}>
             <Typography sx={{ fontWeight: 800, fontSize: 13 }}>
               {profileName}
             </Typography>
