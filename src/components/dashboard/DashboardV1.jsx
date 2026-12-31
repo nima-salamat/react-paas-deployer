@@ -27,6 +27,18 @@ const DASHBOARD_VERSION_KEY = "paas-dashboard-version";
 const API_ROOT = ("https://" + String(import.meta.env.VITE_API_BASE || "")).replace(/\/+$/, "");
 const SIDEBAR_WIDTH = 264;
 
+// Explicit CSS radii avoid MUI's numeric sx multiplier becoming oversized
+// when the application theme uses a 16px base shape radius.
+const V1_RADIUS = Object.freeze({
+  surface: "14px",
+  table: "12px",
+  dialog: "16px",
+  field: "9px",
+  control: "9px",
+  alert: "12px",
+  chip: "7px",
+});
+
 const NAV_GROUPS = [
   {
     label: "Build & deploy",
@@ -266,16 +278,17 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
     components: {
       MuiPaper: {
         styleOverrides: {
-          outlined: { borderRadius: 12, borderColor: theme.palette.divider },
+          root: { borderRadius: V1_RADIUS.surface },
+          outlined: { borderRadius: V1_RADIUS.surface, borderColor: theme.palette.divider },
         },
       },
       MuiCard: {
-        styleOverrides: { root: { borderRadius: 12 } },
+        styleOverrides: { root: { borderRadius: V1_RADIUS.surface } },
       },
       MuiDialog: {
         styleOverrides: {
           paper: {
-            borderRadius: 20,
+            borderRadius: V1_RADIUS.dialog,
             border: "1px solid " + theme.palette.divider,
             boxShadow: theme.palette.mode === "dark"
               ? "0 24px 70px rgba(0,0,0,0.42)"
@@ -297,7 +310,7 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
       MuiOutlinedInput: {
         styleOverrides: {
           root: {
-            borderRadius: 10,
+            borderRadius: V1_RADIUS.field,
             backgroundColor: theme.palette.background.paper,
             "&.Mui-focused": {
               boxShadow: "0 0 0 3px " + alpha(theme.palette.primary.main, 0.12),
@@ -307,15 +320,15 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
       },
       MuiButton: {
         styleOverrides: {
-          root: { fontWeight: 750, textTransform: "none" },
+          root: { borderRadius: V1_RADIUS.control, fontWeight: 750, textTransform: "none" },
           contained: { boxShadow: "none", "&:hover": { boxShadow: "none" } },
         },
       },
       MuiAlert: {
-        styleOverrides: { root: { borderRadius: 12, alignItems: "center" } },
+        styleOverrides: { root: { borderRadius: V1_RADIUS.alert, alignItems: "center" } },
       },
       MuiChip: {
-        styleOverrides: { root: { borderRadius: 7, fontWeight: 750 } },
+        styleOverrides: { root: { borderRadius: V1_RADIUS.chip, fontWeight: 750 } },
       },
       MuiTableCell: {
         styleOverrides: {
@@ -527,12 +540,19 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             px: { xs: 1.25, sm: 2, lg: 2.5 }, py: { xs: 1.5, sm: 2, lg: 2.5 },
             boxSizing: "border-box",
             "& .MuiContainer-root": { width: "100%", maxWidth: "none", px: "0 !important" },
+            "& .MuiPaper-root": {
+              borderRadius: V1_RADIUS.surface,
+            },
             "& .MuiPaper-outlined": {
-              borderRadius: 3, borderColor: "divider",
+              borderColor: "divider",
               boxShadow: "0 2px 10px rgba(15,23,42,0.025)",
             },
-            "& .MuiCard-root": { borderRadius: 3 },
-            "& .MuiTableContainer-root": { maxWidth: "100%", borderRadius: 2.5 },
+            "& .MuiCard-root": { borderRadius: V1_RADIUS.surface },
+            "& .MuiTableContainer-root": {
+              maxWidth: "100%",
+              borderRadius: V1_RADIUS.table,
+              overflowX: "auto",
+            },
             "& .MuiTable-root": { borderCollapse: "separate", borderSpacing: 0 },
             "& .MuiTableHead-root .MuiTableCell-root": {
               bgcolor: "action.hover", color: "text.secondary",
@@ -546,22 +566,24 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             },
             "& .MuiTableBody-root .MuiTableRow-root:hover": { bgcolor: "action.hover" },
             "& .MuiDialog-paper": {
-              borderRadius: 3, border: "1px solid", borderColor: "divider",
+              borderRadius: V1_RADIUS.dialog, border: "1px solid", borderColor: "divider",
               boxShadow: "0 24px 70px rgba(15,23,42,0.18)",
             },
             "& .MuiDialogTitle-root": { px: { xs: 2.25, sm: 3 }, pt: 2.5, pb: 1, fontWeight: 900, letterSpacing: "-0.02em" },
             "& .MuiDialogContent-root": { px: { xs: 2.25, sm: 3 }, py: 2 },
             "& .MuiDialogActions-root": { px: { xs: 2.25, sm: 3 }, pb: 2.5, gap: 0.75 },
             "& .MuiOutlinedInput-root": {
-              borderRadius: 2,
+              borderRadius: V1_RADIUS.field,
               bgcolor: "background.paper",
               transition: "box-shadow 140ms ease, border-color 140ms ease",
               "&.Mui-focused": { boxShadow: (theme) => "0 0 0 3px " + alpha(theme.palette.primary.main, 0.12) },
             },
             "& .MuiButton-root": { fontWeight: 750 },
             "& .MuiButton-contained": { boxShadow: "none", "&:hover": { boxShadow: "none" } },
-            "& .MuiAlert-root": { borderRadius: 2.5, alignItems: "center" },
-            "& .MuiChip-root": { borderRadius: 1.6, fontWeight: 750 },
+            "& .MuiButton-root": { borderRadius: V1_RADIUS.control, fontWeight: 750 },
+            "& .MuiAlert-root": { borderRadius: V1_RADIUS.alert, alignItems: "center" },
+            "& .MuiChip-root": { borderRadius: V1_RADIUS.chip, fontWeight: 750 },
+            "& .MuiToggleButton-root": { borderRadius: V1_RADIUS.control },
             "& .MuiTabs-indicator": { height: 3, borderRadius: 3 },
             "& .MuiTab-root": { minHeight: 44, fontWeight: 750, textTransform: "none" },
           }}
