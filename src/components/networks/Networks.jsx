@@ -211,6 +211,7 @@ export default function Networks() {
 
     return (
       <Paper
+        className="dashboard-interactive-card"
         elevation={0}
         sx={{
           p: 2,
