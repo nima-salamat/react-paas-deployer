@@ -24,7 +24,7 @@ import { useLocale } from "../../i18n/LocaleProvider.jsx";
 const QUICK_LINKS = [
   ["Services", "/dashboard/services", MiscellaneousServicesOutlinedIcon],
   ["App Library", "/dashboard/ready-apps", AppsOutlinedIcon],
-  ["Deployed Apps", "/dashboard/ready-apps/installations", Inventory2OutlinedIcon],
+  ["Installed Apps", "/dashboard/ready-apps/installations", Inventory2OutlinedIcon],
   ["Networks", "/dashboard/networks", HubIcon],
   ["Volumes", "/dashboard/volumes", VolumeIcon],
   ["Tickets", "/dashboard/tickets", ConfirmationNumberOutlinedIcon],
