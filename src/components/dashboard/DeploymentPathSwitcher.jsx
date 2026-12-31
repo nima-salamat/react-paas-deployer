@@ -63,7 +63,7 @@ export default function DeploymentPathSwitcher({ value, fullWidth = false }) {
     >
       <ToggleButton value="project">
         <TerminalRoundedIcon sx={{ fontSize: 17, mr: 0.7 }} />
-        {t("New app")}
+        {t("New service")}
       </ToggleButton>
       <ToggleButton value="ready">
         <AppsRoundedIcon sx={{ fontSize: 17, mr: 0.7 }} />
