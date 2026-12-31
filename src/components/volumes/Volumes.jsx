@@ -506,7 +506,7 @@ export default function Volumes() {
           <Tooltip title={tr("Refresh")}>
             <span>
               <IconButton
-                onClick={loadVolumes}
+                onClick={() => loadVolumes(page)}
                 disabled={loading}
                 size="small"
                 aria-label={tr("Refresh volumes")}
