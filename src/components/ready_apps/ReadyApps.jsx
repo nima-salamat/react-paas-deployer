@@ -265,7 +265,7 @@ export default function ReadyApps() {
             <Typography color="text.secondary" variant="body2">
               Select the resources you want to allocate. The catalog will then use that plan for a compatible service in the Ready App.
             </Typography>
-            <Button component={RouterLink} to="/dashboard/v1/plans" variant="contained" sx={{ mt: 0.5, fontWeight: 850 }}>
+            <Button component={RouterLink} to="/dashboard/v1/plans?mode=ready" variant="contained" sx={{ mt: 0.5, fontWeight: 850 }}>
               Choose a plan
             </Button>
           </Stack>
@@ -283,7 +283,7 @@ export default function ReadyApps() {
             {selectedPlanLoading ? (
               <Skeleton variant="rounded" height={54} />
             ) : selectedPlanError ? (
-              <Alert severity="error" action={<Button color="inherit" size="small" component={RouterLink} to="/dashboard/v1/plans">Choose another plan</Button>}>
+              <Alert severity="error" action={<Button color="inherit" size="small" component={RouterLink} to="/dashboard/v1/plans?mode=ready">Choose another plan</Button>}>
                 {selectedPlanError}
               </Alert>
             ) : selectedPlan ? (
@@ -300,7 +300,7 @@ export default function ReadyApps() {
                     </Typography>
                   </Box>
                 </Stack>
-                <Button component={RouterLink} to="/dashboard/v1/plans" variant="outlined" size="small" sx={{ fontWeight: 850, flexShrink: 0 }}>
+                <Button component={RouterLink} to="/dashboard/v1/plans?mode=ready" variant="outlined" size="small" sx={{ fontWeight: 850, flexShrink: 0 }}>
                   Change plan
                 </Button>
               </Stack>
