@@ -302,7 +302,7 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.doesNotMatch(catalog, /Deployed Apps/);
   const installations = read("src/components/ready_apps/ReadyAppInstallations.jsx");
   const installationDetail = read("src/components/ready_apps/ReadyAppInstallation.jsx");
-  assert.match(installations, /Installed Apps/);
+  assert.match(installations, /Search installed apps/);
   assert.match(installationDetail, /Installed Apps/);
   assert.doesNotMatch(installations, /Deployed Apps/);
   assert.doesNotMatch(installationDetail, /Deployed Apps/);
