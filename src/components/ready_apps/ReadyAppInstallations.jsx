@@ -3,11 +3,16 @@ import TranslatedTextTree from "../../i18n/TranslatedTextTree.jsx";
 import {
   Alert,
   Box,
+  CircularProgress,
   Button,
   Card,
   CardActionArea,
   Container,
+  IconButton,
+  InputAdornment,
+  Paper,
   Skeleton,
+  TextField,
   Stack,
   Typography,
 } from "@mui/material";
@@ -22,6 +27,8 @@ import OpenInNewRoundedIcon from "@mui/icons-material/OpenInNewRounded";
 import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
 import ReadyAppBrandMark from "./ReadyAppBrandMark.jsx";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
+import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
+import CloseRoundedIcon from "@mui/icons-material/CloseRounded";
 import { Link as RouterLink, useLocation } from "react-router-dom";
 import apiRequest from "../customHooks/apiRequest";
 
@@ -224,6 +231,7 @@ export default function ReadyAppInstallations() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [appsWarning, setAppsWarning] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const mountedRef = useRef(true);
 
   useEffect(() => {
@@ -272,6 +280,22 @@ export default function ReadyAppInstallations() {
     load();
   }, [load]);
 
+  const filteredInstallations = useMemo(() => {
+    const term = searchQuery.trim().toLowerCase();
+    if (!term) return installations;
+    return installations.filter((item) => {
+      const searchable = [
+        item?.name,
+        item?.catalog_id,
+        item?.software_version,
+        item?.status,
+        item?.stage,
+        item?.application_url,
+      ].filter(Boolean).join(" ").toLowerCase();
+      return searchable.includes(term);
+    });
+  }, [installations, searchQuery]);
+
   const active = useMemo(
     () =>
       installations.some((item) => {
@@ -295,57 +319,80 @@ export default function ReadyAppInstallations() {
 
   return (    <TranslatedTextTree>
 
-    <Container maxWidth="lg" sx={{ py: { xs: 2.5, md: 4.5 } }}>
-      <Stack spacing={3}>
-        <Stack
-          direction={{ xs: "column", sm: "row" }}
-          justifyContent="space-between"
-          alignItems={{ xs: "stretch", sm: "flex-end" }}
-          spacing={2}
+    <Container maxWidth="lg" sx={{ py: { xs: 1.25, sm: 2 } }}>
+      <Stack spacing={{ xs: 1.5, sm: 2 }}>
+        <Paper
+          variant="outlined"
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 0.75,
+            p: { xs: 0.65, sm: 0.8 },
+            borderRadius: "12px",
+            borderColor: "divider",
+            bgcolor: "background.paper",
+            boxShadow: "0 3px 12px rgba(15,23,42,.035)",
+          }}
         >
-          <Box>
-            <Button
-              component={RouterLink}
-              to={appCatalogEntry}
-              startIcon={<ArrowBackRoundedIcon />}
-              sx={{ px: 0, mb: 1, fontWeight: 800 }}
-            >
-              {dashboardBase === "/dashboard/v1" ? "Plans & deploy" : "App Library"}
-            </Button>
-            <Typography
-              component="h1"
-              sx={{ fontSize: { xs: 30, md: 42 }, fontWeight: 950, lineHeight: 1.05, letterSpacing: "-.045em" }}
-            >
-              Installed Apps
-            </Typography>
-            {refreshing && (
-              <Typography variant="caption" color="text.secondary">
-                Updating…
-              </Typography>
-            )}
-          </Box>
-
-          <Stack direction="row" spacing={1} alignItems="center" justifyContent="flex-end" flexWrap="wrap">
-            <Button
-              variant="outlined"
-              startIcon={<RefreshRoundedIcon />}
-              onClick={() => load(true)}
-              disabled={loading || refreshing}
-              sx={{ borderRadius: "9px", px: 1.5, py: 1, fontWeight: 800 }}
-            >
-              {refreshing ? "Refreshing…" : "Refresh"}
-            </Button>
-            <Button
-              component={RouterLink}
-              to={appCatalogEntry}
-              variant="contained"
-              startIcon={<AddRoundedIcon />}
-              sx={{ borderRadius: "9px", px: 1.7, py: 1, fontWeight: 850 }}
-            >
-              {dashboardBase === "/dashboard/v1" ? "Plans & deploy" : "Install app"}
-            </Button>
-          </Stack>
-        </Stack>
+          <TextField
+            fullWidth
+            size="small"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder="Search installed apps…"
+            inputProps={{ "aria-label": "Search installed apps" }}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchRoundedIcon sx={{ fontSize: 19, color: "text.secondary" }} />
+                </InputAdornment>
+              ),
+              endAdornment: searchQuery ? (
+                <InputAdornment position="end">
+                  <IconButton
+                    size="small"
+                    aria-label="Clear search"
+                    onClick={() => setSearchQuery("")}
+                  >
+                    <CloseRoundedIcon sx={{ fontSize: 18 }} />
+                  </IconButton>
+                </InputAdornment>
+              ) : null,
+            }}
+            sx={{
+              minWidth: 0,
+              "& .MuiOutlinedInput-root": {
+                minHeight: 40,
+                borderRadius: "9px",
+                bgcolor: "action.hover",
+                "& fieldset": { borderColor: "transparent" },
+                "&:hover fieldset": { borderColor: "divider" },
+                "&.Mui-focused fieldset": { borderColor: "primary.main" },
+              },
+              "& .MuiOutlinedInput-input": {
+                py: 1,
+                fontSize: { xs: 12.5, sm: 13.5 },
+              },
+            }}
+          />
+          <IconButton
+            aria-label="Refresh installed apps"
+            title={refreshing ? "Refreshing…" : "Refresh"}
+            onClick={() => load(true)}
+            disabled={loading || refreshing}
+            sx={{
+              width: 40,
+              height: 40,
+              flexShrink: 0,
+              border: "1px solid",
+              borderColor: "divider",
+              borderRadius: "9px",
+              bgcolor: "background.paper",
+            }}
+          >
+            {refreshing ? <CircularProgress size={17} /> : <RefreshRoundedIcon fontSize="small" />}
+          </IconButton>
+        </Paper>
 
         {error && (
           <Alert
@@ -392,6 +439,12 @@ export default function ReadyAppInstallations() {
             <Typography variant="body2" color="text.secondary" sx={{ mt: .5 }}>We couldn’t retrieve your installations.</Typography>
             <Button variant="contained" startIcon={<RefreshRoundedIcon />} onClick={() => load(true)} disabled={refreshing} sx={{ mt: 2, borderRadius: "9px" }}>Try again</Button>
           </Card>
+        ) : filteredInstallations.length === 0 && installations.length > 0 ? (
+          <Card variant="outlined" sx={{ borderRadius: "14px", p: { xs: 3, sm: 4 }, textAlign: "center" }}>
+            <SearchRoundedIcon sx={{ fontSize: 36, color: "text.disabled" }} />
+            <Typography sx={{ mt: 1, fontWeight: 850 }}>No installed apps match your search.</Typography>
+            <Button size="small" onClick={() => setSearchQuery("")} sx={{ mt: 1 }}>Clear search</Button>
+          </Card>
         ) : installations.length === 0 ? (
           <Card
             variant="outlined"
@@ -421,7 +474,7 @@ export default function ReadyAppInstallations() {
               gap: 2,
             }}
           >
-            {installations.map((installation) => (
+            {filteredInstallations.map((installation) => (
               <InstallationCard
                 key={installation.id}
                 installation={installation}
