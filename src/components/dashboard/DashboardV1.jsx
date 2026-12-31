@@ -764,6 +764,15 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             "& .MuiPaper-root": {
               borderRadius: V1_RADIUS.surface,
             },
+            "& [data-dashboard-surface]:not([data-dashboard-surface='nav-item'])": {
+              backgroundColor: theme.palette.background.paper + " !important",
+              backgroundImage: "none !important",
+              backdropFilter: "none !important",
+              WebkitBackdropFilter: "none !important",
+              filter: "none !important",
+              WebkitFilter: "none !important",
+              boxShadow: "none !important",
+            },
             "& .MuiPaper-root .MuiPaper-root": {
               borderRadius: V1_RADIUS.nested,
             },
