@@ -60,7 +60,52 @@ import {
   getDeployEntryText,
 } from "./utils";
 import { getApiErrorMessage, getApiErrorMeta } from "./errorUtils";
+
+const SERVICE_DETAIL_GLASS_PRESETS = {
+  frosted: { fill: 1, saturation: 155, border: 0.09, highlightLight: 0.58, highlightDark: 0.09, wash: 0.025, shadow: "frosted" },
+  floating: { fill: 0.82, saturation: 180, border: 0.17, highlightLight: 0.76, highlightDark: 0.12, wash: 0.045, shadow: "floating" },
+  "edge-lit": { fill: 0.84, saturation: 168, border: 0.34, highlightLight: 0.88, highlightDark: 0.17, wash: 0.08, shadow: "edge-lit" },
+  smoked: { fill: 1.12, saturation: 118, border: 0.12, highlightLight: 0.24, highlightDark: 0.045, wash: 0.018, shadow: "smoked" },
+  layered: { fill: 0.88, saturation: 172, border: 0.14, highlightLight: 0.7, highlightDark: 0.13, wash: 0.05, shadow: "layered" },
+  clear: { fill: 0.66, saturation: 142, border: 0.065, highlightLight: 0.46, highlightDark: 0.06, wash: 0.018, shadow: "clear" },
+};
+
+const SERVICE_DETAIL_GLASS_SHADOWS = (dark) => ({
+  frosted: dark ? "0 8px 24px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.055)" : "0 8px 24px rgba(34,54,88,0.065), inset 0 1px 0 rgba(255,255,255,0.68)",
+  floating: dark ? "0 15px 34px rgba(0,0,0,0.26), inset 0 1px 0 rgba(255,255,255,0.09), inset 0 -1px 0 rgba(0,0,0,0.12)" : "0 15px 34px rgba(34,54,88,0.12), inset 0 1px 0 rgba(255,255,255,0.88), inset 0 -1px 0 rgba(40,65,100,0.045)",
+  "edge-lit": dark ? "0 0 0 1px rgba(138,180,255,0.12), 0 10px 28px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.17)" : "0 0 0 1px rgba(47,102,255,0.1), 0 10px 28px rgba(39,70,120,0.09), inset 0 1px 0 rgba(255,255,255,0.95)",
+  smoked: dark ? "0 10px 28px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.045)" : "0 10px 28px rgba(31,48,75,0.1), inset 0 1px 0 rgba(255,255,255,0.55)",
+  layered: dark ? "0 13px 30px rgba(0,0,0,0.2), 0 2px 7px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(0,0,0,0.15)" : "0 13px 30px rgba(34,54,88,0.085), 0 2px 7px rgba(34,54,88,0.045), inset 0 1px 0 rgba(255,255,255,0.88), inset 0 -1px 0 rgba(35,60,100,0.04)",
+  clear: dark ? "0 4px 14px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.045)" : "0 4px 14px rgba(34,54,88,0.045), inset 0 1px 0 rgba(255,255,255,0.58)",
+});
+
+function getServiceDetailGlassTokens(appearance, surfaceId, theme) {
+  const definition = surfaceId === "navbar"
+    ? { defaults: { style: "floating", blur: null, radius: 20, opacity: 0.62 } }
+    : { defaults: { style: "frosted", blur: null, radius: 14, opacity: 0.62 } };
+  const config = appearance?.surfaces?.[surfaceId] || definition.defaults;
+  const preset = SERVICE_DETAIL_GLASS_PRESETS[config.style] || SERVICE_DETAIL_GLASS_PRESETS.frosted;
+  const dark = theme.palette.mode === "dark";
+  const opacity = Math.min(0.96, Math.max(0.12, Number(config.opacity ?? definition.defaults.opacity) * preset.fill));
+  const paperFill = alpha(theme.palette.background.paper, opacity);
+  const highlight = alpha(theme.palette.common.white, dark ? preset.highlightDark : preset.highlightLight);
+  const colorWash = alpha(theme.palette.primary.main, preset.wash);
+  const background = config.style === "smoked"
+    ? "linear-gradient(145deg, " + alpha(dark ? "#060d19" : "#dfe7f2", Math.min(0.9, opacity)) + ", " + paperFill + " 72%)"
+    : "linear-gradient(145deg, " + highlight + " 0%, " + paperFill + " 54%, " + colorWash + " 100%)";
+
+  return {
+    blur: (config.blur == null ? appearance.blur : config.blur) + "px",
+    radius: config.radius + "px",
+    saturation: preset.saturation + "%",
+    background,
+    border: alpha(config.style === "edge-lit" ? theme.palette.primary.main : theme.palette.text.primary, preset.border),
+    shadow: SERVICE_DETAIL_GLASS_SHADOWS(dark)[preset.shadow],
+  };
+}
 import ServiceErrorAlert from "./components/ServiceErrorAlert";
+import { alpha } from "@mui/material/styles";
+import { DASHBOARD_APPEARANCE_EVENT, getDashboardBackgroundAsset, readDashboardAppearance } from "../dashboard/dashboardAppearance.js";
 
 export default function ServiceDetail({ themeMode = "system", onThemeModeChange }) {
   const { t } = useLocale();
@@ -70,6 +115,26 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
   const dashboardBase = location.pathname.startsWith("/dashboard/v1") ? "/dashboard/v1" : "/dashboard";
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
+  const [dashboardAppearance, setDashboardAppearance] = useState(readDashboardAppearance);
+
+  useEffect(() => {
+    const syncAppearance = () => setDashboardAppearance(readDashboardAppearance());
+    window.addEventListener(DASHBOARD_APPEARANCE_EVENT, syncAppearance);
+    window.addEventListener("storage", syncAppearance);
+    return () => {
+      window.removeEventListener(DASHBOARD_APPEARANCE_EVENT, syncAppearance);
+      window.removeEventListener("storage", syncAppearance);
+    };
+  }, []);
+
+  const detailGlass = useMemo(
+    () => getServiceDetailGlassTokens(dashboardAppearance, "card", theme),
+    [dashboardAppearance, theme]
+  );
+  const navbarGlass = useMemo(
+    () => getServiceDetailGlassTokens(dashboardAppearance, "navbar", theme),
+    [dashboardAppearance, theme]
+  );
 
   // Seed from list navigation so the page paints immediately without waiting for network.
   const serviceSeed = useMemo(() => {
@@ -1813,14 +1878,60 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
   return (
     <TranslatedTextTree>
     <Box
+      data-service-detail-page="true"
       sx={{
         minHeight: {
           xs: "calc(100dvh - 56px)",
           sm: "calc(100dvh - 62px)",
           md: "calc(100dvh - 62px)",
         },
+        position: "relative",
+        isolation: "isolate",
         bgcolor: "background.default",
+        backgroundImage: `url("${getDashboardBackgroundAsset(theme.palette.mode, dashboardAppearance.background)}")`,
+        backgroundSize: "cover",
+        backgroundPosition: "center top",
+        backgroundRepeat: "no-repeat",
+        backgroundAttachment: "fixed",
         pb: { xs: 9, md: 2 },
+        "& > header": {
+          background: `${navbarGlass.background} !important`,
+          borderBottomColor: `${navbarGlass.border} !important`,
+          backdropFilter: `blur(${navbarGlass.blur}) saturate(${navbarGlass.saturation}) !important`,
+          WebkitBackdropFilter: `blur(${navbarGlass.blur}) saturate(${navbarGlass.saturation}) !important`,
+          boxShadow: navbarGlass.shadow,
+        },
+        "& .MuiPaper-root:not([data-service-detail-glass-exempt='true'])": {
+          borderRadius: `${detailGlass.radius} !important`,
+          background: `${detailGlass.background} !important`,
+          borderColor: `${detailGlass.border} !important`,
+          backdropFilter: `blur(${detailGlass.blur}) saturate(${detailGlass.saturation}) !important`,
+          WebkitBackdropFilter: `blur(${detailGlass.blur}) saturate(${detailGlass.saturation}) !important`,
+          boxShadow: `${detailGlass.shadow} !important`,
+          transition: "border-color 180ms ease, box-shadow 180ms ease, background 180ms ease",
+        },
+        "& .MuiPaper-root[data-service-detail-glass-variant='success']": {
+          background: (t) => `linear-gradient(145deg, ${alpha(t.palette.success.main, t.palette.mode === "dark" ? 0.16 : 0.1)}, ${detailGlass.background}) !important`,
+          borderColor: (t) => `${alpha(t.palette.success.main, 0.46)} !important`,
+        },
+        "& .MuiPaper-root[data-service-detail-glass-variant='primary']": {
+          background: (t) => `linear-gradient(145deg, ${alpha(t.palette.primary.main, t.palette.mode === "dark" ? 0.18 : 0.12)}, ${detailGlass.background}) !important`,
+          borderColor: (t) => `${alpha(t.palette.primary.main, 0.48)} !important`,
+        },
+        "& .MuiPaper-root[data-service-detail-glass-variant='info']": {
+          background: (t) => `linear-gradient(145deg, ${alpha(t.palette.info.main, t.palette.mode === "dark" ? 0.16 : 0.1)}, ${detailGlass.background}) !important`,
+          borderColor: (t) => `${alpha(t.palette.info.main, 0.42)} !important`,
+        },
+        "& .MuiPaper-root[data-service-detail-glass-variant='danger']": {
+          background: (t) => `linear-gradient(145deg, ${alpha(t.palette.error.main, t.palette.mode === "dark" ? 0.14 : 0.08)}, ${detailGlass.background}) !important`,
+          borderColor: (t) => `${alpha(t.palette.error.main, 0.46)} !important`,
+        },
+        "& .MuiPaper-root .MuiPaper-root:not([data-service-detail-glass-exempt='true'])": {
+          borderRadius: `max(8px, calc(${detailGlass.radius} * 0.72)) !important`,
+          boxShadow: (t) => t.palette.mode === "dark"
+            ? "0 4px 14px rgba(0,0,0,0.13), inset 0 1px 0 rgba(255,255,255,0.045) !important"
+            : "0 4px 14px rgba(34,54,88,0.045), inset 0 1px 0 rgba(255,255,255,0.62) !important",
+        },
       }}
     >
       <DashboardNavbar
