@@ -129,8 +129,13 @@ export default function TicketList() {
         </Button>
       </Stack>
 
-      <Stack direction={{ xs: "column", md: "row" }} gap={1.5} mb={2}>
-        <TextField size="small" label={tr("Search")} value={search} onChange={(e) => { setPage(1); setSearch(e.target.value); }} fullWidth />
+      <Paper
+        className="dashboard-page-toolbar"
+        variant="outlined"
+        sx={{ p: { xs: 1, sm: 1.25 }, mb: 2 }}
+      >
+        <Stack direction={{ xs: "column", md: "row" }} gap={1.25} alignItems="center">
+          <TextField size="small" label={tr("Search")} value={search} onChange={(e) => { setPage(1); setSearch(e.target.value); }} fullWidth />
         <FormControl size="small" sx={{ width: { xs: "100%", md: 140 }, minWidth: 0 }}>
           <InputLabel>{tr("Status")}</InputLabel>
           <Select label={tr("Status")} value={status} onChange={(e) => { setPage(1); setStatus(e.target.value); }}>
@@ -145,7 +150,8 @@ export default function TicketList() {
             {Object.keys(PRIORITY_COLOR).map((p) => <MenuItem key={p} value={p}>{p}</MenuItem>)}
           </Select>
         </FormControl>
-      </Stack>
+        </Stack>
+      </Paper>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{tr(error)}</Alert>}
 
