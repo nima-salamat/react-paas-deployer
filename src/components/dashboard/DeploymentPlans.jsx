@@ -429,7 +429,7 @@ export default function DeploymentPlans() {
                     </Stack>
                     <Box>
                       <Typography variant="h6" fontWeight={900}>
-                        {t("New app")}
+                        {t("New service")}
                       </Typography>
                       <Typography variant="body2" color="text.secondary" sx={{ mt: 0.65, lineHeight: 1.7 }}>
                         {t("Bring your own source code and choose its runtime resources.")}
