@@ -529,21 +529,22 @@ export default function Networks() {
           justifyContent: "center",
           px: { xs: 0.5, sm: 1 },
           py: { xs: 1, sm: 0.75 },
-          bgcolor: "background.paper",
-          borderTop: "1px solid",
+          bgcolor: pageCount > 1 ? "background.paper" : "transparent",
+          borderTop: pageCount > 1 ? "1px solid" : 0,
           borderColor: "divider",
-          boxShadow: "0 -8px 20px rgba(15,23,42,0.045)",
-          backdropFilter: "blur(14px)",
+          boxShadow: pageCount > 1 ? "0 -8px 20px rgba(15,23,42,0.045)" : "none",
+          backdropFilter: pageCount > 1 ? "blur(14px)" : "none",
         }}
       >
-        <Stack
-          direction={{ xs: "column", sm: "row" }}
-          spacing={1}
-          alignItems="center"
-          justifyContent="center"
-          sx={{ width: "100%", minHeight: { xs: 62, sm: 44 } }}
-        >
-          <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: "nowrap" }}>
+        {pageCount > 1 && (
+          <Stack
+            direction={{ xs: "column", sm: "row" }}
+            spacing={1}
+            alignItems="center"
+            justifyContent="center"
+            sx={{ width: "100%", minHeight: { xs: 62, sm: 44 } }}
+          >
+            <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: "nowrap" }}>
             {tr("Page")} {page} {tr("of")} {pageCount} · {totalCount.toLocaleString()} {tr("Networks")}
           </Typography>
           {pageCount > 1 && (
@@ -560,8 +561,8 @@ export default function Networks() {
               color="primary"
               shape="rounded"
             />
-          )}
-        </Stack>
+            </Stack>
+        )}
       </Box>
 
       {/* Create / Edit Dialog */}
