@@ -101,8 +101,8 @@ function AppCard({ app, to }) {
           borderColor: alpha(theme.palette.primary.main, 0.34),
           boxShadow:
             theme.palette.mode === "dark"
-              ? "0 18px 50px rgba(0,0,0,.24)"
-              : "0 18px 50px rgba(26,39,73,.10)",
+              ? "0 7px 18px rgba(0,0,0,.15)"
+              : "0 7px 18px rgba(26,39,73,.05)",
         },
       })}
     >
