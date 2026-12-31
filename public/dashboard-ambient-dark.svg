@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <defs>
+    <radialGradient id="blue" cx="0" cy="0" r="1" gradientTransform="matrix(520 360 -520 750 1390 90)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3678F5" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#3678F5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="violet" cx="0" cy="0" r="1" gradientTransform="matrix(470 390 -470 570 280 820)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cyan" cx="0" cy="0" r="1" gradientTransform="matrix(370 290 -370 480 1060 670)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#22D3EE" stop-opacity=".11"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mesh" x1="90" y1="60" x2="1470" y2="930" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A5C8FF" stop-opacity=".10"/>
+      <stop offset=".52" stop-color="#A78BFA" stop-opacity=".045"/>
+      <stop offset="1" stop-color="#67E8F9" stop-opacity=".08"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="48"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#blue)"/>
+  <rect width="1600" height="1000" fill="url(#violet)"/>
+  <rect width="1600" height="1000" fill="url(#cyan)"/>
+  <g filter="url(#soft)" opacity=".55">
+    <ellipse cx="1400" cy="110" rx="210" ry="130" fill="#2563EB" fill-opacity=".24"/>
+    <ellipse cx="190" cy="760" rx="230" ry="170" fill="#7C3AED" fill-opacity=".20"/>
+    <ellipse cx="890" cy="930" rx="250" ry="110" fill="#0891B2" fill-opacity=".10"/>
+  </g>
+  <g stroke="url(#mesh)" stroke-width="1">
+    <path d="M-90 245C180 35 435 40 640 180S1080 430 1690 90"/>
+    <path d="M-100 305C185 95 440 100 650 238S1090 485 1700 150"/>
+    <path d="M-100 365C190 155 445 160 660 298S1100 545 1710 210"/>
+    <path d="M-80 830C210 640 455 620 720 745S1190 960 1680 680"/>
+    <path d="M-70 890C220 700 465 680 730 805S1200 1020 1690 740"/>
+    <path d="M-60 950C230 760 475 740 740 865S1210 1080 1700 800"/>
+  </g>
+  <g stroke="#A5C8FF" stroke-opacity=".075" stroke-width="1.2">
+    <circle cx="1350" cy="170" r="170"/>
+    <circle cx="1350" cy="170" r="225"/>
+    <circle cx="1350" cy="170" r="280"/>
+    <circle cx="240" cy="810" r="150"/>
+    <circle cx="240" cy="810" r="205"/>
+  </g>
+</svg>
