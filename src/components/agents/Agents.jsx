@@ -153,11 +153,11 @@ export default function Agents() {
           </Stack>
         </Stack>
 
-        {serviceContext ? <Alert severity="info" sx={{ borderRadius: "9px" }}>
+        {serviceContext ? <Alert severity="info" sx={{ borderRadius: "12px" }}>
           {tr("You arrived here from a service. Agents remain account-level resources; the service is only navigation context.")}
         </Alert> : null}
 
-        {error ? <Alert severity="error" sx={{ borderRadius: "9px" }} action={<IconButton color="inherit" onClick={() => refresh(agentPage)}><RefreshRoundedIcon /></IconButton>}>{tr(error)}</Alert> : null}
+        {error ? <Alert severity="error" sx={{ borderRadius: "12px" }} action={<IconButton color="inherit" onClick={() => refresh(agentPage)}><RefreshRoundedIcon /></IconButton>}>{tr(error)}</Alert> : null}
 
         {loading ? <Box sx={{ py: 10, display: "flex", justifyContent: "center" }}><CircularProgress /></Box> : agents.length === 0 ? (
           <Paper variant="outlined" sx={{ p: { xs: 3, md: 5 }, borderRadius: "14px", textAlign: "center" }}>
