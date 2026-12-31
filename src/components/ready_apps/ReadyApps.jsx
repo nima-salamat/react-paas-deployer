@@ -21,6 +21,12 @@ import {
 } from "@mui/material";
 import { alpha } from "@mui/material/styles";
 import DeploymentWorkspaceBar from "../dashboard/DeploymentWorkspaceBar.jsx";
+import {
+  DEPLOYMENT_CATALOG_GRID_SX,
+  DEPLOYMENT_COUNT_CHIP_SX,
+  DEPLOYMENT_REFRESH_BUTTON_SX,
+  DEPLOYMENT_SEARCH_FIELD_SX,
+} from "../dashboard/deploymentCatalogStyles.js";
 import { Link as RouterLink, useLocation } from "react-router-dom";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
@@ -240,6 +246,14 @@ export default function ReadyApps() {
     return () => window.clearTimeout(timer);
   }, [error, loading, refreshing, load]);
 
+  const appGridSx = isPlanCatalog
+    ? DEPLOYMENT_CATALOG_GRID_SX
+    : {
+        display: "grid",
+        gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))", lg: "repeat(3,minmax(0,1fr))" },
+        gap: 2,
+      };
+
   const visibleApps = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return [...apps]
@@ -276,8 +290,8 @@ export default function ReadyApps() {
               <Chip
                 size="small"
                 variant="outlined"
-                label={visibleApps.length.toLocaleString(locale) + " " + t("Apps")}
-                sx={{ flexShrink: 0 }}
+                label={visibleApps.length.toLocaleString(locale) + " " + t("Apps").toLocaleLowerCase(locale)}
+                sx={{ ...DEPLOYMENT_COUNT_CHIP_SX, flexShrink: 0 }}
               />
               <IconButton
                 size="small"
@@ -285,14 +299,7 @@ export default function ReadyApps() {
                 disabled={loading || refreshing}
                 aria-label={t("Refresh")}
                 title={t("Refresh")}
-                sx={{
-                  width: 36,
-                  height: 36,
-                  flexShrink: 0,
-                  border: "1px solid",
-                  borderColor: "divider",
-                  borderRadius: "9px",
-                }}
+                sx={DEPLOYMENT_REFRESH_BUTTON_SX}
               >
                 {refreshing ? <CircularProgress size={18} /> : <RefreshRoundedIcon fontSize="small" />}
               </IconButton>
@@ -358,13 +365,15 @@ export default function ReadyApps() {
               </InputAdornment>
             ),
           }}
-          sx={{
-            width: "100%",
-            "& .MuiOutlinedInput-root": {
-              borderRadius: isPlanCatalog ? "9px" : "10px",
-              bgcolor: "background.paper",
-            },
-          }}
+          sx={isPlanCatalog
+            ? DEPLOYMENT_SEARCH_FIELD_SX
+            : {
+                width: "100%",
+                "& .MuiOutlinedInput-root": {
+                  borderRadius: "10px",
+                  bgcolor: "background.paper",
+                },
+              }}
         />
 
         {error && (
@@ -378,7 +387,7 @@ export default function ReadyApps() {
         )}
 
         {loading || (refreshing && apps.length === 0) ? (
-          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))", lg: "repeat(3,minmax(0,1fr))" }, gap: 2 }}>
+          <Box sx={appGridSx}>
             {Array.from({ length: 6 }).map((_, index) => (
               <Card key={index} variant="outlined" sx={{ borderRadius: "14px", p: 2.5 }}>
                 <Stack spacing={1.5}>
@@ -411,13 +420,7 @@ export default function ReadyApps() {
             </Typography>
           </Card>
         ) : (
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))", lg: "repeat(3,minmax(0,1fr))" },
-              gap: 2,
-            }}
-          >
+          <Box sx={appGridSx}>
             {visibleApps.map((app) => (
               <AppCard
                 key={app.id}
