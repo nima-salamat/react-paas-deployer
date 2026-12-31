@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { Glass } from "@samasante/liquid-glass";
 import {
   Box, Button, Chip, Drawer, IconButton, List,
   ListItemButton, ListItemIcon, ListItemText, Stack, Tooltip, Typography, alpha,
@@ -84,99 +85,98 @@ function getActivePath(pathname) {
   return "/dashboard/v1";
 }
 
-function sidebarNavItemSx(theme, { overview = false } = {}) {
-  const dark = theme.palette.mode === "dark";
-  const primary = theme.palette.primary.main;
-  const selectedFill = dark
-    ? `linear-gradient(135deg, ${alpha(primary, 0.24)}, ${alpha(primary, 0.105)} 58%, ${alpha(theme.palette.background.paper, 0.08)})`
-    : `linear-gradient(135deg, ${alpha(primary, 0.135)}, ${alpha(primary, 0.055)} 62%, rgba(255,255,255,0.72))`;
+const SIDEBAR_ACTIVE_GLASS_OPTICS = Object.freeze({
+  strength: 0.055,
+  depth: 0.34,
+  curvature: 0.58,
+  dispersion: 0.24,
+  frost: 2.2,
+  saturate: 1.18,
+  brightness: 0,
+  specular: 1.15,
+  sheenAngle: 42,
+  sheen: 0.58,
+  sheenWidth: 3.6,
+  sheenFalloff: 1.35,
+  glow: 0.1,
+  glowSpread: 0.9,
+  glowFalloff: 0.55,
+  bend: 0.92,
+  bendWidth: 0.24,
+});
 
+function sidebarNavItemSx(theme, { overview = false, selected = false } = {}) {
   return {
     position: "relative",
-    isolation: "isolate",
-    overflow: "hidden",
+    width: "100%",
     minHeight: overview ? 46 : 42,
     px: overview ? 1.5 : 1.4,
     mb: overview ? 1.4 : 0.35,
     borderRadius: "999px",
-    border: "1px solid",
-    borderColor: "transparent",
-    color: "text.secondary",
+    color: selected ? "primary.main" : "text.secondary",
     backgroundColor: "transparent",
-    transition: "background 170ms ease, border-color 170ms ease, box-shadow 170ms ease, color 170ms ease",
+    transition: "color 160ms ease, background-color 160ms ease",
     "&.Mui-selected": {
-      zIndex: 1,
-      background: selectedFill,
-      borderColor: alpha(primary, dark ? 0.27 : 0.18),
       color: "primary.main",
-      backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(180%)",
-      WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(180%)",
-      boxShadow: dark
-        ? "0 5px 15px rgba(0,0,0,0.17), inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -1px 0 rgba(255,255,255,0.025)"
-        : "0 5px 15px rgba(39,75,130,0.09), inset 0 1px 0 rgba(255,255,255,0.92), inset 0 -1px 0 rgba(49,86,145,0.04)",
-      "&:hover": {
-        background: dark
-          ? `linear-gradient(135deg, ${alpha(primary, 0.28)}, ${alpha(primary, 0.13)} 58%, ${alpha(theme.palette.background.paper, 0.1)})`
-          : `linear-gradient(135deg, ${alpha(primary, 0.16)}, ${alpha(primary, 0.07)} 62%, rgba(255,255,255,0.78))`,
-      },
-      "&::before": {
-        content: '""',
-        position: "absolute",
-        top: 1,
-        insetInlineStart: "20%",
-        width: "60%",
-        height: 1,
-        borderRadius: 99,
-        pointerEvents: "none",
-        background: dark
-          ? "linear-gradient(90deg, transparent, rgba(255,255,255,0.24), transparent)"
-          : "linear-gradient(90deg, transparent, rgba(255,255,255,0.98), transparent)",
-      },
-      "&::after": {
-        content: '""',
-        position: "absolute",
-        insetInlineStart: "29%",
-        bottom: 0,
-        width: "42%",
-        height: 3,
-        borderRadius: "99px 99px 0 0",
-        pointerEvents: "none",
-        background: primary,
-        boxShadow: `0 0 8px ${alpha(primary, 0.72)}, 0 0 16px ${alpha(primary, 0.34)}`,
-      },
-      "& .MuiListItemIcon-root": {
-        color: "primary.main",
-        "& svg": {
-          filter: `drop-shadow(0 0 5px ${alpha(primary, 0.28)})`,
-          transform: "scale(1.045)",
-        },
-      },
-      "& .MuiListItemText-primary": {
-        color: "primary.main",
-        fontWeight: 850,
-      },
+      backgroundColor: "transparent",
+    },
+    "&.Mui-selected:hover": {
+      backgroundColor: "transparent",
     },
     "& .MuiListItemIcon-root": {
       minWidth: 36,
       color: "inherit",
       transition: "color 160ms ease",
-      "& svg": { transition: "filter 160ms ease, transform 160ms ease" },
     },
     "& .MuiListItemText-primary": {
       color: "inherit",
-      fontWeight: overview ? 800 : 650,
+      fontWeight: selected ? 850 : overview ? 800 : 650,
       transition: "color 160ms ease, font-weight 160ms ease",
     },
     "&:not(.Mui-selected):hover": {
-      backgroundColor: alpha(theme.palette.text.primary, dark ? 0.055 : 0.035),
+      backgroundColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.055 : 0.035),
       color: "text.primary",
     },
     "&:focus-visible": {
       outline: "2px solid",
-      outlineColor: alpha(primary, 0.46),
+      outlineColor: alpha(theme.palette.primary.main, 0.48),
       outlineOffset: 2,
     },
   };
+}
+
+function SidebarNavItem({ selected, overview = false, onClick, children }) {
+  const theme = useTheme();
+  const dark = theme.palette.mode === "dark";
+  const button = (
+    <ListItemButton
+      selected={selected}
+      aria-current={selected ? "page" : undefined}
+      onClick={onClick}
+      sx={sidebarNavItemSx(theme, { overview, selected })}
+    >
+      {children}
+    </ListItemButton>
+  );
+
+  if (!selected) return button;
+
+  return (
+    <Glass
+      optics={SIDEBAR_ACTIVE_GLASS_OPTICS}
+      style={{
+        width: "100%",
+        borderRadius: "999px",
+        background: alpha(theme.palette.primary.main, dark ? 0.16 : 0.1),
+        border: "1px solid " + alpha(theme.palette.primary.main, dark ? 0.28 : 0.2),
+        boxShadow: dark
+          ? "0 8px 22px rgba(0,0,0,0.16)"
+          : "0 8px 18px rgba(39,75,130,0.08)",
+      }}
+    >
+      {button}
+    </Glass>
+  );
 }
 
 function SidebarContent({ onNavigate }) {
@@ -267,11 +267,10 @@ function SidebarContent({ onNavigate }) {
 
       <Box component="nav" aria-label={t("Main navigation")} sx={{ px: 1.2, py: 1.35, flex: "1 1 auto", minHeight: 0, overflowY: "auto", overflowX: "hidden", overscrollBehavior: "contain", scrollbarWidth: "thin", scrollbarColor: "rgba(127,127,127,.35) transparent", "&::-webkit-scrollbar": { width: 5 }, "&::-webkit-scrollbar-thumb": { borderRadius: "4px", bgcolor: "action.disabledBackground" } }}>
         <List disablePadding>
-          <ListItemButton
+          <SidebarNavItem
             selected={activePath === "/dashboard/v1"}
-            aria-current={activePath === "/dashboard/v1" ? "page" : undefined}
+            overview
             onClick={() => { navigate("/dashboard/v1"); onNavigate?.(); }}
-            sx={sidebarNavItemSx(theme, { overview: true })}
           >
             <ListItemIcon>
               <DashboardRoundedIcon fontSize="small" />
@@ -280,7 +279,7 @@ function SidebarContent({ onNavigate }) {
               primary={t("Overview")}
               primaryTypographyProps={{ fontSize: 13 }}
             />
-          </ListItemButton>
+          </SidebarNavItem>
 
           {NAV_GROUPS.map((group) => (
             <Box key={group.label} sx={{ mb: 1.75 }}>
@@ -298,21 +297,19 @@ function SidebarContent({ onNavigate }) {
                 {group.items.map(({ label, path, icon: Icon, match = [] }) => {
                   const selected = activePath === path || match.some((prefix) => location.pathname.startsWith(prefix));
                   return (
-                    <ListItemButton
+                    <SidebarNavItem
                       key={path}
                       selected={selected}
-                      aria-current={selected ? "page" : undefined}
                       onClick={() => { navigate(path); onNavigate?.(); }}
-                      sx={sidebarNavItemSx(theme)}
                     >
                       <ListItemIcon>
                         <Icon sx={{ fontSize: 19 }} />
                       </ListItemIcon>
                       <ListItemText
                         primary={t(label)}
-                        primaryTypographyProps={{ fontSize: 12.5, fontWeight: selected ? 850 : 650 }}
+                        primaryTypographyProps={{ fontSize: 12.5 }}
                       />
-                    </ListItemButton>
+                    </SidebarNavItem>
                   );
                 })}
               </List>
@@ -909,11 +906,22 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             border: 0,
             borderInlineEnd: "1px solid",
             borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.08 : 0.06),
-            bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.78 : 0.84),
+            bgcolor: "transparent",
             backgroundImage: "none",
             backgroundSize: "cover",
-            backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
-            WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
+            backdropFilter: "none",
+            WebkitBackdropFilter: "none",
+            "&::before": {
+              content: '""',
+              position: "absolute",
+              inset: 0,
+              zIndex: 0,
+              pointerEvents: "none",
+              bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.78 : 0.84),
+              backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
+              WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
+            },
+            "& > *": { position: "relative", zIndex: 1 },
             boxShadow: theme.palette.mode === "dark"
               ? "18px 0 50px rgba(0,0,0,0.32)"
               : "18px 0 50px rgba(34,54,88,0.14)",
@@ -935,10 +943,21 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
           height: "100%", minHeight: 0, maxHeight: "100%", overflow: "hidden",
           borderInlineEnd: "1px solid",
           borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.07 : 0.045),
-          bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.13 : 0.18),
+          bgcolor: "transparent",
           backgroundImage: "none",
-          backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(125%)",
-          WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(125%)",
+          backdropFilter: "none",
+          WebkitBackdropFilter: "none",
+          "&::before": {
+            content: '""',
+            position: "absolute",
+            inset: 0,
+            zIndex: 0,
+            pointerEvents: "none",
+            bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.13 : 0.18),
+            backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(125%)",
+            WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(125%)",
+          },
+          "& > *": { position: "relative", zIndex: 1 },
         }}
       >
         <SidebarContent />
