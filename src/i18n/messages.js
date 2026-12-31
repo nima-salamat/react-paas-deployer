@@ -4050,3 +4050,45 @@ Object.assign(fa, {
 Object.assign(fa, {
   "Explore V1 workspace": "آزمایش محیط کاری V1"
 });
+
+
+// V1 plan-first deployment workspace labels.
+Object.assign(fa, {
+  "DEPLOYMENT WORKSPACE": "فضای استقرار",
+  "Plans & deploy": "پلن و استقرار",
+  "Choose the resources first, then decide whether to start with a blank service or a ready-to-deploy application.": "ابتدا منابع موردنیاز را انتخاب کنید و سپس بین ساخت سرویس خالی یا استقرار یک اپلیکیشن آماده تصمیم بگیرید.",
+  "Resource plans": "پلن‌های منابع",
+  "Ready App catalog": "کاتالوگ اپلیکیشن‌های آماده",
+  "Choose a resource plan": "انتخاب پلن منابع",
+  "Search and compare the resources before choosing what to deploy.": "پیش از انتخاب نوع استقرار، منابع پلن‌ها را جست‌وجو و مقایسه کنید.",
+  "plans available": "پلن موجود",
+  "Search plans by name, platform or resources…": "جست‌وجوی پلن بر اساس نام، پلتفرم یا منابع…",
+  "Applications": "اپلیکیشن‌ها",
+  "All platforms": "همه پلتفرم‌ها",
+  "Available plans": "پلن‌های موجود",
+  "matching plans": "پلن منطبق",
+  "No matching plans": "پلنی پیدا نشد",
+  "Try another search or clear your filters.": "عبارت دیگری جست‌وجو کنید یا فیلترها را پاک کنید.",
+  "Billing": "صورتحساب",
+  "Hourly": "ساعتی",
+  "Price per hour": "قیمت هر ساعت",
+  "Choose plan": "انتخاب پلن",
+  "NEXT STEP": "مرحله بعد",
+  "What do you want to deploy?": "چه چیزی می‌خواهید مستقر کنید؟",
+  "Your selected resource plan will be carried into the deployment flow.": "پلن منابع انتخاب‌شده در مراحل بعدی همراه شما خواهد بود.",
+  "Start with a blank service": "ساخت سرویس خالی",
+  "Create an empty service with this plan. Then open its workspace to add a ZIP package, configure the runtime, inspect the project and create deployments.": "با این پلن یک سرویس خالی بسازید. سپس در محیط آن فایل ZIP را اضافه کنید، تنظیمات اجرا را انجام دهید، پروژه را بررسی و نسخه‌های استقرار را ایجاد کنید.",
+  "Use a Ready App": "استفاده از اپلیکیشن آماده",
+  "Choose a curated application from the catalog. The selected plan is pre-applied to a compatible component; additional services can use their own plans.": "یک اپلیکیشن آماده از کاتالوگ انتخاب کنید. پلن انتخاب‌شده به‌صورت خودکار به جزء سازگار اختصاص می‌یابد و سایر سرویس‌ها می‌توانند پلن مستقل داشته باشند.",
+  "This is a database resource plan. It can be used for a standalone database service or a compatible database component in a Ready App.": "این پلن برای منابع پایگاه داده است و می‌تواند برای سرویس مستقل پایگاه داده یا جزء سازگار یک اپلیکیشن آماده استفاده شود.",
+  "Choose a resource plan first": "ابتدا یک پلن منابع انتخاب کنید",
+  "Select the resources you want to allocate. The catalog will then use that plan for a compatible service in the Ready App.": "منابع موردنیاز خود را انتخاب کنید. سپس کاتالوگ این پلن را برای یک سرویس سازگار در اپلیکیشن آماده استفاده می‌کند.",
+  "SELECTED RESOURCE PLAN": "پلن منابع انتخاب‌شده",
+  "Change plan": "تغییر پلن",
+  "The plan you chose earlier has been preselected for the compatible component. Search and adjust any component below; the remaining services still need their own resource plans.": "پلنی که در مرحله قبل انتخاب کردید، برای جزء سازگار از قبل انتخاب شده است. می‌توانید آن را جست‌وجو و تغییر دهید؛ سایر سرویس‌ها همچنان به پلن مستقل نیاز دارند.",
+  "The plan selected earlier does not match any component in this Ready App. Choose compatible plans for each component below.": "پلن قبلی با هیچ‌یک از اجزای این اپلیکیشن آماده سازگار نیست. برای هر جزء، پلن سازگار انتخاب کنید.",
+  "No compatible plans found": "پلن سازگاری پیدا نشد",
+  "Search resource plans": "جست‌وجوی پلن منابع",
+  "Name, platform, CPU, RAM…": "نام، پلتفرم، CPU، RAM…",
+  "From selected plan": "از پلن انتخاب‌شده"
+});
