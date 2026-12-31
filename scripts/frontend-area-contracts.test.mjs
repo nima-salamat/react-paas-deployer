@@ -328,7 +328,7 @@ test("dashboard shell and workspace header support narrow viewports consistently
   assert.match(shell, /overflowX: \{ xs: "clip", md: "visible" \}/);
   assert.match(shell, /"& \.MuiTableContainer-root": \{ maxWidth: "100%", overflowX: "auto" \}/);
   assert.match(navbar, /return "App Library"/);
-  assert.match(navbar, /return "Deployed Apps"/);
+  assert.match(navbar, /return "Installed Apps"/);
   assert.match(navbar, /return "Agents"/);
   assert.match(navbar, /p\.startsWith\("\/dashboard\/tickets\/new"\)\) return "New ticket"/);
   assert.match(navbar, /p === "\/dashboard" \? "Overview" : "Dashboard"/);
