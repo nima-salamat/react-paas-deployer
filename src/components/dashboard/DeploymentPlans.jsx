@@ -148,7 +148,7 @@ export default function DeploymentPlans() {
   const { t, language } = useLocale();
   const locale = language === "fa" ? "fa-IR" : "en-US";
   const [searchParams, setSearchParams] = useSearchParams();
-  const mode = ["ready", "project"].includes(searchParams.get("mode")) ? searchParams.get("mode") : "";
+  const mode = searchParams.get("mode") === "project" ? "project" : "";
   const resourceKind = searchParams.get("resource") === "db" ? "db" : "app";
 
   const [plans, setPlans] = useState([]);
@@ -217,16 +217,11 @@ export default function DeploymentPlans() {
   const eligiblePlans = useMemo(() => plans.filter((plan) => {
     const type = planType(plan);
     const platformKey = String(plan.platform || "").toLowerCase();
-
-    if (mode === "ready") {
-      // The Ready Apps resolver accepts Docker APP or READY plans as its base plan.
-      return platformKey === "docker" && (type === "APP" || type === "READY");
-    }
     if (resourceKind === "db") {
       return type === "DB" && isDatabasePlatform(platformKey);
     }
     return type === "APP" && !isDatabasePlatform(platformKey);
-  }), [plans, mode, resourceKind]);
+  }), [plans, resourceKind]);
 
   const platforms = useMemo(
     () => [...new Set(eligiblePlans.map((plan) => String(plan.platform || "").toLowerCase()).filter(Boolean))]
@@ -248,9 +243,6 @@ export default function DeploymentPlans() {
         return haystack.includes(needle);
       })
       .sort((a, b) => {
-        if (mode === "ready" && planType(a) !== planType(b)) {
-          return planType(a) === "READY" ? -1 : 1;
-        }
         const byPlatform = String(a.platform || "").localeCompare(String(b.platform || ""));
         if (byPlatform) return byPlatform;
         return String(a.name || "").localeCompare(String(b.name || ""));
@@ -266,13 +258,14 @@ export default function DeploymentPlans() {
     setSearchParams(next, { replace: true });
   };
 
-  const chooseMode = (_, nextMode) => {
+  const chooseMode = (nextMode) => {
     if (!nextMode) return;
     setPlatform("all");
-    updateSearch({
-      mode: nextMode,
-      resource: nextMode === "project" ? resourceKind : null,
-    });
+    if (nextMode === "ready") {
+      navigate("/dashboard/v1/plans/catalog");
+      return;
+    }
+    updateSearch({ mode: "project", resource: resourceKind });
   };
 
   const chooseResourceKind = (_, nextKind) => {
@@ -297,19 +290,17 @@ export default function DeploymentPlans() {
   }, []);
 
   const selectPlan = (selectedPlan) => {
-    if (mode === "ready") {
-      const next = new URLSearchParams(searchParams);
-      next.set("mode", "ready");
-      next.set("plan", planId(selectedPlan));
-      next.delete("resource");
-      navigate("/dashboard/v1/plans/catalog?" + next.toString());
-      return;
-    }
     createProjectService(selectedPlan);
   };
 
   // Keep the existing registration return contract: after authentication the
   // chosen plan opens the service wizard directly, without another type prompt.
+  useEffect(() => {
+    if (searchParams.get("mode") === "ready") {
+      navigate("/dashboard/v1/plans/catalog", { replace: true });
+    }
+  }, [searchParams, navigate]);
+
   useEffect(() => {
     const requestedId = searchParams.get("create");
     if (!requestedId || loading || handledCreateId.current === requestedId) return;
