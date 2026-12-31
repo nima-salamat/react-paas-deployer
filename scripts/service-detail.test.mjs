@@ -1180,6 +1180,6 @@ test("Service Detail glass shadows stay inside each box instead of bleeding into
     assert.doesNotMatch(source, /boxShadow:\s*["'`]?0\s+\d+px\s+\d+px/);
   }
   assert.match(controls, /inset 0 0 0 1px rgba\(244,67,54/);
-  assert.doesNotMatch(controls, /0 0 0 1px rgba\(244,67,54/);
+  assert.doesNotMatch(controls, /\?\s*"0 0 0 1px rgba\(244,67,54/);
   assert.doesNotMatch(mobileNav, /0 8px 28px rgba\(37,99,235,0\.35\)/);
 });
