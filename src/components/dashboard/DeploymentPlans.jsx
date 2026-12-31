@@ -10,8 +10,6 @@ import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
-import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
-import CodeRoundedIcon from "@mui/icons-material/CodeRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import StorageRoundedIcon from "@mui/icons-material/StorageRounded";
 import MemoryRoundedIcon from "@mui/icons-material/MemoryRounded";
