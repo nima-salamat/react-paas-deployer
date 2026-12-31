@@ -140,6 +140,16 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(shell.includes('color: isDeploymentArea ? "primary.main" : "text.primary"'));
   assert.ok(shell.includes('return t("Ready Apps")'));
   assert.ok(shell.includes('t("Application plans")'));
+  assert.ok(shell.includes('height: "100dvh"'));
+  assert.ok(shell.includes('maxHeight: "100dvh"'));
+  assert.ok(shell.includes('data-dashboard-v1-scroll="content"'));
+  assert.ok(shell.includes('overflowY: "auto"'));
+  assert.ok(shell.includes('overscrollBehaviorY: "contain"'));
+  assert.ok(shell.includes('flexShrink: 0'));
+  assert.doesNotMatch(shell, /position: "sticky", top: 0, alignSelf: "flex-start"/);
+  assert.ok(app.includes('height: isV1Path ? "100dvh" : "auto"'));
+  assert.ok(app.includes('overflowY: isV1Path ? "hidden" : "visible"'));
+  assert.ok(app.includes('dashboardScroller?.scrollTo({ top: 0, left: 0, behavior: "auto" })'));
   const studio = read("src/components/dashboard/DeploymentStudio.jsx");
   const pathSwitcher = read("src/components/dashboard/DeploymentPathSwitcher.jsx");
   const workspaceBar = read("src/components/dashboard/DeploymentWorkspaceBar.jsx");
