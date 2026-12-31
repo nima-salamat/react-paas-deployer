@@ -84,6 +84,101 @@ function getActivePath(pathname) {
   return "/dashboard/v1";
 }
 
+function sidebarNavItemSx(theme, { overview = false } = {}) {
+  const dark = theme.palette.mode === "dark";
+  const primary = theme.palette.primary.main;
+  const selectedFill = dark
+    ? `linear-gradient(135deg, ${alpha(primary, 0.24)}, ${alpha(primary, 0.105)} 58%, ${alpha(theme.palette.background.paper, 0.08)})`
+    : `linear-gradient(135deg, ${alpha(primary, 0.135)}, ${alpha(primary, 0.055)} 62%, rgba(255,255,255,0.72))`;
+
+  return {
+    position: "relative",
+    isolation: "isolate",
+    overflow: "hidden",
+    minHeight: overview ? 46 : 42,
+    px: overview ? 1.5 : 1.4,
+    mb: overview ? 1.4 : 0.35,
+    borderRadius: "999px",
+    border: "1px solid",
+    borderColor: "transparent",
+    color: "text.secondary",
+    backgroundColor: "transparent",
+    transition: "background 170ms ease, border-color 170ms ease, box-shadow 170ms ease, color 170ms ease",
+    "&.Mui-selected": {
+      zIndex: 1,
+      background: selectedFill,
+      borderColor: alpha(primary, dark ? 0.27 : 0.18),
+      color: "primary.main",
+      backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(180%)",
+      WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(180%)",
+      boxShadow: dark
+        ? "0 5px 15px rgba(0,0,0,0.17), inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -1px 0 rgba(255,255,255,0.025)"
+        : "0 5px 15px rgba(39,75,130,0.09), inset 0 1px 0 rgba(255,255,255,0.92), inset 0 -1px 0 rgba(49,86,145,0.04)",
+      "&:hover": {
+        background: dark
+          ? `linear-gradient(135deg, ${alpha(primary, 0.28)}, ${alpha(primary, 0.13)} 58%, ${alpha(theme.palette.background.paper, 0.1)})`
+          : `linear-gradient(135deg, ${alpha(primary, 0.16)}, ${alpha(primary, 0.07)} 62%, rgba(255,255,255,0.78))`,
+      },
+      "&::before": {
+        content: '""',
+        position: "absolute",
+        top: 1,
+        insetInlineStart: "20%",
+        width: "60%",
+        height: 1,
+        borderRadius: 99,
+        pointerEvents: "none",
+        background: dark
+          ? "linear-gradient(90deg, transparent, rgba(255,255,255,0.24), transparent)"
+          : "linear-gradient(90deg, transparent, rgba(255,255,255,0.98), transparent)",
+      },
+      "&::after": {
+        content: '""',
+        position: "absolute",
+        insetInlineStart: "29%",
+        bottom: 0,
+        width: "42%",
+        height: 3,
+        borderRadius: "99px 99px 0 0",
+        pointerEvents: "none",
+        background: primary,
+        boxShadow: `0 0 8px ${alpha(primary, 0.72)}, 0 0 16px ${alpha(primary, 0.34)}`,
+      },
+      "& .MuiListItemIcon-root": {
+        color: "primary.main",
+        "& svg": {
+          filter: `drop-shadow(0 0 5px ${alpha(primary, 0.28)})`,
+          transform: "scale(1.045)",
+        },
+      },
+      "& .MuiListItemText-primary": {
+        color: "primary.main",
+        fontWeight: 850,
+      },
+    },
+    "& .MuiListItemIcon-root": {
+      minWidth: 36,
+      color: "inherit",
+      transition: "color 160ms ease",
+      "& svg": { transition: "filter 160ms ease, transform 160ms ease" },
+    },
+    "& .MuiListItemText-primary": {
+      color: "inherit",
+      fontWeight: overview ? 800 : 650,
+      transition: "color 160ms ease, font-weight 160ms ease",
+    },
+    "&:not(.Mui-selected):hover": {
+      backgroundColor: alpha(theme.palette.text.primary, dark ? 0.055 : 0.035),
+      color: "text.primary",
+    },
+    "&:focus-visible": {
+      outline: "2px solid",
+      outlineColor: alpha(primary, 0.46),
+      outlineOffset: 2,
+    },
+  };
+}
+
 function SidebarContent({ onNavigate }) {
   const theme = useTheme();
   const { t } = useLocale();
@@ -174,92 +269,16 @@ function SidebarContent({ onNavigate }) {
         <List disablePadding>
           <ListItemButton
             selected={activePath === "/dashboard/v1"}
+            aria-current={activePath === "/dashboard/v1" ? "page" : undefined}
             onClick={() => { navigate("/dashboard/v1"); onNavigate?.(); }}
-            sx={{
-              position: "relative",
-              isolation: "isolate",
-              overflow: "hidden",
-              minHeight: 46,
-              px: 1.5,
-              borderRadius: "13px",
-              mb: 1.4,
-              border: "1px solid",
-              borderColor: "transparent",
-              color: activePath === "/dashboard/v1" ? "primary.main" : "text.secondary",
-              transition: "background 170ms ease, border-color 170ms ease, box-shadow 170ms ease, transform 170ms ease",
-              "&.Mui-selected": {
-                zIndex: 1,
-                transform: "translateY(-1px) scale(1.012)",
-                background: theme.palette.mode === "dark"
-                  ? `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.3)}, ${alpha(theme.palette.primary.main, 0.13)} 60%, ${alpha(theme.palette.background.paper, 0.12)})`
-                  : `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.15)}, ${alpha(theme.palette.primary.main, 0.07)} 62%, rgba(255,255,255,0.68))`,
-                borderColor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.34 : 0.25),
-                color: "primary.main",
-                backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(180%)",
-                WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(180%)",
-                boxShadow: theme.palette.mode === "dark"
-                  ? "0 8px 20px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.15), inset 0 -1px 0 rgba(255,255,255,0.035)"
-                  : "0 8px 20px rgba(39,75,130,0.12), inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(49,86,145,0.055)",
-                "&:hover": {
-                  background: theme.palette.mode === "dark"
-                    ? `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.34)}, ${alpha(theme.palette.primary.main, 0.15)} 60%, ${alpha(theme.palette.background.paper, 0.13)})`
-                    : `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.17)}, ${alpha(theme.palette.primary.main, 0.08)} 62%, rgba(255,255,255,0.72))`,
-                  boxShadow: theme.palette.mode === "dark"
-                    ? "0 9px 22px rgba(0,0,0,0.27), inset 0 1px 0 rgba(255,255,255,0.16)"
-                    : "0 9px 22px rgba(39,75,130,0.14), inset 0 1px 0 rgba(255,255,255,0.95)",
-                },
-                "&::before": {
-                  content: '""',
-                  position: "absolute",
-                  insetBlock: 10,
-                  insetInlineStart: 0,
-                  width: 3,
-                  borderRadius: "0 5px 5px 0",
-                  bgcolor: "primary.main",
-                  boxShadow: `0 0 12px ${alpha(theme.palette.primary.main, 0.62)}`,
-                },
-                "&::after": {
-                  content: '""',
-                  position: "absolute",
-                  top: 1,
-                  insetInline: 11,
-                  height: 1,
-                  borderRadius: 99,
-                  pointerEvents: "none",
-                  background: theme.palette.mode === "dark"
-                    ? "linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent)"
-                    : "linear-gradient(90deg, transparent, rgba(255,255,255,0.95), transparent)",
-                },
-                "& .MuiListItemIcon-root": {
-                  width: 30,
-                  height: 30,
-                  minWidth: 30,
-                  mr: 0.9,
-                  display: "grid",
-                  placeItems: "center",
-                  borderRadius: "9px",
-                  bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.22 : 0.13),
-                  border: "1px solid",
-                  borderColor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.22 : 0.14),
-                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.16)",
-                },
-              },
-              "&:not(.Mui-selected):hover": {
-                bgcolor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.055 : 0.035),
-              },
-              "&:focus-visible": {
-                outline: "2px solid",
-                outlineColor: alpha(theme.palette.primary.main, 0.48),
-                outlineOffset: 2,
-              },
-            }}
+            sx={sidebarNavItemSx(theme, { overview: true })}}
           >
-            <ListItemIcon sx={{ minWidth: 36, color: activePath === "/dashboard/v1" ? "primary.main" : "text.secondary" }}>
+            <ListItemIcon>
               <DashboardRoundedIcon fontSize="small" />
             </ListItemIcon>
             <ListItemText
               primary={t("Overview")}
-              primaryTypographyProps={{ fontSize: 13, fontWeight: 850 }}
+              primaryTypographyProps={{ fontSize: 13 }}
             />
           </ListItemButton>
 
@@ -282,89 +301,11 @@ function SidebarContent({ onNavigate }) {
                     <ListItemButton
                       key={path}
                       selected={selected}
+                      aria-current={selected ? "page" : undefined}
                       onClick={() => { navigate(path); onNavigate?.(); }}
-                      sx={{
-                        position: "relative",
-                        isolation: "isolate",
-                        overflow: "hidden",
-                        minHeight: 40,
-                        px: 1.4,
-                        mb: 0.3,
-                        borderRadius: "11px",
-                        border: "1px solid",
-                        borderColor: "transparent",
-                        color: selected ? "primary.main" : "text.secondary",
-                        transition: "background 170ms ease, border-color 170ms ease, box-shadow 170ms ease, transform 170ms ease, min-height 170ms ease",
-                        "&.Mui-selected": {
-                          zIndex: 1,
-                          minHeight: 44,
-                          mb: 0.45,
-                          transform: "translateY(-1px) scale(1.012)",
-                          background: theme.palette.mode === "dark"
-                            ? `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.28)}, ${alpha(theme.palette.primary.main, 0.115)} 62%, ${alpha(theme.palette.background.paper, 0.1)})`
-                            : `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.14)}, ${alpha(theme.palette.primary.main, 0.06)} 64%, rgba(255,255,255,0.64))`,
-                          borderColor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.3 : 0.22),
-                          color: "primary.main",
-                          backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(175%)",
-                          WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(175%)",
-                          boxShadow: theme.palette.mode === "dark"
-                            ? "0 7px 17px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.13), inset 0 -1px 0 rgba(255,255,255,0.03)"
-                            : "0 7px 17px rgba(39,75,130,0.1), inset 0 1px 0 rgba(255,255,255,0.86), inset 0 -1px 0 rgba(49,86,145,0.045)",
-                          "&:hover": {
-                            background: theme.palette.mode === "dark"
-                              ? `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.32)}, ${alpha(theme.palette.primary.main, 0.13)} 62%, ${alpha(theme.palette.background.paper, 0.11)})`
-                              : `linear-gradient(135deg, ${alpha(theme.palette.primary.main, 0.16)}, ${alpha(theme.palette.primary.main, 0.07)} 64%, rgba(255,255,255,0.7))`,
-                            boxShadow: theme.palette.mode === "dark"
-                              ? "0 8px 19px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.15)"
-                              : "0 8px 19px rgba(39,75,130,0.12), inset 0 1px 0 rgba(255,255,255,0.92)",
-                          },
-                          "&::before": {
-                            content: '""',
-                            position: "absolute",
-                            insetBlock: 9,
-                            insetInlineStart: 0,
-                            width: 3,
-                            borderRadius: "0 5px 5px 0",
-                            bgcolor: "primary.main",
-                            boxShadow: `0 0 11px ${alpha(theme.palette.primary.main, 0.58)}`,
-                          },
-                          "&::after": {
-                            content: '""',
-                            position: "absolute",
-                            top: 1,
-                            insetInline: 10,
-                            height: 1,
-                            borderRadius: 99,
-                            pointerEvents: "none",
-                            background: theme.palette.mode === "dark"
-                              ? "linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent)"
-                              : "linear-gradient(90deg, transparent, rgba(255,255,255,0.9), transparent)",
-                          },
-                          "& .MuiListItemIcon-root": {
-                            width: 28,
-                            height: 28,
-                            minWidth: 28,
-                            mr: 1,
-                            display: "grid",
-                            placeItems: "center",
-                            borderRadius: "9px",
-                            bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.115),
-                            border: "1px solid",
-                            borderColor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.13),
-                            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.14)",
-                          },
-                        },
-                        "&:not(.Mui-selected):hover": {
-                          bgcolor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.055 : 0.035),
-                        },
-                        "&:focus-visible": {
-                          outline: "2px solid",
-                          outlineColor: alpha(theme.palette.primary.main, 0.46),
-                          outlineOffset: 2,
-                        },
-                      }}
+                      sx={sidebarNavItemSx(theme)}
                     >
-                      <ListItemIcon sx={{ minWidth: 36, color: "inherit" }}>
+                      <ListItemIcon>
                         <Icon sx={{ fontSize: 19 }} />
                       </ListItemIcon>
                       <ListItemText
