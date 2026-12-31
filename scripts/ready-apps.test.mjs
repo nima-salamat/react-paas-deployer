@@ -163,6 +163,8 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(workspaceBar.includes('<DeploymentPathSwitcher value={value} fullWidth />'));
   assert.ok(plans.includes('filteredPlans.length === 2'));
   assert.ok(plans.includes('maxWidth: filteredPlans.length === 1 ? 760 : filteredPlans.length === 2 ? 1120 : "none"'));
+  assert.doesNotMatch(plans, /matching plans/);
+  assert.ok(plans.includes('t("Clear filters")'));
   assert.ok(plans.includes('const mode = searchParams.get("mode") === "project" ? "project" : ""'));
   assert.ok(plans.includes("minHeight: \"calc(100dvh - 180px)\""));
   assert.ok(plans.includes('navigate("/dashboard/v1/plans/catalog")'));
