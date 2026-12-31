@@ -4127,3 +4127,8 @@ Object.assign(fa, {
   "Choose an application plan": "انتخاب پلن اپلیکیشن",
   "Browse the application catalog": "مشاهده کاتالوگ اپلیکیشن‌ها"
 });
+
+
+Object.assign(fa, {
+  "Choose how you want to deploy": "روش استقرار را انتخاب کنید"
+});
