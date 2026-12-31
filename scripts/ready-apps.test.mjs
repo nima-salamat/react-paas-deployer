@@ -137,6 +137,7 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   const app = read("src/App.jsx");
   const shell = read("src/components/dashboard/DashboardV1.jsx");
   const studio = read("src/components/dashboard/DeploymentStudio.jsx");
+  const pathSwitcher = read("src/components/dashboard/DeploymentPathSwitcher.jsx");
   const plans = read("src/components/dashboard/DeploymentPlans.jsx");
   const catalog = read("src/components/ready_apps/ReadyApps.jsx");
   const detail = read("src/components/ready_apps/ReadyAppDetail.jsx");
@@ -155,8 +156,10 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(shell.includes('navigate("/dashboard/v1/plans")'));
 
   assert.ok(plans.includes("What would you like to deploy?"));
-  assert.ok(plans.includes('onClick={() => chooseMode(null, "project")}'));
-  assert.ok(plans.includes('onClick={() => chooseMode(null, "ready")}'));
+  assert.ok(plans.includes('onClick={() => chooseMode("project")}'));
+  assert.ok(plans.includes('onClick={() => chooseMode("ready")}'));
+  assert.ok(plans.includes("const chooseMode = (nextMode)"));
+  assert.ok(plans.includes('<DeploymentPathSwitcher value="project" />'));
   assert.ok(plans.includes('const mode = searchParams.get("mode") === "project" ? "project" : ""'));
   assert.ok(plans.includes("minHeight: \"calc(100dvh - 180px)\""));
   assert.ok(plans.includes('const chooseMode = (_, nextMode)'));
@@ -177,7 +180,11 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(catalog.includes("Deployed Apps"));
   assert.ok(catalog.includes("startIcon={<RefreshRoundedIcon />}"));
   assert.doesNotMatch(catalog, /Choose a resource plan first/);
-  assert.ok(catalog.includes("Ready App catalog"));
+  assert.ok(catalog.includes("Ready Apps"));
+  assert.ok(catalog.includes('<DeploymentPathSwitcher value="ready" fullWidth />'));
+  assert.ok(pathSwitcher.includes("value === \"ready\" ? \"secondary\" : \"primary\""));
+  assert.ok(pathSwitcher.includes('"/dashboard/v1/plans/catalog"'));
+  assert.ok(pathSwitcher.includes('"/dashboard/v1/plans?mode=project"'));
 
   assert.ok(detail.includes("initialPlanId={selectedPlanId}"));
   assert.ok(detail.includes("catalogReturn"));
