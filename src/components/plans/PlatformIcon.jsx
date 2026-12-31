@@ -125,9 +125,10 @@ function resolveIcon(key, label) {
  * Platform brand icon via Simple Icons (`react-icons/si`).
  * Falls back to a letter badge when no matching icon exists.
  */
-const PlatformIcon = memo(function PlatformIcon({ platformKey, label, size = 22 }) {
+const PlatformIcon = memo(function PlatformIcon({ platformKey, label, size = 22, variant = "default" }) {
   const Icon = resolveIcon(platformKey, label);
-  const pad = Math.max(4, Math.round(size * 0.22));
+  const isCatalog = variant === "catalog";
+  const pad = isCatalog ? Math.max(7, Math.round(size * 0.24)) : Math.max(4, Math.round(size * 0.22));
   const box = size + pad * 2;
 
   if (Icon) {
@@ -140,27 +141,35 @@ const PlatformIcon = memo(function PlatformIcon({ platformKey, label, size = 22 
           borderRadius: 1.25,
           position: "relative",
           overflow: "hidden",
-          bgcolor: (theme) => theme.palette.mode === "dark"
-            ? "rgba(226,232,240,.10)"
-            : "rgba(255,255,255,.72)",
-          backgroundImage: (theme) => {
-            const iconColor = resolveIconColor(platformKey, label);
-            return theme.palette.mode === "dark"
-              ? `radial-gradient(circle at 30% 24%, ${iconColor}20 0%, transparent 42%), linear-gradient(145deg, rgba(255,255,255,.22) 0%, rgba(203,213,225,.13) 34%, rgba(148,163,184,.08) 62%, rgba(255,255,255,.16) 100%)`
-              : `radial-gradient(circle at 30% 24%, ${iconColor}18 0%, transparent 42%), linear-gradient(145deg, rgba(255,255,255,.98) 0%, rgba(226,232,240,.96) 34%, rgba(148,163,184,.62) 66%, rgba(255,255,255,.96) 100%)`;
-          },
+          bgcolor: isCatalog
+            ? "#F8FAFC"
+            : (theme) => theme.palette.mode === "dark"
+              ? "rgba(226,232,240,.10)"
+              : "rgba(255,255,255,.72)",
+          backgroundImage: isCatalog
+            ? "linear-gradient(145deg, #FFFFFF 0%, #F8FAFC 55%, #E9EFF6 100%)"
+            : (theme) => {
+                const iconColor = resolveIconColor(platformKey, label);
+                return theme.palette.mode === "dark"
+                  ? `radial-gradient(circle at 30% 24%, ${iconColor}20 0%, transparent 42%), linear-gradient(145deg, rgba(255,255,255,.22) 0%, rgba(203,213,225,.13) 34%, rgba(148,163,184,.08) 62%, rgba(255,255,255,.16) 100%)`
+                  : `radial-gradient(circle at 30% 24%, ${iconColor}18 0%, transparent 42%), linear-gradient(145deg, rgba(255,255,255,.98) 0%, rgba(226,232,240,.96) 34%, rgba(148,163,184,.62) 66%, rgba(255,255,255,.96) 100%)`;
+              },
           display: "inline-flex",
           alignItems: "center",
           justifyContent: "center",
           flexShrink: 0,
           lineHeight: 0,
           border: "1px solid",
-          borderColor: (theme) => theme.palette.mode === "dark"
-            ? "rgba(248,250,252,.28)"
-            : "rgba(100,116,139,.26)",
-          boxShadow: (theme) => theme.palette.mode === "dark"
-            ? "inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 0 rgba(15,23,42,.35), 0 2px 8px rgba(0,0,0,.18)"
-            : "inset 0 1px 0 rgba(255,255,255,.98), inset 0 -1px 0 rgba(71,85,105,.22), 0 2px 8px rgba(15,23,42,.10)",
+          borderColor: isCatalog
+            ? "rgba(71,85,105,.22)"
+            : (theme) => theme.palette.mode === "dark"
+              ? "rgba(248,250,252,.28)"
+              : "rgba(100,116,139,.26)",
+          boxShadow: isCatalog
+            ? "0 7px 17px rgba(15,23,42,.13), inset 0 1px 0 rgba(255,255,255,.98)"
+            : (theme) => theme.palette.mode === "dark"
+              ? "inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 0 rgba(15,23,42,.35), 0 2px 8px rgba(0,0,0,.18)"
+              : "inset 0 1px 0 rgba(255,255,255,.98), inset 0 -1px 0 rgba(71,85,105,.22), 0 2px 8px rgba(15,23,42,.10)",
           "&::after": {
             content: '""',
             position: "absolute",
@@ -178,9 +187,11 @@ const PlatformIcon = memo(function PlatformIcon({ platformKey, label, size = 22 
             position: "relative",
             zIndex: 1,
             color: resolveIconColor(platformKey, label),
-            filter: (theme) => theme.palette.mode === "dark"
-              ? "saturate(1.1) brightness(1.08) drop-shadow(0 2px 5px rgba(0,0,0,.34))"
-              : "saturate(1.06) brightness(.98) drop-shadow(0 2px 4px rgba(15,23,42,.18))",
+            filter: isCatalog
+              ? "saturate(1.18) contrast(1.08) drop-shadow(0 2px 3px rgba(15,23,42,.12))"
+              : (theme) => theme.palette.mode === "dark"
+                ? "saturate(1.1) brightness(1.08) drop-shadow(0 2px 5px rgba(0,0,0,.34))"
+                : "saturate(1.06) brightness(.98) drop-shadow(0 2px 4px rgba(15,23,42,.18))",
             opacity: 1,
             transition: "transform 180ms ease, filter 180ms ease",
           },
@@ -205,13 +216,17 @@ const PlatformIcon = memo(function PlatformIcon({ platformKey, label, size = 22 
         borderRadius: 1.25,
         position: "relative",
         overflow: "hidden",
-        bgcolor: (theme) => theme.palette.mode === "dark"
-          ? "rgba(226,232,240,.10)"
-          : "rgba(255,255,255,.72)",
-        backgroundImage: (theme) => theme.palette.mode === "dark"
-          ? "linear-gradient(145deg, rgba(255,255,255,.22) 0%, rgba(203,213,225,.13) 34%, rgba(148,163,184,.08) 62%, rgba(255,255,255,.16) 100%)"
-          : "linear-gradient(145deg, rgba(255,255,255,.98) 0%, rgba(226,232,240,.96) 34%, rgba(148,163,184,.62) 66%, rgba(255,255,255,.96) 100%)",
-        color: (theme) => theme.palette.mode === "dark" ? "#f8fafc" : "#475569",
+        bgcolor: isCatalog
+          ? "#F8FAFC"
+          : (theme) => theme.palette.mode === "dark"
+            ? "rgba(226,232,240,.10)"
+            : "rgba(255,255,255,.72)",
+        backgroundImage: isCatalog
+          ? "linear-gradient(145deg, #FFFFFF 0%, #F8FAFC 55%, #E9EFF6 100%)"
+          : (theme) => theme.palette.mode === "dark"
+            ? "linear-gradient(145deg, rgba(255,255,255,.22) 0%, rgba(203,213,225,.13) 34%, rgba(148,163,184,.08) 62%, rgba(255,255,255,.16) 100%)"
+            : "linear-gradient(145deg, rgba(255,255,255,.98) 0%, rgba(226,232,240,.96) 34%, rgba(148,163,184,.62) 66%, rgba(255,255,255,.96) 100%)",
+        color: isCatalog ? "#334155" : (theme) => theme.palette.mode === "dark" ? "#f8fafc" : "#475569",
         fontSize: Math.max(10, size * 0.38),
         fontWeight: 800,
         display: "inline-flex",
@@ -221,9 +236,11 @@ const PlatformIcon = memo(function PlatformIcon({ platformKey, label, size = 22 
         letterSpacing: -0.3,
         lineHeight: 1,
         border: "1px solid",
-        borderColor: (theme) => theme.palette.mode === "dark"
-          ? "rgba(248,250,252,.28)"
-          : "rgba(100,116,139,.26)",
+        borderColor: isCatalog
+          ? "rgba(71,85,105,.22)"
+          : (theme) => theme.palette.mode === "dark"
+            ? "rgba(248,250,252,.28)"
+            : "rgba(100,116,139,.26)",
         boxShadow: (theme) => theme.palette.mode === "dark"
           ? "inset 0 1px 0 rgba(255,255,255,.24), inset 0 -1px 0 rgba(15,23,42,.35), 0 2px 8px rgba(0,0,0,.18)"
           : "inset 0 1px 0 rgba(255,255,255,.98), inset 0 -1px 0 rgba(71,85,105,.22), 0 2px 8px rgba(15,23,42,.10)",
