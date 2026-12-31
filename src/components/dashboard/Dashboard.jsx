@@ -12,6 +12,25 @@ export default function Dashboard({ themeMode, onThemeModeChange }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
 
+  // Keep the original dashboard available, but route its internal links back
+  // into V1 while the user is working in the V1 workspace.
+  let dashboardVersion = "";
+  try {
+    dashboardVersion = window.localStorage.getItem("paas-dashboard-version") || "";
+  } catch {
+    dashboardVersion = "";
+  }
+  if (dashboardVersion === "v1" && !location.pathname.startsWith("/dashboard/v1")) {
+    const suffix = location.pathname.slice("/dashboard".length);
+    return (
+      <Navigate
+        to={"/dashboard/v1" + suffix + location.search + location.hash}
+        replace
+        state={location.state}
+      />
+    );
+  }
+
   // Legacy: /dashboard?tab=services|networks|volumes → path routes
   const tab = new URLSearchParams(location.search).get("tab");
   if (location.pathname === "/dashboard" && tab) {
