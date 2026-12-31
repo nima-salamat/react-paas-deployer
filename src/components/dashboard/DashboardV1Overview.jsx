@@ -212,8 +212,9 @@ export default function DashboardV1Overview() {
 
   useEffect(() => { void load(); }, [load]);
 
-  const hasAttention = Number(state.failed || 0) > 0;
-  const healthy = !state.loading && state.failed === 0;
+  const healthKnown = state.failed != null;
+  const hasAttention = healthKnown && Number(state.failed) > 0;
+  const healthy = !state.loading && healthKnown && state.failed === 0;
   const panelActionSx = { fontWeight: 850, fontSize: 11.5, whiteSpace: "nowrap" };
 
   return (
@@ -254,7 +255,7 @@ export default function DashboardV1Overview() {
             <Chip
               size="small"
               icon={healthy ? <CheckCircleRoundedIcon /> : hasAttention ? <ErrorOutlineRoundedIcon /> : <TimerOutlinedIcon />}
-              label={state.loading ? t("Checking workspace") : hasAttention ? t("Attention required") : t("Workspace operational")}
+              label={state.loading || !healthKnown ? t("Checking workspace") : hasAttention ? t("Attention required") : t("Workspace operational")}
               sx={{
                 mb: 1.6, height: 27, color: "#fff",
                 bgcolor: "rgba(255,255,255,0.12)",
