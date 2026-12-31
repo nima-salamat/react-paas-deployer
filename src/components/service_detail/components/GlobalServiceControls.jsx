@@ -422,8 +422,8 @@ export default function GlobalServiceControls({
                   borderColor: "error.main",
                   boxShadow: (t) =>
                     t.palette.mode === "dark"
-                      ? "0 0 0 1px rgba(244,67,54,0.35)"
-                      : "0 0 0 1px rgba(244,67,54,0.25)",
+                      ? "inset 0 0 0 1px rgba(244,67,54,0.42)"
+                      : "inset 0 0 0 1px rgba(244,67,54,0.34)",
                 }
               : {}),
           }}

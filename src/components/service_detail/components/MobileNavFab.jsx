@@ -110,8 +110,8 @@ export default function MobileNavFab({
                 backdropFilter: glassTokens?.blur ? `blur(${glassTokens.blur}) saturate(${glassTokens.saturation})` : undefined,
                 WebkitBackdropFilter: glassTokens?.blur ? `blur(${glassTokens.blur}) saturate(${glassTokens.saturation})` : undefined,
                 boxShadow: glassTokens?.shadow || (theme.palette.mode === "dark"
-                  ? "0 8px 28px rgba(0,0,0,0.5)"
-                  : "0 8px 28px rgba(37,99,235,0.35)"),
+                  ? "inset 0 1px 0 rgba(255,255,255,0.12), 0 3px 10px rgba(0,0,0,0.18)"
+                  : "inset 0 1px 0 rgba(255,255,255,0.7), 0 3px 10px rgba(37,99,235,0.10)"),
                 width: fabSize,
                 height: fabSize,
               }}

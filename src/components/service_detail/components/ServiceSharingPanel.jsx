@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { alpha } from "@mui/material/styles";
 import {
   Alert,
   Avatar,
@@ -106,13 +107,13 @@ function ShareSummaryCard({ share, onEdit, onRemove, removing }) {
         borderRadius: 2.5,
         borderColor: "divider",
         opacity: isExpired ? 0.82 : 1,
-        transition: "border-color 160ms ease, box-shadow 160ms ease",
+        isolation: "isolate",
+        backgroundClip: "padding-box",
+        transition: "border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease",
         "&:hover": {
           borderColor: "primary.main",
-          boxShadow: (theme) =>
-            theme.palette.mode === "dark"
-              ? "0 5px 22px rgba(0,0,0,0.18)"
-              : "0 5px 22px rgba(15,23,42,0.06)",
+          bgcolor: (theme) => alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.055 : 0.025),
+          boxShadow: (theme) => `inset 0 0 0 1px ${alpha(theme.palette.primary.main, 0.16)}, inset 0 1px 0 rgba(255,255,255,0.08)`,
         },
       }}
     >

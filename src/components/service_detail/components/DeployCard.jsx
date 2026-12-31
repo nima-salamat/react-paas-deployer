@@ -1,3 +1,4 @@
+import { alpha } from "@mui/material/styles";
 import React, { memo } from "react";
 import TranslatedTextTree from "../../../i18n/TranslatedTextTree.jsx";
 import {
@@ -74,9 +75,17 @@ export default memo(
               : t.palette.mode === "dark"
               ? "rgba(255,255,255,0.02)"
               : "#fff",
-          transition: "border-color 0.15s, box-shadow 0.15s",
+          isolation: "isolate",
+          backgroundClip: "padding-box",
+          transition: "border-color 0.15s, box-shadow 0.15s, background-color 0.15s",
           "&:hover": {
-            boxShadow: "0 4px 16px rgba(0,0,0,0.06)",
+            borderColor: isSelected ? "success.main" : isActive ? "info.main" : "primary.light",
+            boxShadow: (t) => `inset 0 0 0 1px ${alpha(t.palette.primary.main, 0.14)}, inset 0 1px 0 rgba(255,255,255,0.08)`,
+            bgcolor: (t) => isSelected
+              ? (t.palette.mode === "dark" ? "rgba(34,197,94,0.11)" : "rgba(34,197,94,0.065)")
+              : isActive
+                ? (t.palette.mode === "dark" ? "rgba(14,165,233,0.11)" : "rgba(14,165,233,0.065)")
+                : alpha(t.palette.primary.main, t.palette.mode === "dark" ? 0.045 : 0.025),
           },
         }}
       >

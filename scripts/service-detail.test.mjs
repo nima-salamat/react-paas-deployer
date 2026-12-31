@@ -1153,3 +1153,33 @@ test("Service Detail background SVG remains viewport-anchored while tab content 
   const pageRoot = detail.slice(detail.indexOf('data-service-detail-page="true"'), detail.indexOf('data-service-detail-background="true"'));
   assert.doesNotMatch(pageRoot, /backgroundImage:/);
 });
+
+
+test("Service Detail glass shadows stay inside each box instead of bleeding into adjacent cards", () => {
+  const detail = read("src/components/service_detail/ServiceDetail.jsx");
+  const controls = read("src/components/service_detail/components/GlobalServiceControls.jsx");
+  const settings = read("src/components/service_detail/components/SettingsPanel.jsx");
+  const sharing = read("src/components/service_detail/components/ServiceSharingPanel.jsx");
+  const deployCard = read("src/components/service_detail/components/DeployCard.jsx");
+  const mobileNav = read("src/components/service_detail/components/MobileNavFab.jsx");
+
+  const shadowStart = detail.indexOf("const SERVICE_DETAIL_GLASS_SHADOWS");
+  const shadowEnd = detail.indexOf("\n});", shadowStart) + 4;
+  const glassShadows = detail.slice(shadowStart, shadowEnd);
+  assert.ok(shadowStart >= 0 && shadowEnd > shadowStart);
+  assert.match(glassShadows, /inset 0 1px 0/);
+  assert.match(glassShadows, /inset 0 0 18px/);
+  assert.doesNotMatch(glassShadows, /(?:^|,\s*)0\s+\d+px\s+\d+px/);
+  assert.match(detail, /isolation: "isolate"/);
+  assert.match(detail, /boxShadow: \(t\) => t\.palette\.mode === "dark"[\s\S]*?inset 0 1px 0/);
+  assert.doesNotMatch(detail, /0 4px 14px rgba\(0,0,0,0\.13\)/);
+
+  for (const source of [settings, sharing, deployCard]) {
+    assert.match(source, /isolation: "isolate"/);
+    assert.match(source, /inset 0 0 0 1px/);
+    assert.doesNotMatch(source, /boxShadow:\s*["'`]?0\s+\d+px\s+\d+px/);
+  }
+  assert.match(controls, /inset 0 0 0 1px rgba\(244,67,54/);
+  assert.doesNotMatch(controls, /0 0 0 1px rgba\(244,67,54/);
+  assert.doesNotMatch(mobileNav, /0 8px 28px rgba\(37,99,235,0\.35\)/);
+});

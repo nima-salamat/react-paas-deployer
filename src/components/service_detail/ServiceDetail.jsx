@@ -69,13 +69,28 @@ const SERVICE_DETAIL_GLASS_PRESETS = {
   clear: { fill: 0.66, saturation: 142, border: 0.065, highlightLight: 0.46, highlightDark: 0.06, wash: 0.018, shadow: "clear" },
 };
 
+// Service Detail cards keep their light effects inside their own borders.
+// External blur shadows on adjacent translucent cards stack together and read
+// as one large halo, so these presets use inset lighting only.
 const SERVICE_DETAIL_GLASS_SHADOWS = (dark) => ({
-  frosted: dark ? "0 8px 24px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.055)" : "0 8px 24px rgba(34,54,88,0.065), inset 0 1px 0 rgba(255,255,255,0.68)",
-  floating: dark ? "0 15px 34px rgba(0,0,0,0.26), inset 0 1px 0 rgba(255,255,255,0.09), inset 0 -1px 0 rgba(0,0,0,0.12)" : "0 15px 34px rgba(34,54,88,0.12), inset 0 1px 0 rgba(255,255,255,0.88), inset 0 -1px 0 rgba(40,65,100,0.045)",
-  "edge-lit": dark ? "0 0 0 1px rgba(138,180,255,0.12), 0 10px 28px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.17)" : "0 0 0 1px rgba(47,102,255,0.1), 0 10px 28px rgba(39,70,120,0.09), inset 0 1px 0 rgba(255,255,255,0.95)",
-  smoked: dark ? "0 10px 28px rgba(0,0,0,0.24), inset 0 1px 0 rgba(255,255,255,0.045)" : "0 10px 28px rgba(31,48,75,0.1), inset 0 1px 0 rgba(255,255,255,0.55)",
-  layered: dark ? "0 13px 30px rgba(0,0,0,0.2), 0 2px 7px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(0,0,0,0.15)" : "0 13px 30px rgba(34,54,88,0.085), 0 2px 7px rgba(34,54,88,0.045), inset 0 1px 0 rgba(255,255,255,0.88), inset 0 -1px 0 rgba(35,60,100,0.04)",
-  clear: dark ? "0 4px 14px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.045)" : "0 4px 14px rgba(34,54,88,0.045), inset 0 1px 0 rgba(255,255,255,0.58)",
+  frosted: dark
+    ? "inset 0 1px 0 rgba(255,255,255,0.065), inset 0 -1px 0 rgba(0,0,0,0.14)"
+    : "inset 0 1px 0 rgba(255,255,255,0.78), inset 0 -1px 0 rgba(35,60,100,0.055)",
+  floating: dark
+    ? "inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(0,0,0,0.18), inset 0 0 22px rgba(96,165,250,0.035)"
+    : "inset 0 1px 0 rgba(255,255,255,0.94), inset 0 -1px 0 rgba(40,65,100,0.055), inset 0 0 22px rgba(47,102,255,0.025)",
+  "edge-lit": dark
+    ? "inset 0 0 0 1px rgba(138,180,255,0.17), inset 0 1px 0 rgba(255,255,255,0.16), inset 0 0 18px rgba(96,165,250,0.055)"
+    : "inset 0 0 0 1px rgba(47,102,255,0.14), inset 0 1px 0 rgba(255,255,255,0.96), inset 0 0 18px rgba(47,102,255,0.035)",
+  smoked: dark
+    ? "inset 0 1px 0 rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.2)"
+    : "inset 0 1px 0 rgba(255,255,255,0.62), inset 0 -1px 0 rgba(31,48,75,0.055)",
+  layered: dark
+    ? "inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -1px 0 rgba(0,0,0,0.2), inset 0 0 16px rgba(96,165,250,0.035)"
+    : "inset 0 1px 0 rgba(255,255,255,0.96), inset 0 -1px 0 rgba(35,60,100,0.055), inset 0 0 16px rgba(47,102,255,0.025)",
+  clear: dark
+    ? "inset 0 1px 0 rgba(255,255,255,0.055), inset 0 -1px 0 rgba(0,0,0,0.12)"
+    : "inset 0 1px 0 rgba(255,255,255,0.68), inset 0 -1px 0 rgba(34,54,88,0.035)",
 });
 
 function getServiceDetailGlassTokens(appearance, surfaceId, theme) {
@@ -1992,9 +2007,11 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
         "&&& .MuiPaper-root:not([data-service-detail-glass-exempt='true'])": {
           borderRadius: `${detailGlass.radius} !important`,
           background: `${detailGlass.background} !important`,
+          backgroundClip: "padding-box",
           borderColor: `${detailGlass.border} !important`,
           backdropFilter: "none !important",
           WebkitBackdropFilter: "none !important",
+          isolation: "isolate",
           boxShadow: `${detailGlass.shadow} !important`,
           transition: "border-color 180ms ease, box-shadow 180ms ease, background 180ms ease",
         },
@@ -2020,9 +2037,11 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
         },
         "& .MuiPaper-root .MuiPaper-root:not([data-service-detail-glass-exempt='true'])": {
           borderRadius: `max(8px, calc(${detailGlass.radius} * 0.72)) !important`,
+          backgroundClip: "padding-box",
+          isolation: "isolate",
           boxShadow: (t) => t.palette.mode === "dark"
-            ? "0 4px 14px rgba(0,0,0,0.13), inset 0 1px 0 rgba(255,255,255,0.045) !important"
-            : "0 4px 14px rgba(34,54,88,0.045), inset 0 1px 0 rgba(255,255,255,0.62) !important",
+            ? "inset 0 1px 0 rgba(255,255,255,0.055), inset 0 -1px 0 rgba(0,0,0,0.12) !important"
+            : "inset 0 1px 0 rgba(255,255,255,0.72), inset 0 -1px 0 rgba(34,54,88,0.035) !important",
         },
       }}
     >

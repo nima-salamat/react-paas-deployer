@@ -32,6 +32,7 @@ import {
   TableRow,
   Divider,
 } from "@mui/material";
+import { alpha } from "@mui/material/styles";
 import HubIcon from "@mui/icons-material/Hub";
 import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
 import { LuCpu, LuDatabase, LuHardDrive, LuMemoryStick } from "react-icons/lu";
@@ -164,10 +165,12 @@ function PlanCard({ plan, selected, isCurrent, onSelect, onClearSelection }) {
             : selected
             ? t.palette.mode === "dark" ? "rgba(59,130,246,0.1)" : "rgba(59,130,246,0.05)"
             : t.palette.mode === "dark" ? "rgba(255,255,255,0.02)" : "#fff",
+        isolation: "isolate",
         transition: "border-color 0.15s, box-shadow 0.15s, background 0.15s",
         "&:hover": {
           borderColor: isCurrent ? "success.main" : selected ? "primary.main" : "primary.light",
-          boxShadow: "0 4px 14px rgba(0,0,0,0.06)",
+          boxShadow: (t) => `inset 0 0 0 1px ${alpha(t.palette.primary.main, 0.16)}, inset 0 1px 0 rgba(255,255,255,0.08)`,
+          bgcolor: (t) => alpha(t.palette.primary.main, t.palette.mode === "dark" ? 0.045 : 0.025),
         },
       }}
     >
