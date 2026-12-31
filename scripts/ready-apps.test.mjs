@@ -348,3 +348,34 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(wizard.includes("<Autocomplete"));
   assert.ok(wizard.includes("service_plan_ids: servicePlanIds"));
 });
+
+
+testFn("Installed Apps uses a compact search and refresh toolbar without a duplicate page heading", () => {
+  const source = read("src/components/ready_apps/ReadyAppInstallations.jsx");
+
+  assert.ok(source.includes('placeholder="Search installed apps…"'));
+  assert.ok(source.includes('aria-label="Refresh installed apps"'));
+  assert.ok(source.includes("const filteredInstallations = useMemo"));
+  assert.ok(source.includes("{filteredInstallations.map((installation) => ("));
+  assert.ok(source.includes("No installed apps match your search."));
+  assert.ok(source.includes('py: { xs: 1.25, sm: 2 }'));
+  assert.doesNotMatch(source, /component="h1"|Installed Apps\s*<\/Typography>/);
+  assert.doesNotMatch(source, /startIcon=\{<ArrowBackRoundedIcon/);
+});
+
+testFn("My Services toolbar removes duplicate headings and keeps search, filters and actions compact", () => {
+  const toolbar = read("src/components/service/services/ServicesToolbar.jsx");
+  const services = read("src/components/service/Services.jsx");
+
+  assert.doesNotMatch(toolbar, /t\("My Services"\)/);
+  assert.doesNotMatch(toolbar, /Build from scratch or start with a managed app/);
+  assert.ok(toolbar.includes('placeholder="Search services by name or owner…'));
+  assert.ok(toolbar.includes('aria-label="Search services"'));
+  assert.ok(toolbar.includes('aria-label="Refresh services"'));
+  assert.ok(toolbar.includes('aria-label="Services settings"'));
+  assert.ok(toolbar.includes('height: 27'));
+  assert.ok(toolbar.includes('width: 94, minWidth: 94'));
+  assert.ok(toolbar.includes('key: "shared_with_me"'));
+  assert.ok(toolbar.includes('key: "shared_by_me"'));
+  assert.ok(services.includes('py: { xs: 1, sm: 1.75 }'));
+});
