@@ -87,7 +87,7 @@ export default function ReadyAppInstallation() {
   const location = useLocation();
   const dashboardBase = location.pathname.startsWith("/dashboard/v1") ? "/dashboard/v1" : "/dashboard";
   const installationPath = `${dashboardBase}/ready-apps/installations/${encodeURIComponent(id)}`;
-  const appCatalogEntry = dashboardBase === "/dashboard/v1" ? "/dashboard/v1/plans" : "/dashboard/ready-apps";
+  const appCatalogEntry = dashboardBase === "/dashboard/v1" ? "/dashboard/v1/plans?mode=ready" : "/dashboard/ready-apps";
   const locationPathRef = useRef(location.pathname);
   const cleanupDeleteTargetRef = useRef(null);
   const cleanupDeleteNavigateRef = useRef(false);
