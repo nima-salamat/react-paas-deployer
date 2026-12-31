@@ -297,7 +297,7 @@ function SidebarContent({ onNavigate }) {
               borderRadius: "9px",
               bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.62 : 0.78),
               color: "primary.main",
-              backdropFilter: "blur(12px)",
+              backdropFilter: "blur(calc(var(--dashboard-glass-blur, 18px) * 0.55))",
             }}>
               <SupportAgentRoundedIcon sx={{ fontSize: 18 }} />
             </Box>
@@ -680,8 +680,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
         background: theme.palette.mode === "dark"
           ? "linear-gradient(110deg, rgba(27,41,65,0.76), rgba(17,27,44,0.55) 54%, rgba(24,39,62,0.68))"
           : "linear-gradient(110deg, rgba(255,255,255,0.88), rgba(238,245,255,0.68) 54%, rgba(255,255,255,0.8))",
-        backdropFilter: "blur(30px) saturate(180%)",
-        WebkitBackdropFilter: "blur(30px) saturate(180%)",
+        backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(180%)",
+        WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(180%)",
         boxShadow: theme.palette.mode === "dark"
           ? "0 16px 42px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.08)"
           : "0 16px 42px rgba(34,54,88,0.10), inset 0 1px 0 rgba(255,255,255,0.8)",
@@ -837,8 +837,8 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.78 : 0.84),
             backgroundImage: "none",
             backgroundSize: "cover",
-            backdropFilter: "blur(28px) saturate(165%)",
-            WebkitBackdropFilter: "blur(28px) saturate(165%)",
+            backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
+            WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
             boxShadow: theme.palette.mode === "dark"
               ? "18px 0 50px rgba(0,0,0,0.32)"
               : "18px 0 50px rgba(34,54,88,0.14)",
