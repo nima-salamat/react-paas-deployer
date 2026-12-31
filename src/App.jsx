@@ -151,6 +151,8 @@ function RouteScrollManager() {
     // previous page's scroll position into a new route pushed by the app.
     if (navigationType === "POP" || location.hash) return;
     window.requestAnimationFrame(() => {
+      const dashboardScroller = document.querySelector('[data-dashboard-v1-scroll="content"]');
+      dashboardScroller?.scrollTo({ top: 0, left: 0, behavior: "auto" });
       window.scrollTo({ top: 0, left: 0, behavior: "auto" });
     });
   }, [location.pathname, location.hash, navigationType]);
@@ -215,9 +217,11 @@ const Layout = ({
       sx={{
         display: "flex",
         flexDirection: "column",
-        minHeight: "100vh",
+        height: isV1Path ? "100dvh" : "auto",
+        minHeight: isV1Path ? "100dvh" : "100vh",
         minWidth: 0,
         overflowX: "hidden",
+        overflowY: isV1Path ? "hidden" : "visible",
         bgcolor: "background.default",
         color: "text.primary",
       }}
