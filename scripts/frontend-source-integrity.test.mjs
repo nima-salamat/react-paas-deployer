@@ -198,6 +198,7 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   const personalization = read("src/components/dashboard/DashboardPersonalization.jsx");
   const profile = read("src/components/profile/profile.jsx");
   const accountMenu = read("src/components/layout/AccountMenu.jsx");
+  const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
   const planCards = read("src/components/plans/plans.jsx");
 
   assert.ok(dashboard.includes("DASHBOARD_APPEARANCE_EVENT"));
@@ -286,6 +287,13 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
     assert.ok(routePrefetch.includes(routeChunk), `Missing route prefetch target: ${routeChunk}`);
   }
   assert.ok(accountMenu.includes("blur(var(--dashboard-glass-blur, 18px)) saturate(170%)"));
+  assert.ok(navbar.includes('homePath={serviceDetail ? "/" : null}'));
+  assert.ok(navbar.includes("new ResizeObserver"));
+  assert.ok(navbar.includes('balance={serviceDetail && !showInlineCredit ? balance : undefined}'));
+  assert.doesNotMatch(navbar, /<Tooltip title={t\\("Home"\\)}>/);
+  assert.ok(accountMenu.includes("homePath = null"));
+  assert.ok(accountMenu.includes("<HomeOutlinedIcon"));
+  assert.ok(accountMenu.includes("{homePath ? ("));
   assert.ok(planCards.includes('data-dashboard-surface="plan-card"'));
   assert.ok(read("src/components/service/services/ServiceItem.jsx").includes('data-dashboard-surface="service-card"'));
   assert.ok(read("src/components/service/services/ServicesToolbar.jsx").includes('data-dashboard-surface="service-toolbar"'));
