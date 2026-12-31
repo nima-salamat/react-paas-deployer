@@ -100,10 +100,20 @@ function getServiceDetailGlassTokens(appearance, surfaceId, theme) {
   const config = appearance?.surfaces?.[surfaceId] || definition.defaults;
   const preset = SERVICE_DETAIL_GLASS_PRESETS[config.style] || SERVICE_DETAIL_GLASS_PRESETS.frosted;
   const dark = theme.palette.mode === "dark";
-  const opacity = Math.min(0.96, Math.max(0.12, Number(config.opacity ?? definition.defaults.opacity) * preset.fill));
+  const configuredOpacity = Math.min(0.96, Math.max(0.12, Number(config.opacity ?? definition.defaults.opacity) * preset.fill));
+  // Service Detail sits over a shared SVG wallpaper with large blurred colour
+  // fields. A low-alpha card plus backdrop-filter was letting those fields show
+  // through every card, which looked like adjacent widgets were sharing one glow.
+  // Keep the wallpaper visible between cards, but give each card its own mostly
+  // opaque material and do not blur the shared wallpaper through the card.
+  const isContentSurface = surfaceId === "card";
+  const opacity = isContentSurface ? Math.max(configuredOpacity, 0.94) : configuredOpacity;
   const paperFill = alpha(theme.palette.background.paper, opacity);
-  const highlight = alpha(theme.palette.common.white, dark ? preset.highlightDark : preset.highlightLight);
-  const colorWash = alpha(theme.palette.primary.main, preset.wash);
+  const highlight = alpha(
+    isContentSurface && dark ? theme.palette.background.paper : theme.palette.common.white,
+    isContentSurface ? 0.95 : (dark ? preset.highlightDark : preset.highlightLight),
+  );
+  const colorWash = alpha(theme.palette.primary.main, isContentSurface ? 0.018 : preset.wash);
   const background = config.style === "smoked"
     ? "linear-gradient(145deg, " + alpha(dark ? "#060d19" : "#dfe7f2", Math.min(0.9, opacity)) + ", " + paperFill + " 72%)"
     : "linear-gradient(145deg, " + highlight + " 0%, " + paperFill + " 54%, " + colorWash + " 100%)";
@@ -130,8 +140,6 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
   const theme = useTheme();
   const isDesktop = useMediaQuery(theme.breakpoints.up("md"));
   const [dashboardAppearance, setDashboardAppearance] = useState(readDashboardAppearance);
-  const serviceDetailPageRef = useRef(null);
-
   useEffect(() => {
     const syncAppearance = () => setDashboardAppearance(readDashboardAppearance());
     window.addEventListener(DASHBOARD_APPEARANCE_EVENT, syncAppearance);
@@ -139,81 +147,6 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
     return () => {
       window.removeEventListener(DASHBOARD_APPEARANCE_EVENT, syncAppearance);
       window.removeEventListener("storage", syncAppearance);
-    };
-  }, []);
-
-  // Backdrop filters are expensive paint/compositing effects. Only blur top-level
-  // Paper surfaces inside or close to the active scroll viewport. Nested Paper
-  // surfaces keep their glass fill and border without stacking more blur layers.
-  useEffect(() => {
-    const page = serviceDetailPageRef.current;
-    if (!page) return undefined;
-
-    if (typeof IntersectionObserver === "undefined") {
-      page.setAttribute("data-service-detail-glass-fallback", "true");
-      return () => page.removeAttribute("data-service-detail-glass-fallback");
-    }
-
-    const scrollRoot = page.closest('[data-dashboard-v1-scroll="content"]');
-    const observedSurfaces = new Set();
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.setAttribute("data-service-detail-glass-visible", "true");
-        } else {
-          entry.target.removeAttribute("data-service-detail-glass-visible");
-        }
-      });
-    }, {
-      root: scrollRoot || null,
-      rootMargin: "160px 0px",
-      threshold: 0,
-    });
-
-    const observePaper = (node) => {
-      if (!node || node.nodeType !== 1 || !node.matches?.(".MuiPaper-root")) return;
-      if (node.hasAttribute("data-service-detail-glass-exempt")) return;
-      if (node.parentElement?.closest(".MuiPaper-root")) return;
-      if (observedSurfaces.has(node)) return;
-      observedSurfaces.add(node);
-      observer.observe(node);
-    };
-
-    const observeTree = (node) => {
-      observePaper(node);
-      node.querySelectorAll?.(".MuiPaper-root").forEach(observePaper);
-    };
-
-    const unobserveTree = (node) => {
-      if (!node || node.nodeType !== 1) return;
-      const removedSurfaces = [];
-      if (node.matches?.(".MuiPaper-root")) removedSurfaces.push(node);
-      node.querySelectorAll?.(".MuiPaper-root").forEach((surface) => removedSurfaces.push(surface));
-      removedSurfaces.forEach((surface) => {
-        if (!observedSurfaces.delete(surface)) return;
-        observer.unobserve(surface);
-        surface.removeAttribute("data-service-detail-glass-visible");
-      });
-    };
-
-    observeTree(page);
-
-    const mutationObserver = typeof MutationObserver === "undefined"
-      ? null
-      : new MutationObserver((records) => {
-          records.forEach((record) => {
-            record.removedNodes.forEach(unobserveTree);
-            record.addedNodes.forEach(observeTree);
-          });
-        });
-    mutationObserver?.observe(page, { childList: true, subtree: true });
-
-    return () => {
-      mutationObserver?.disconnect();
-      observer.disconnect();
-      observedSurfaces.forEach((surface) => {
-        surface.removeAttribute("data-service-detail-glass-visible");
-      });
     };
   }, []);
 
@@ -1983,7 +1916,6 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
   return (
     <TranslatedTextTree>
     <Box
-      ref={serviceDetailPageRef}
       data-service-detail-page="true"
       sx={{
         minHeight: dashboardBase === "/dashboard/v1" ? "100%" : {
@@ -2009,15 +1941,14 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
           background: `${detailGlass.background} !important`,
           backgroundClip: "padding-box",
           borderColor: `${detailGlass.border} !important`,
+          // No per-card backdrop blur here. The wallpaper contains broad SVG
+          // light fields; sampling them through each translucent card made the
+          // light appear to spill from one widget into its neighbours.
           backdropFilter: "none !important",
           WebkitBackdropFilter: "none !important",
           isolation: "isolate",
           boxShadow: `${detailGlass.shadow} !important`,
           transition: "border-color 180ms ease, box-shadow 180ms ease, background 180ms ease",
-        },
-        "&&& .MuiPaper-root[data-service-detail-glass-visible='true']:not([data-service-detail-glass-exempt='true']), &[data-service-detail-glass-fallback='true'] .MuiPaper-root:not([data-service-detail-glass-exempt='true'])": {
-          backdropFilter: `blur(${detailGlass.blur}) saturate(${detailGlass.saturation}) !important`,
-          WebkitBackdropFilter: `blur(${detailGlass.blur}) saturate(${detailGlass.saturation}) !important`,
         },
         "& .MuiPaper-root[data-service-detail-glass-variant='success']": {
           background: (t) => `linear-gradient(145deg, ${alpha(t.palette.success.main, t.palette.mode === "dark" ? 0.16 : 0.1)}, ${detailGlass.background}) !important`,
