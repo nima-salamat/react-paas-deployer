@@ -13,7 +13,9 @@ import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import apiRequest from "../customHooks/apiRequest";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
 
-const API_ROOT = ("https://" + import.meta.env.VITE_API_BASE).replace(/\\/+$/, "");
+let apiRoot = "https://" + String(import.meta.env.VITE_API_BASE || "");
+while (apiRoot.endsWith("/")) apiRoot = apiRoot.slice(0, -1);
+const API_ROOT = apiRoot;
 
 const formatMoney = (value, locale) =>
   Number(value || 0).toLocaleString(locale, { maximumFractionDigits: 3 });
