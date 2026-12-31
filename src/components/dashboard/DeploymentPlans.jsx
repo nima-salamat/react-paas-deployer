@@ -581,21 +581,13 @@ export default function DeploymentPlans() {
             </Alert>
           ) : null}
 
-          <Stack direction="row" justifyContent="space-between" alignItems="center" gap={1}>
-            <Box>
-              <Typography variant="subtitle1" fontWeight={900}>
-                {t(resourceKind === "db" ? "Database plans" : "Application plans")}
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                {filteredPlans.length.toLocaleString(locale)} {t("matching plans")}
-              </Typography>
-            </Box>
-            {(query || platform !== "all") ? (
+          {(query || platform !== "all") ? (
+            <Box sx={{ display: "flex", justifyContent: "flex-end" }}>
               <Button size="small" color="inherit" onClick={() => { setQuery(""); setPlatform("all"); }} sx={{ fontWeight: 800 }}>
                 {t("Clear filters")}
               </Button>
-            ) : null}
-          </Stack>
+            </Box>
+          ) : null}
 
           {loading ? (
             <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2,minmax(0,1fr))", xl: "repeat(3,minmax(0,1fr))" }, gap: 1.35 }}>
