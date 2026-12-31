@@ -4119,3 +4119,11 @@ Object.assign(fa, {
   "Database plans": "پلن‌های دیتابیس",
   "No Ready App-compatible Docker plans are available.": "هیچ پلن Docker سازگار با Ready App موجود نیست."
 });
+
+
+Object.assign(fa, {
+  "What would you like to deploy?": "چه چیزی می‌خواهید مستقر کنید؟",
+  "Choose a deployment path. You will see the relevant catalog or resource plans next.": "مسیر استقرار را انتخاب کنید؛ سپس کاتالوگ یا پلن‌های منابع مرتبط نمایش داده می‌شوند.",
+  "Choose an application plan": "انتخاب پلن اپلیکیشن",
+  "Browse the application catalog": "مشاهده کاتالوگ اپلیکیشن‌ها"
+});
