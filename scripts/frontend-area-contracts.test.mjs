@@ -107,6 +107,26 @@ test("Profile area includes account editing, media management and session manage
   assert.match(source, /passwordOperationLoading/);
   assert.match(source, /CloudUploadIcon/);
   assert.match(source, /handleDeleteProfile|deleteProfile/);
+
+  assert.match(source, /isV1DashboardProfile = location\.pathname\.startsWith\("\/dashboard\/v1\/profile"\)/);
+  assert.match(source, /const PROFILE_SECTION_IDS = \[/);
+  for (const sectionId of [
+    "profile-account",
+    "profile-interface",
+    "profile-photos",
+    "profile-security",
+    "profile-sessions",
+  ]) {
+    assert.ok(source.includes(`id="${sectionId}"`), `missing profile section anchor: ${sectionId}`);
+  }
+  assert.ok(source.includes('href={`#${id}`}'), "profile navigation must use real hash links");
+  assert.match(source, /gridTemplateColumns: isV1DashboardProfile[\s\S]*?228px minmax/);
+  assert.match(source, /direction=\{\{ xs: "row", md: "column" \}\}/);
+  assert.match(source, /position: "sticky"/);
+  assert.match(source, /new IntersectionObserver/);
+  assert.match(source, /PROFILE_SECTION_IDS\.includes\(hash\)/);
+  assert.match(source, /mb: isV1DashboardProfile \? 0 : 3/);
+  assert.match(source, /mt: isV1DashboardProfile \? 0 : 2/);
 });
 
 test("Documentation workspace separates public asset URLs from authenticated admin assets", () => {
