@@ -161,6 +161,7 @@ export default function ReadyApps() {
     : location.pathname.startsWith("/dashboard/v1")
       ? "/dashboard/v1/ready-apps"
       : "/dashboard/ready-apps";
+  const dashboardBase = location.pathname.startsWith("/dashboard/v1") ? "/dashboard/v1" : "/dashboard";
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [selectedPlanLoading, setSelectedPlanLoading] = useState(false);
   const [selectedPlanError, setSelectedPlanError] = useState("");
