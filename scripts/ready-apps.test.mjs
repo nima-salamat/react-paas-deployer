@@ -151,9 +151,6 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.ok(accountPreferences.includes('ToggleButton value="dark"'));
   assert.ok(accountPreferences.indexOf('ToggleButton value="light"') < accountPreferences.indexOf('ToggleButton value="system"'));
   assert.ok(accountPreferences.indexOf('ToggleButton value="system"') < accountPreferences.indexOf('ToggleButton value="dark"'));
-  assert.ok(plans.includes('import CodeRoundedIcon from "@mui/icons-material/CodeRounded";'));
-  assert.ok(plans.includes('<CodeRoundedIcon sx={{ fontSize: 27 }} />'));
-  assert.doesNotMatch(plans, /TerminalRoundedIcon/);
   assert.ok(shell.includes('shape: { borderRadius: 8 }'));
   assert.ok(shell.includes('surface: "14px"'));
   assert.ok(shell.includes('nested: "10px"'));
@@ -179,6 +176,9 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   const pathSwitcher = read("src/components/dashboard/DeploymentPathSwitcher.jsx");
   const workspaceBar = read("src/components/dashboard/DeploymentWorkspaceBar.jsx");
   const plans = read("src/components/dashboard/DeploymentPlans.jsx");
+  assert.ok(plans.includes('import CodeRoundedIcon from "@mui/icons-material/CodeRounded";'));
+  assert.ok(plans.includes('<CodeRoundedIcon sx={{ fontSize: 27 }} />'));
+  assert.doesNotMatch(plans, /TerminalRoundedIcon/);
   const catalog = read("src/components/ready_apps/ReadyApps.jsx");
   const detail = read("src/components/ready_apps/ReadyAppDetail.jsx");
   const wizard = read("src/components/ready_apps/ReadyAppWizard.jsx");
