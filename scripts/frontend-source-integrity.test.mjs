@@ -175,8 +175,16 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   const dashboard = read("src/components/dashboard/DashboardV1.jsx");
   const overview = read("src/components/dashboard/DashboardOverview.jsx");
 
-  assert.match(dashboard, /height:\s*\{\s*xs:\s*62,\s*sm:\s*70\s*\}/);
-  assert.match(dashboard, /minHeight:\s*\{\s*xs:\s*62,\s*sm:\s*70\s*\}/);
+  assert.match(dashboard, /height:\s*\{\s*xs:\s*62,\s*sm:\s*66\s*\}/);
+  assert.match(dashboard, /minHeight:\s*\{\s*xs:\s*62,\s*sm:\s*66\s*\}/);
+  assert.match(dashboard, /minHeight:\s*\{\s*xs:\s*62,\s*sm:\s*68\s*\}/);
+  assert.match(dashboard, /PaaS Deployer/);
+  assert.match(dashboard, /dashboard-ambient-dark\.svg/);
+  assert.match(dashboard, /dashboard-ambient-light\.svg/);
+  assert.match(dashboard, /blur\(30px\) saturate\(180%\)/);
+  assert.match(dashboard, /blur\(26px\) saturate\(165%\)/);
+  assert.match(dashboard, /component="footer"/);
+  assert.doesNotMatch(dashboard, /dashboard-page-toolbar/);
   assert.match(dashboard, /function pageIcon\(pathname, search\)/);
   assert.match(dashboard, /const PageIcon = pageIcon\(location\.pathname, location\.search\)/);
   assert.match(dashboard, /<PageIcon sx=\{\{ fontSize:/);
