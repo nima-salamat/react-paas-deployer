@@ -4045,3 +4045,8 @@ Object.assign(fa, {
   "Connect and oversee your automation agents.": "ایجنت‌های خودکارسازی را متصل و مدیریت کنید.",
   "New deployment": "استقرار جدید"
 });
+
+
+Object.assign(fa, {
+  "Explore V1 workspace": "آزمایش محیط کاری V1"
+});
