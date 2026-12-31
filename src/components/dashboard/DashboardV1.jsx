@@ -304,7 +304,6 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
   const title = useMemo(() => pageTitle(location.pathname, location.search, t), [location.pathname, location.search, t]);
   const PageIcon = pageIcon(location.pathname, location.search);
   const isDeploymentArea = location.pathname.startsWith("/dashboard/v1/plans");
-  const headerSectionLabel = isDeploymentArea ? t("Deployment") : t("Control plane");
   const legacyTab = new URLSearchParams(location.search).get("tab");
   const legacyTabPath = location.pathname === "/dashboard/v1" &&
     ["services", "networks", "volumes"].includes(legacyTab)
@@ -483,10 +482,17 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
           <PageIcon sx={{ fontSize: { xs: 19, sm: 21 } }} />
         </Box>
         <Box sx={{ minWidth: 0 }}>
-          <Typography sx={{ fontSize: 9, fontWeight: 950, letterSpacing: "0.105em", textTransform: "uppercase", lineHeight: 1.25, color: "text.secondary", mb: 0.3 }}>
-            {headerSectionLabel}
-          </Typography>
-          <Typography noWrap sx={{ fontSize: { xs: 15, sm: 17 }, lineHeight: 1.15, fontWeight: 950, letterSpacing: "-0.025em", color: isDeploymentArea ? "primary.main" : "text.primary" }}>
+          <Typography
+            noWrap
+            sx={{
+              minWidth: 0,
+              fontSize: { xs: 18, sm: 21 },
+              lineHeight: 1.1,
+              fontWeight: 950,
+              letterSpacing: "-0.035em",
+              color: isDeploymentArea ? "primary.main" : "text.primary",
+            }}
+          >
             {title}
           </Typography>
         </Box>
