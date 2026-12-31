@@ -11,7 +11,7 @@ import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import TuneRoundedIcon from "@mui/icons-material/TuneRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
-import TerminalRoundedIcon from "@mui/icons-material/TerminalRounded";
+import CodeRoundedIcon from "@mui/icons-material/CodeRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import StorageRoundedIcon from "@mui/icons-material/StorageRounded";
 import MemoryRoundedIcon from "@mui/icons-material/MemoryRounded";
@@ -409,7 +409,7 @@ export default function DeploymentPlans() {
                           borderColor: (theme) => alpha(theme.palette.primary.main, 0.2),
                         }}
                       >
-                        <TerminalRoundedIcon sx={{ fontSize: 27 }} />
+                        <CodeRoundedIcon sx={{ fontSize: 27 }} />
                       </Box>
                       <ArrowForwardRoundedIcon color="action" />
                     </Stack>
