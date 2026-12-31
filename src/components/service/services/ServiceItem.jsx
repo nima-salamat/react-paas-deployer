@@ -401,7 +401,7 @@ function ServiceItem({
     return (
       <>
         {myPermsDialog}
-        <Paper className="dashboard-interactive-card" elevation={0} onMouseEnter={() => onPrefetch?.(s)} onFocus={() => onPrefetch?.(s)}
+        <Paper className="dashboard-interactive-card" data-dashboard-surface="service-card" elevation={0} onMouseEnter={() => onPrefetch?.(s)} onFocus={() => onPrefetch?.(s)}
           sx={{ p: { xs: 1.5, sm: 2 }, mb: 1.25, borderRadius: 2, border: "1px solid", borderColor: "divider" }}>
           <Stack direction={{ xs: "column", md: "row" }} spacing={{ xs: 1.25, md: 2 }}
             alignItems={{ xs: "stretch", md: "center" }}>
@@ -460,7 +460,7 @@ function ServiceItem({
 
     <>
       {myPermsDialog}
-      <Paper className="dashboard-interactive-card" elevation={0} onMouseEnter={() => onPrefetch?.(s)} onFocus={() => onPrefetch?.(s)}
+      <Paper className="dashboard-interactive-card" data-dashboard-surface="service-card" elevation={0} onMouseEnter={() => onPrefetch?.(s)} onFocus={() => onPrefetch?.(s)}
         sx={{
           width: "100%", height: "100%", minHeight: { xs: 220, sm: 240 },
           display: "flex", flexDirection: "column", borderRadius: 2.5, border: "1px solid",
