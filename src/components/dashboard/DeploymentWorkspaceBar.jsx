@@ -13,7 +13,7 @@ export default function DeploymentWorkspaceBar({ value, children }) {
       sx={{
         minWidth: 0,
         p: { xs: 1.15, sm: 1.15 },
-        borderRadius: { xs: 3.5, sm: 2.75 },
+        borderRadius: "14px",
         bgcolor: "background.paper",
       }}
     >
