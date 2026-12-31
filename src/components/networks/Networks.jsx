@@ -545,9 +545,8 @@ export default function Networks() {
             sx={{ width: "100%", minHeight: { xs: 62, sm: 44 } }}
           >
             <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: "nowrap" }}>
-            {tr("Page")} {page} {tr("of")} {pageCount} · {totalCount.toLocaleString()} {tr("Networks")}
-          </Typography>
-          {pageCount > 1 && (
+              {tr("Page")} {page} {tr("of")} {pageCount} · {totalCount.toLocaleString()} {tr("Networks")}
+            </Typography>
             <Pagination
               count={pageCount}
               page={page}
@@ -561,7 +560,7 @@ export default function Networks() {
               color="primary"
               shape="rounded"
             />
-            </Stack>
+          </Stack>
         )}
       </Box>
 
