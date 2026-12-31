@@ -22,6 +22,7 @@ import { useNavigate } from "react-router-dom";
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 import LogoutRoundedIcon from "@mui/icons-material/LogoutRounded";
 import WalletRoundedIcon from "@mui/icons-material/WalletRounded";
+import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import { useProfiles, resolveProfileImageUrl } from "../profile/profileContext.jsx";
 import { logoutCurrentBrowser } from "../customHooks/logout.js";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
@@ -57,6 +58,7 @@ export default function AccountMenu({
   showLogoutDialog = true,
   preferences = null,
   balance = undefined,
+  homePath = null,
 }) {
   const theme = useTheme();
   const navigate = useNavigate();
@@ -91,6 +93,11 @@ export default function AccountMenu({
   const handleUsage = () => {
     setMenuAnchor(null);
     navigate(usagePath);
+  };
+
+  const handleHome = () => {
+    setMenuAnchor(null);
+    navigate(homePath || "/");
   };
 
   const handleProfile = () => {
@@ -262,6 +269,13 @@ export default function AccountMenu({
             <Box sx={{ px: 0.35 }}>{preferences}</Box>
             <Divider sx={{ my: 0.7, borderColor: "divider" }} />
           </>
+        ) : null}
+
+        {homePath ? (
+          <MenuItem onClick={handleHome}>
+            <HomeOutlinedIcon fontSize="small" sx={{ mr: 1.2 }} />
+            {t("Home")}
+          </MenuItem>
         ) : null}
 
         {!hideProfile && (
