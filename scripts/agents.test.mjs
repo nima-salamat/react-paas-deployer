@@ -54,7 +54,11 @@ test("agent list uses five-item oldest-first pagination", () => {
   assert.match(source, /Math\.ceil\(agentCount \/ 5\)/);
   assert.match(source, /page_size: 5/);
   assert.match(api, /params: \{ page_size: 5, \.\.\.params \}/);
-  assert.match(source, /onClick=\{\(\) => refresh\(agentPage\)\}/);
+  assert.match(source, /onClick=\{handleRefresh\}/);
+  assert.match(source, /const searchAgents = async/);
+  assert.match(source, /listAgents\(\{ page: 1, page_size: 5 \}\)/);
+  assert.match(source, /Array\.from\(\{ length: totalPages - 1 \}/);
+  assert.match(source, /const visibleAgents = searchedQuery/);
 });
 
 test("agent detail uses ten-item pagination for credentials and audit", () => {
@@ -164,4 +168,26 @@ test("Agent scope categories can be selected as a tri-state group in create and 
   assert.match(detail, /onToggleCategory=\{toggleScopeCategory\}/);
   assert.match(detail, /groups=\{groupedScopes\}/);
   assert.match(detail, /newlyGrantedHighRisk/);
+});
+
+ 
+test("resource list pages use compact searchable toolbars without duplicate page titles", () => {
+  const servicesToolbar = read("src/components/service/services/ServicesToolbar.jsx");
+  const networks = read("src/components/networks/Networks.jsx");
+  const volumes = read("src/components/volumes/Volumes.jsx");
+  const agents = read("src/components/agents/Agents.jsx");
+
+  assert.doesNotMatch(servicesToolbar, /AppsOutlinedIcon|App Library/);
+  assert.match(networks, /placeholder=\{tr\("Search networks…"\)\}/);
+  assert.match(networks, /filteredNetworks\.map/);
+  assert.match(networks, /onClick=\{loadNetworks\}/);
+  assert.doesNotMatch(networks, />\\s*Networks\\s*<\\/Typography>/);
+  assert.match(volumes, /placeholder=\{tr\("Search volumes by name, path or service…"\)\}/);
+  assert.match(volumes, /filteredVolumes\.map/);
+  assert.match(volumes, /onClick=\{loadVolumes\}/);
+  assert.doesNotMatch(volumes, />\\s*Volumes\\s*<\\/Typography>/);
+  assert.match(agents, /placeholder=\{tr\("Search agents by name, description or status…"\)\}/);
+  assert.match(agents, /onClick=\{handleRefresh\}/);
+  assert.match(agents, /filteredAgents\.filter/);
+  assert.doesNotMatch(agents, />\\s*\{tr\("Agents"\)\}\\s*<\\/Typography>/);
 });
