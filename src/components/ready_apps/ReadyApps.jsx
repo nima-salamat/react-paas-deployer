@@ -88,6 +88,7 @@ function AppCard({ app, to }) {
 
     <Card
       variant="outlined"
+      data-dashboard-surface="ready-app-card"
       sx={(theme) => ({
         height: "100%",
         borderRadius: "14px",
