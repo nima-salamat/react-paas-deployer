@@ -171,6 +171,27 @@ const Layout = ({
     }
   }, []);
 
+  const isV1Path = location.pathname === "/dashboard/v1" ||
+    location.pathname.startsWith("/dashboard/v1/");
+  const isDashboardPath = location.pathname === "/dashboard" ||
+    location.pathname.startsWith("/dashboard/");
+  let dashboardVersion = "";
+  try {
+    dashboardVersion = window.localStorage.getItem("paas-dashboard-version") || "";
+  } catch {
+    dashboardVersion = "";
+  }
+  if (dashboardVersion === "v1" && isDashboardPath && !isV1Path) {
+    const suffix = location.pathname.slice("/dashboard".length);
+    return (
+      <Navigate
+        to={"/dashboard/v1" + suffix + location.search + location.hash}
+        replace
+        state={location.state}
+      />
+    );
+  }
+
   return (
     <Box
       sx={{
