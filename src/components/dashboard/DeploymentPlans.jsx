@@ -266,7 +266,7 @@ export default function DeploymentPlans() {
     setSearchParams(next, { replace: true });
   };
 
-  const chooseMode = (nextMode) => {
+  const chooseMode = (_, nextMode) => {
     if (!nextMode) return;
     setPlatform("all");
     updateSearch({
@@ -281,7 +281,7 @@ export default function DeploymentPlans() {
     updateSearch({ mode: "project", resource: nextKind });
   };
 
-  const createProjectService = (selectedPlan) => {
+  const createProjectService = useCallback((selectedPlan) => {
     setModalInitial({
       name: "",
       plan_id: planId(selectedPlan),
@@ -294,7 +294,7 @@ export default function DeploymentPlans() {
     });
     setCreatedService(null);
     setCreateOpen(true);
-  };
+  }, []);
 
   const selectPlan = (selectedPlan) => {
     if (mode === "ready") {
