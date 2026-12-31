@@ -143,7 +143,7 @@ export default function DashboardNavbar({
       : "Infrastructure";
 
   const showBack = profileMode && !serviceDetail;
-  const showMenu = !serviceDetail && !profileMode && typeof onMenuClick === "function";
+  const showMenu = !profileMode && typeof onMenuClick === "function";
 
   const handleBack = () => {
     if (typeof onBack === "function") {
@@ -220,7 +220,7 @@ export default function DashboardNavbar({
               <IconButton
                 size="small"
                 onClick={onMenuClick}
-                sx={{ ...navButtonSx, display: { xs: "inline-flex", md: "none" } }}
+                sx={{ ...navButtonSx, display: serviceDetail ? "inline-flex" : { xs: "inline-flex", md: "none" } }}
                 aria-label={t("Open menu")}
               >
                 <MenuRoundedIcon sx={{ fontSize: { xs: 20, sm: 21 } }} />

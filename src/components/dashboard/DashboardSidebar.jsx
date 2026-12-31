@@ -191,7 +191,7 @@ function SidebarContent({ onNavigate }) {
 /**
  * Permanent sidebar on md+, temporary drawer on mobile.
  */
-export default function DashboardSidebar({ mobileOpen, onClose }) {
+export default function DashboardSidebar({ mobileOpen, onClose, desktopOverlay = false }) {
   const theme = useTheme();
   const { t } = useLocale();
 
@@ -250,18 +250,22 @@ export default function DashboardSidebar({ mobileOpen, onClose }) {
         <SidebarContent onNavigate={onClose} />
       </Drawer>
 
-      {/* Desktop permanent */}
+      {/* Permanent on Dashboard; temporary animated drawer on Service Detail desktop. */}
       <Drawer
-        variant="permanent"
-        open
+        variant={desktopOverlay ? "temporary" : "permanent"}
+        anchor="left"
+        open={desktopOverlay ? Boolean(mobileOpen) : true}
+        onClose={desktopOverlay ? onClose : undefined}
+        ModalProps={desktopOverlay ? { keepMounted: true } : undefined}
         sx={{
           display: { xs: "none", md: "block" },
           width: SIDEBAR_WIDTH,
           flexShrink: 0,
           "& .MuiDrawer-paper": {
             ...paperSx,
-            position: "relative",
-            height: "100%",
+            position: desktopOverlay ? "fixed" : "relative",
+            top: desktopOverlay ? 0 : undefined,
+            height: desktopOverlay ? "100dvh" : "100%",
             border: "none",
             borderRight: "1px solid",
             borderColor: alpha(theme.palette.divider, 0.95),

@@ -890,7 +890,7 @@ test("Service Detail keeps the navbar compact and moves credit, language and the
   assert.match(rightControls, /<ThemeMenuButton/);
   assert.match(rightControls, /<WalletOutlinedIcon/);
   assert.match(navbar, /usagePath=\{dashboardBase \+ "\/usage"\}/);
-  assert.match(navbar, /balance=\{serviceDetail \? balance : undefined\}/);
+  assert.match(navbar, /balance=\{serviceDetail && !showInlineCredit \? balance : undefined\}/);
   assert.match(navbar, /preferences=\{serviceDetail \? \(/);
   assert.match(navbar, /t\("Interface language"\)/);
   assert.match(navbar, /t\("Change theme"\)/);
@@ -900,4 +900,25 @@ test("Service Detail keeps the navbar compact and moves credit, language and the
   assert.match(accountMenu, /preferences = null/);
   assert.match(accountMenu, /\{preferences \? \(/);
   assert.match(accountMenu, /\{balance !== undefined \? \(/);
+});
+
+
+test("Service Detail reuses the dashboard navigation and reveals the menu from the left on desktop", () => {
+  const detail = read("src/components/service_detail/ServiceDetail.jsx");
+  const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
+  const dashboard = read("src/components/dashboard/DashboardV1.jsx");
+  const v1Sidebar = read("src/components/dashboard/DashboardV1Sidebar.jsx");
+  const classicSidebar = read("src/components/dashboard/DashboardSidebar.jsx");
+
+  assert.match(detail, /import DashboardV1Sidebar from "\.\.\/dashboard\/DashboardV1Sidebar\.jsx"/);
+  assert.match(detail, /onMenuClick=\{\(\) => setDashboardMenuOpen\(true\)\}/);
+  assert.match(detail, /<DashboardV1Sidebar[\s\S]*?desktopOverlay[\s\S]*?mobileOpen=\{dashboardMenuOpen\}/);
+  assert.match(detail, /<DashboardSidebar[\s\S]*?desktopOverlay[\s\S]*?mobileOpen=\{dashboardMenuOpen\}/);
+  assert.match(navbar, /const showMenu = !profileMode && typeof onMenuClick === "function"/);
+  assert.match(navbar, /display: serviceDetail \? "inline-flex" : \{ xs: "inline-flex", md: "none" \}/);
+  assert.match(dashboard, /import DashboardV1Sidebar from "\.\/DashboardV1Sidebar\.jsx"/);
+  assert.match(dashboard, /<DashboardV1Sidebar[\s\S]*?mobileOpen=\{mobileOpen\}/);
+  assert.match(v1Sidebar, /export function DashboardV1SidebarContent/);
+  assert.match(v1Sidebar, /variant="temporary"[\s\S]*?anchor="left"/);
+  assert.match(classicSidebar, /variant=\{desktopOverlay \? "temporary" : "permanent"\}/);
 });

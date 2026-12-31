@@ -173,6 +173,7 @@ test("Docker builds fail fast without API configuration and pass public Vite set
 
 test("V1 dashboard aligns the sidebar brand with the main header and moves page identity into the header", () => {
   const dashboard = read("src/components/dashboard/DashboardV1.jsx");
+  const dashboardSidebar = read("src/components/dashboard/DashboardV1Sidebar.jsx");
   const overview = read("src/components/dashboard/DashboardOverview.jsx");
   const overviewV1 = read("src/components/dashboard/DashboardV1Overview.jsx");
 
@@ -255,8 +256,8 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.ok(dashboard.includes('data-dashboard-surface="nav-item"'));
   assert.ok(dashboard.includes("appearanceSurfaceVariables"));
   assert.ok(dashboard.includes("GlobalStyles"));
-  const sidebarScrollRegion = dashboard.slice(
-    dashboard.indexOf('<Box\n        component="nav"'),
+  const sidebarScrollRegion = dashboardSidebar.slice(
+    dashboardSidebar.indexOf('<Box\n        component="nav"'),
     dashboard.indexOf('<Box\n        component="footer"')
   );
   assert.ok(sidebarScrollRegion.includes('marginInlineEnd: "10px"'));
