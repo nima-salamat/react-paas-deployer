@@ -229,7 +229,6 @@ export function DashboardV1SidebarContent({ onNavigate }) {
         }}
       >
         <Box
-          data-dashboard-surface="card"
           sx={{
             width: { xs: 38, sm: 40 }, height: { xs: 38, sm: 40 }, borderRadius: "12px", flexShrink: 0,
             display: "grid", placeItems: "center",
