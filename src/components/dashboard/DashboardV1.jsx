@@ -41,24 +41,59 @@ const V1_RADIUS = Object.freeze({
   chip: "7px",
 });
 
+const DASHBOARD_GLASS_RENDER_STYLES = {
+  frosted: { fill: 1, saturation: 155, border: 0.09, highlightLight: 0.58, highlightDark: 0.09, wash: 0.025, shadow: "frosted" },
+  floating: { fill: 0.82, saturation: 180, border: 0.17, highlightLight: 0.76, highlightDark: 0.12, wash: 0.045, shadow: "floating" },
+  "edge-lit": { fill: 0.84, saturation: 168, border: 0.34, highlightLight: 0.88, highlightDark: 0.17, wash: 0.08, shadow: "edge-lit" },
+  smoked: { fill: 1.12, saturation: 118, border: 0.12, highlightLight: 0.24, highlightDark: 0.045, wash: 0.018, shadow: "smoked" },
+  layered: { fill: 0.88, saturation: 172, border: 0.14, highlightLight: 0.7, highlightDark: 0.13, wash: 0.05, shadow: "layered" },
+  clear: { fill: 0.66, saturation: 142, border: 0.065, highlightLight: 0.46, highlightDark: 0.06, wash: 0.018, shadow: "clear" },
+};
+
+// Glass reflections are inset-only: adjacent cards must not merge into one halo.
+const DASHBOARD_GLASS_SHADOWS = (dark) => ({
+  frosted: dark
+    ? "inset 0 1px 0 rgba(255,255,255,0.075), inset 0 -1px 0 rgba(0,0,0,0.14)"
+    : "inset 0 1px 0 rgba(255,255,255,0.84), inset 0 -1px 0 rgba(35,60,100,0.045)",
+  floating: dark
+    ? "inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(0,0,0,0.16), inset 0 0 18px rgba(96,165,250,0.035)"
+    : "inset 0 1px 0 rgba(255,255,255,0.96), inset 0 -1px 0 rgba(40,65,100,0.05), inset 0 0 18px rgba(47,102,255,0.025)",
+  "edge-lit": dark
+    ? "inset 0 0 0 1px rgba(138,180,255,0.17), inset 0 1px 0 rgba(255,255,255,0.16)"
+    : "inset 0 0 0 1px rgba(47,102,255,0.14), inset 0 1px 0 rgba(255,255,255,0.96)",
+  smoked: dark
+    ? "inset 0 1px 0 rgba(255,255,255,0.05), inset 0 -1px 0 rgba(0,0,0,0.2)"
+    : "inset 0 1px 0 rgba(255,255,255,0.68), inset 0 -1px 0 rgba(31,48,75,0.055)",
+  layered: dark
+    ? "inset 0 1px 0 rgba(255,255,255,0.14), inset 0 -1px 0 rgba(0,0,0,0.2), inset 0 0 16px rgba(96,165,250,0.035)"
+    : "inset 0 1px 0 rgba(255,255,255,0.96), inset 0 -1px 0 rgba(35,60,100,0.055), inset 0 0 16px rgba(47,102,255,0.025)",
+  clear: dark
+    ? "inset 0 1px 0 rgba(255,255,255,0.055), inset 0 -1px 0 rgba(0,0,0,0.12)"
+    : "inset 0 1px 0 rgba(255,255,255,0.72), inset 0 -1px 0 rgba(34,54,88,0.035)",
+});
+
 function getDashboardAppearanceCssVariables(appearance, theme) {
   const dark = theme.palette.mode === "dark";
-  const variables = {
-    "--dashboard-glass-blur": "0px",
-    "--dashboard-solid-surface": theme.palette.background.paper,
-  };
-
-  // Keep geometry and subtle borders, but do not synthesize light, blur,
-  // translucent glow, or elevation around dashboard widgets.
+  const shadows = DASHBOARD_GLASS_SHADOWS(dark);
+  const variables = { "--dashboard-glass-blur": appearance.blur + "px" };
   for (const definition of DASHBOARD_SURFACES) {
     const config = appearance.surfaces?.[definition.id] || definition.defaults;
+    const preset = DASHBOARD_GLASS_RENDER_STYLES[config.style] || DASHBOARD_GLASS_RENDER_STYLES.frosted;
+    const opacity = Math.min(0.96, Math.max(0.12, Number(config.opacity ?? definition.defaults.opacity) * preset.fill));
+    const paperFill = alpha(theme.palette.background.paper, opacity);
+    const highlight = alpha(theme.palette.common.white, dark ? preset.highlightDark : preset.highlightLight);
+    const colorWash = alpha(theme.palette.primary.main, preset.wash);
+    const background = config.style === "smoked"
+      ? "linear-gradient(145deg, " + alpha(dark ? "#060d19" : "#dfe7f2", Math.min(0.9, opacity)) + ", " + paperFill + " 72%)"
+      : "linear-gradient(145deg, " + highlight + " 0%, " + paperFill + " 54%, " + colorWash + " 100%)";
+    const border = alpha(config.style === "edge-lit" ? theme.palette.primary.main : theme.palette.text.primary, preset.border);
     const prefix = "--dashboard-" + definition.id;
-    variables[prefix + "-blur"] = "0px";
+    variables[prefix + "-blur"] = (config.blur == null ? appearance.blur : config.blur) + "px";
     variables[prefix + "-radius"] = config.radius + "px";
-    variables[prefix + "-saturation"] = "100%";
-    variables[prefix + "-background"] = theme.palette.background.paper;
-    variables[prefix + "-border"] = alpha(theme.palette.text.primary, dark ? 0.075 : 0.055);
-    variables[prefix + "-shadow"] = "none";
+    variables[prefix + "-saturation"] = preset.saturation + "%";
+    variables[prefix + "-background"] = background;
+    variables[prefix + "-border"] = border;
+    variables[prefix + "-shadow"] = shadows[preset.shadow];
   }
   return variables;
 }
@@ -84,9 +119,9 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     borderRadius: "var(--dashboard-navbar-radius) !important",
     background: "var(--dashboard-navbar-background) !important",
     borderColor: "var(--dashboard-navbar-border) !important",
-    backdropFilter: "none !important",
-    WebkitBackdropFilter: "none !important",
-    boxShadow: "none !important",
+    backdropFilter: "blur(var(--dashboard-navbar-blur)) saturate(var(--dashboard-navbar-saturation)) !important",
+    WebkitBackdropFilter: "blur(var(--dashboard-navbar-blur)) saturate(var(--dashboard-navbar-saturation)) !important",
+    boxShadow: "var(--dashboard-navbar-shadow) !important",
   },
   '[data-dashboard-surface-host="menu-bar"]::before, .MuiDrawer-paper[data-dashboard-surface-host="menu-bar"]::before': {
     position: "absolute !important",
@@ -96,17 +131,30 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     borderRadius: "var(--dashboard-menu-bar-radius) !important",
     background: "var(--dashboard-menu-bar-background) !important",
     border: "1px solid var(--dashboard-menu-bar-border) !important",
-    backdropFilter: "none !important",
-    WebkitBackdropFilter: "none !important",
-    boxShadow: "none !important",
+    backdropFilter: "blur(var(--dashboard-menu-bar-blur)) saturate(var(--dashboard-menu-bar-saturation)) !important",
+    WebkitBackdropFilter: "blur(var(--dashboard-menu-bar-blur)) saturate(var(--dashboard-menu-bar-saturation)) !important",
+    boxShadow: "var(--dashboard-menu-bar-shadow) !important",
   },
   '[data-dashboard-surface="nav-item"]': { borderRadius: "var(--dashboard-nav-item-radius) !important" },
   '[data-dashboard-surface="nav-item"].Mui-selected': {
     background: "var(--dashboard-nav-item-background) !important",
     borderColor: "var(--dashboard-nav-item-border) !important",
-    boxShadow: "none !important",
-    backdropFilter: "none !important",
-    WebkitBackdropFilter: "none !important",
+    boxShadow: "var(--dashboard-nav-item-shadow) !important",
+    backdropFilter: "blur(var(--dashboard-nav-item-blur)) saturate(var(--dashboard-nav-item-saturation)) !important",
+    WebkitBackdropFilter: "blur(var(--dashboard-nav-item-blur)) saturate(var(--dashboard-nav-item-saturation)) !important",
+  },
+  '[data-dashboard-version="v1"] [data-dashboard-surface="card"]': {
+    position: "relative !important",
+    isolation: "isolate !important",
+    overflow: "hidden !important",
+    contain: "paint",
+    backgroundClip: "padding-box",
+    borderRadius: "var(--dashboard-card-radius) !important",
+    background: "var(--dashboard-card-background) !important",
+    borderColor: "var(--dashboard-card-border) !important",
+    backdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
+    WebkitBackdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
+    boxShadow: "var(--dashboard-card-shadow) !important",
   },
   '[data-dashboard-version="v1"] [data-dashboard-surface="ticket-panel"]': {
     position: "relative !important",
@@ -116,9 +164,9 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     borderRadius: "var(--dashboard-card-radius) !important",
     background: "var(--dashboard-card-background) !important",
     border: "1px solid var(--dashboard-card-border) !important",
-    backdropFilter: "none !important",
-    WebkitBackdropFilter: "none !important",
-    boxShadow: "none !important",
+    backdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
+    WebkitBackdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
+    boxShadow: "var(--dashboard-card-shadow) !important",
   },
   '[data-dashboard-version="v1"] [data-dashboard-surface="ticket-composer"]': {
     position: "relative !important",
@@ -127,8 +175,8 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     backgroundClip: "padding-box",
     borderRadius: "18px !important",
     background: "var(--dashboard-card-background) !important",
-    backdropFilter: "none !important",
-    WebkitBackdropFilter: "none !important",
+    backdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
+    WebkitBackdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
   },
   '[data-dashboard-version="v1"] main .MuiPaper-outlined:not([data-dashboard-surface]), [data-dashboard-version="v1"] main .MuiCard-root:not([data-dashboard-surface]), [data-dashboard-version="v1"] main .dashboard-glass-card:not([data-dashboard-surface]), [data-dashboard-version="v1"] main .dashboard-interactive-card:not([data-dashboard-surface])': {
     position: "relative",
@@ -137,7 +185,7 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     borderRadius: "var(--dashboard-card-radius) !important",
     background: "var(--dashboard-card-background) !important",
     borderColor: "var(--dashboard-card-border) !important",
-    boxShadow: "none !important",
+    boxShadow: "var(--dashboard-card-shadow) !important",
   },
   ...Object.fromEntries(DASHBOARD_SURFACES.filter(({ id }) => !["navbar", "menu-bar", "nav-item", "card"].includes(id)).map(({ id }) => [
     '[data-dashboard-version="v1"] [data-dashboard-surface="' + id + '"]',
@@ -149,56 +197,35 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
       borderRadius: "var(--dashboard-" + id + "-radius) !important",
       background: "var(--dashboard-" + id + "-background) !important",
       borderColor: "var(--dashboard-" + id + "-border) !important",
-      backdropFilter: "none !important",
-      WebkitBackdropFilter: "none !important",
+      backdropFilter: "blur(var(--dashboard-" + id + "-blur)) saturate(var(--dashboard-" + id + "-saturation)) !important",
+      WebkitBackdropFilter: "blur(var(--dashboard-" + id + "-blur)) saturate(var(--dashboard-" + id + "-saturation)) !important",
       boxShadow: "var(--dashboard-" + id + "-shadow) !important",
     },
   ])),
-  // Nested panels retain their tint but do not stack a second backdrop blur or
-  // cast another diffuse shadow on top of the main glass surface.
+  // Nested panels share the parent's backdrop instead of sampling it a second time.
+  // Their own reflections remain local, inset-only, and clipped by the parent.
   '[data-dashboard-version="v1"] main .MuiPaper-root .MuiPaper-outlined:not([data-dashboard-surface]), [data-dashboard-version="v1"] main .MuiPaper-root .MuiCard-root:not([data-dashboard-surface])': {
     backdropFilter: "none !important",
     WebkitBackdropFilter: "none !important",
     filter: "none !important",
     WebkitFilter: "none !important",
-    boxShadow: "none !important",
+    boxShadow: "var(--dashboard-card-shadow) !important",
+    contain: "paint",
   },
-  // All content surfaces share the same glow boundary. Blur/filter output is
-  // disabled and clipped to the rounded surface so rectangular filter bounds
-  // cannot bleed into neighbouring widgets.
+  // Clip each source of light at the rounded widget boundary. Backdrop blur and
+  // gradients may render inside the card; element filters and outside shadows may not.
   '[data-dashboard-version="v1"] main :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"]))': {
     position: "relative !important",
     isolation: "isolate !important",
     overflow: "hidden !important",
+    contain: "paint",
     backgroundClip: "padding-box",
-    backdropFilter: "none !important",
-    WebkitBackdropFilter: "none !important",
     filter: "none !important",
     WebkitFilter: "none !important",
-    boxShadow: "none !important",
   },
   '[data-dashboard-version="v1"] main :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"]))::before, [data-dashboard-version="v1"] main :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"]))::after': {
     filter: "none !important",
     WebkitFilter: "none !important",
-    boxShadow: "none !important",
-    backgroundImage: "none !important",
-  },
-
-  '[data-dashboard-version="v1"] :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"]), [data-dashboard-surface-host])': {
-    backdropFilter: "none !important",
-    WebkitBackdropFilter: "none !important",
-    filter: "none !important",
-    WebkitFilter: "none !important",
-    boxShadow: "none !important",
-    backgroundColor: "var(--dashboard-solid-surface) !important",
-    backgroundImage: "none !important",
-  },
-  '[data-dashboard-version="v1"] :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"]), [data-dashboard-surface-host])::before, [data-dashboard-version="v1"] :is(.MuiPaper-root, .MuiCard-root, .dashboard-glass-card, .dashboard-interactive-card, [data-liquid-glass], [data-ticket-glass], [data-ready-app-overview], [data-dashboard-surface]:not([data-dashboard-surface="nav-item"]), [data-dashboard-surface-host])::after': {
-    filter: "none !important",
-    WebkitFilter: "none !important",
-    boxShadow: "none !important",
-    background: "none !important",
-    backgroundImage: "none !important",
   },
 
 };
@@ -769,31 +796,33 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
             "& .MuiPaper-root": {
               borderRadius: V1_RADIUS.surface,
             },
-            "& [data-dashboard-surface]:not([data-dashboard-surface='nav-item'])": {
-              backgroundColor: theme.palette.background.paper + " !important",
-              backgroundImage: "none !important",
-            },
             "& .MuiPaper-root .MuiPaper-root": {
               borderRadius: V1_RADIUS.nested,
             },
             "& .MuiPaper-outlined": {
-              borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.07 : 0.052),
-              backgroundColor: theme.palette.background.paper + " !important",
-              backgroundImage: "none !important",
-              backdropFilter: "none !important",
-              WebkitBackdropFilter: "none !important",
-              filter: "none !important",
-              boxShadow: "none !important",
+              position: "relative",
+              isolation: "isolate",
+              overflow: "hidden",
+              contain: "paint",
+              borderColor: "var(--dashboard-card-border)",
+              background: "var(--dashboard-card-background) !important",
+              backdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation))",
+              WebkitBackdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation))",
+              filter: "none",
+              boxShadow: "var(--dashboard-card-shadow) !important",
             },
             "& .MuiCard-root": {
+              position: "relative",
+              isolation: "isolate",
+              overflow: "hidden",
+              contain: "paint",
               borderRadius: V1_RADIUS.surface,
-              borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.075 : 0.055),
-              backgroundColor: theme.palette.background.paper + " !important",
-              backgroundImage: "none !important",
-              backdropFilter: "none !important",
-              WebkitBackdropFilter: "none !important",
-              filter: "none !important",
-              boxShadow: "none !important",
+              borderColor: "var(--dashboard-card-border)",
+              background: "var(--dashboard-card-background) !important",
+              backdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation))",
+              WebkitBackdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation))",
+              filter: "none",
+              boxShadow: "var(--dashboard-card-shadow) !important",
             },
             "& .MuiCardActionArea-root": {
               transition: "background-color 150ms ease",
@@ -826,19 +855,16 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
               position: "relative",
               isolation: "isolate",
               overflow: "hidden",
+              contain: "paint",
               border: "1px solid",
-              borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.075 : 0.055),
-              backgroundColor: theme.palette.background.paper + " !important",
-              backgroundImage: "none !important",
-              backdropFilter: "none !important",
-              WebkitBackdropFilter: "none !important",
-              filter: "none !important",
-              boxShadow: "none !important",
+              borderColor: "var(--dashboard-card-border)",
+              background: "var(--dashboard-card-background) !important",
+              backdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation))",
+              WebkitBackdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation))",
+              filter: "none",
+              boxShadow: "var(--dashboard-card-shadow) !important",
               transition: "background-color 160ms ease, border-color 160ms ease",
             },
-            // Generic glass panels (such as the Overview "Recent services" panel)
-            // must not react when the pointer is over one of their children.
-            // Keep the lift/highlight exclusively on explicitly interactive cards.
             "& .dashboard-interactive-card:hover": {
               transform: "translateY(-1px)",
               borderColor: alpha(theme.palette.primary.main, 0.24),

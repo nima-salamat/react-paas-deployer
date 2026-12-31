@@ -101,26 +101,16 @@ function getServiceDetailGlassTokens(appearance, surfaceId, theme) {
   const preset = SERVICE_DETAIL_GLASS_PRESETS[config.style] || SERVICE_DETAIL_GLASS_PRESETS.frosted;
   const dark = theme.palette.mode === "dark";
   const configuredOpacity = Math.min(0.96, Math.max(0.12, Number(config.opacity ?? definition.defaults.opacity) * preset.fill));
-  // Service Detail sits over a shared SVG wallpaper with large blurred colour
-  // fields. A low-alpha card plus backdrop-filter was letting those fields show
-  // through every card, which looked like adjacent widgets were sharing one glow.
-  // Keep the wallpaper visible between cards, but give each card its own mostly
-  // opaque material and do not blur the shared wallpaper through the card.
+  // Keep surfaces dense enough to separate their background, while preserving
+  // the configured highlight and colour wash as local, clipped material lighting.
   const isContentSurface = surfaceId === "card";
   const opacity = isContentSurface ? Math.max(configuredOpacity, 0.94) : configuredOpacity;
   const paperFill = alpha(theme.palette.background.paper, opacity);
-  const highlight = alpha(
-    isContentSurface && dark ? theme.palette.background.paper : theme.palette.common.white,
-    isContentSurface ? 0.95 : (dark ? preset.highlightDark : preset.highlightLight),
-  );
-  const colorWash = alpha(theme.palette.primary.main, isContentSurface ? 0.018 : preset.wash);
-  const background = isContentSurface
-    // A fully opaque material prevents the page's ambient artwork from showing
-    // through cards and visually joining neighbouring surfaces.
-    ? theme.palette.background.paper
-    : config.style === "smoked"
-      ? "linear-gradient(145deg, " + alpha(dark ? "#060d19" : "#dfe7f2", Math.min(0.9, opacity)) + ", " + paperFill + " 72%)"
-      : "linear-gradient(145deg, " + highlight + " 0%, " + paperFill + " 54%, " + colorWash + " 100%)";
+  const highlight = alpha(theme.palette.common.white, dark ? preset.highlightDark : preset.highlightLight);
+  const colorWash = alpha(theme.palette.primary.main, preset.wash);
+  const background = config.style === "smoked"
+    ? "linear-gradient(145deg, " + alpha(dark ? "#060d19" : "#dfe7f2", Math.min(0.9, opacity)) + ", " + paperFill + " 72%)"
+    : "linear-gradient(145deg, " + highlight + " 0%, " + paperFill + " 54%, " + colorWash + " 100%)";
 
   return {
     blur: (config.blur == null ? appearance.blur : config.blur) + "px",
@@ -128,13 +118,13 @@ function getServiceDetailGlassTokens(appearance, surfaceId, theme) {
     saturation: preset.saturation + "%",
     background,
     border: alpha(config.style === "edge-lit" ? theme.palette.primary.main : theme.palette.text.primary, preset.border),
-    // No exterior or inset lighting on Service Detail content cards.
-    shadow: isContentSurface ? "none" : SERVICE_DETAIL_GLASS_SHADOWS(dark)[preset.shadow],
+    // Inset-only reflections stay inside the card; no diffuse exterior halo.
+    shadow: SERVICE_DETAIL_GLASS_SHADOWS(dark)[preset.shadow],
   };
 }
 import ServiceErrorAlert from "./components/ServiceErrorAlert";
 import { alpha } from "@mui/material/styles";
-import { DASHBOARD_APPEARANCE_EVENT, readDashboardAppearance } from "../dashboard/dashboardAppearance.js";
+import { DASHBOARD_APPEARANCE_EVENT, getDashboardBackgroundAsset, readDashboardAppearance } from "../dashboard/dashboardAppearance.js";
 
 export default function ServiceDetail({ themeMode = "system", onThemeModeChange }) {
   const { t } = useLocale();
@@ -1946,33 +1936,32 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
           background: `${detailGlass.background} !important`,
           backgroundClip: "padding-box",
           borderColor: `${detailGlass.border} !important`,
-          // No per-card backdrop blur here. The wallpaper contains broad SVG
-          // light fields; sampling them through each translucent card made the
-          // light appear to spill from one widget into its neighbours.
+          // This surface uses one material layer: no backdrop sampling here;
+          // the inset highlight is clipped to the card's own rounded boundary.
           backdropFilter: "none !important",
           WebkitBackdropFilter: "none !important",
-          // A hard visual boundary: no CSS filters, blur, outer shadow, or
-          // semi-transparent material can paint a halo into the next widget.
           filter: "none !important",
-          boxShadow: "none !important",
-          backgroundImage: "none !important",
+          boxShadow: `${detailGlass.shadow} !important`,
           isolation: "isolate",
+          overflow: "hidden",
+          contain: "paint",
+          backgroundClip: "padding-box",
           transition: "border-color 180ms ease, background-color 180ms ease",
         },
         "& .MuiPaper-root[data-service-detail-glass-variant='success']": {
-          background: (t) => `${t.palette.background.paper} !important`,
+          background: `${detailGlass.background} !important`,
           borderColor: (t) => `${alpha(t.palette.success.main, 0.46)} !important`,
         },
         "& .MuiPaper-root[data-service-detail-glass-variant='primary']": {
-          background: (t) => `${t.palette.background.paper} !important`,
+          background: `${detailGlass.background} !important`,
           borderColor: (t) => `${alpha(t.palette.primary.main, 0.46)} !important`,
         },
         "& .MuiPaper-root[data-service-detail-glass-variant='info']": {
-          background: (t) => `${t.palette.background.paper} !important`,
+          background: `${detailGlass.background} !important`,
           borderColor: (t) => `${alpha(t.palette.info.main, 0.46)} !important`,
         },
         "& .MuiPaper-root[data-service-detail-glass-variant='danger']": {
-          background: (t) => `${t.palette.background.paper} !important`,
+          background: `${detailGlass.background} !important`,
           borderColor: (t) => `${alpha(t.palette.error.main, 0.46)} !important`,
         },
         "& .MuiPaper-root .MuiPaper-root:not([data-service-detail-glass-exempt='true'])": {
@@ -1993,8 +1982,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
           zIndex: -1,
           pointerEvents: "none",
           bgcolor: "background.default",
-          // Disable the large blurred SVG light fields on Service Detail.
-          backgroundImage: "none",
+          backgroundImage: `url("${getDashboardBackgroundAsset(theme.palette.mode, dashboardAppearance.background)}")`,
           backgroundSize: "cover",
           backgroundPosition: "center top",
           backgroundRepeat: "no-repeat",

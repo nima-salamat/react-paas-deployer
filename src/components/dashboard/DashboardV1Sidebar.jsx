@@ -69,9 +69,13 @@ function getActivePath(pathname) {
 
 function sidebarNavItemSx(theme, { overview = false, selected = false } = {}) {
   const dark = theme.palette.mode === "dark";
-  const selectedBackground = alpha(theme.palette.primary.main, dark ? 0.14 : 0.09);
+  const selectedBackground = dark
+    ? `linear-gradient(118deg, ${alpha(theme.palette.primary.main, 0.2)} 0%, ${alpha(theme.palette.primary.main, 0.12)} 58%, rgba(255,255,255,0.035) 100%)`
+    : `linear-gradient(118deg, ${alpha(theme.palette.primary.main, 0.13)} 0%, ${alpha(theme.palette.primary.main, 0.075)} 58%, rgba(255,255,255,0.48) 100%)`;
   const selectedBorder = alpha(theme.palette.primary.main, dark ? 0.3 : 0.22);
-  const selectedShadow = "none";
+  const selectedShadow = dark
+    ? "inset 0 1px 0 rgba(255,255,255,0.12), inset 0 -1px 0 rgba(0,0,0,0.18)"
+    : "inset 0 1px 0 rgba(255,255,255,0.82), inset 0 -1px 0 rgba(60,90,130,0.055)";
 
   return {
     position: "relative",
@@ -111,7 +115,9 @@ function sidebarNavItemSx(theme, { overview = false, selected = false } = {}) {
       inset: 0,
       borderRadius: "inherit",
       pointerEvents: "none",
-      background: "none",
+      background: dark
+        ? "linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0.025) 1px, transparent 46%), linear-gradient(110deg, rgba(96,165,250,0.1), transparent 42%, rgba(255,255,255,0.025))"
+        : "linear-gradient(180deg, rgba(255,255,255,0.88), rgba(255,255,255,0.24) 1px, transparent 48%), linear-gradient(110deg, rgba(96,165,250,0.075), transparent 44%, rgba(255,255,255,0.22))",
     },
     "&.Mui-selected::after": {
       content: '""',
@@ -122,7 +128,9 @@ function sidebarNavItemSx(theme, { overview = false, selected = false } = {}) {
       height: 1,
       borderRadius: "999px",
       pointerEvents: "none",
-      background: "none",
+      background: dark
+        ? "linear-gradient(90deg, transparent, rgba(219,234,254,0.34), rgba(147,197,253,0.12), transparent)"
+        : "linear-gradient(90deg, transparent, rgba(255,255,255,0.9), rgba(147,197,253,0.22), transparent)",
     },
     "& .MuiListItemIcon-root": {
       minWidth: 36,
@@ -190,7 +198,6 @@ export function DashboardV1SidebarContent({ onNavigate }) {
     <Stack sx={{ height: "100%", minHeight: 0, overflow: "hidden" }}>
       <Stack
         component="header"
-        data-dashboard-surface="card"
         direction="row"
         alignItems="center"
         spacing={1.25}
@@ -212,9 +219,11 @@ export function DashboardV1SidebarContent({ onNavigate }) {
             : "linear-gradient(135deg, rgba(255,255,255,0.82), rgba(235,243,255,0.54))",
           border: "1px solid",
           borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.085 : 0.065),
-          backdropFilter: "none",
-          WebkitBackdropFilter: "none",
-          boxShadow: "none",
+          backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
+          WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
+          boxShadow: theme.palette.mode === "dark"
+            ? "inset 0 1px 0 rgba(255,255,255,0.075)"
+            : "inset 0 1px 0 rgba(255,255,255,0.72)",
           "&::before": {
             content: '""',
             position: "absolute",
@@ -233,7 +242,9 @@ export function DashboardV1SidebarContent({ onNavigate }) {
             width: { xs: 38, sm: 40 }, height: { xs: 38, sm: 40 }, borderRadius: "12px", flexShrink: 0,
             display: "grid", placeItems: "center",
             bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.12),
-            boxShadow: "none",
+            boxShadow: theme.palette.mode === "dark"
+              ? "inset 0 1px 0 rgba(255,255,255,0.09)"
+              : "inset 0 1px 0 rgba(255,255,255,0.85)",
           }}
         >
           <Box component="img" src="/icon.svg" alt="" sx={{ width: 26, height: 26, objectFit: "contain" }} />
@@ -342,7 +353,6 @@ export function DashboardV1SidebarContent({ onNavigate }) {
 
       <Box
         component="footer"
-        data-dashboard-surface="card"
         sx={{
           position: "relative",
           isolation: "isolate",
@@ -357,21 +367,25 @@ export function DashboardV1SidebarContent({ onNavigate }) {
             : "linear-gradient(145deg, rgba(255,255,255,0.82), rgba(233,242,255,0.62))",
           border: "1px solid",
           borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.085 : 0.065),
-          backdropFilter: "none",
-          WebkitBackdropFilter: "none",
-          boxShadow: "none",
+          backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
+          WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
+          boxShadow: theme.palette.mode === "dark"
+            ? "inset 0 1px 0 rgba(255,255,255,0.065)"
+            : "inset 0 1px 0 rgba(255,255,255,0.76)",
           "&::before": {
             content: '""',
             position: "absolute",
             inset: 0,
             borderRadius: "inherit",
             pointerEvents: "none",
-            background: "none",
+            background: theme.palette.mode === "dark"
+              ? "radial-gradient(ellipse at 10% 0%, rgba(96,165,250,0.14), transparent 58%)"
+              : "radial-gradient(ellipse at 10% 0%, rgba(96,165,250,0.12), transparent 58%)",
           },
           "& > *": { position: "relative", zIndex: 1 },
         }}
       >
-        <Box data-dashboard-surface="card" sx={{
+        <Box sx={{
           p: 1.35,
           mb: 0.8,
           borderRadius: "13px",
@@ -380,7 +394,7 @@ export function DashboardV1SidebarContent({ onNavigate }) {
             : "linear-gradient(135deg, rgba(59,130,246,0.12), rgba(124,58,237,0.055))",
           backdropFilter: "none",
           WebkitBackdropFilter: "none",
-          boxShadow: "none",
+          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.075)",
         }}>
           <Stack direction="row" alignItems="center" spacing={1}>
             <Box sx={{
@@ -454,13 +468,15 @@ const menuPaperSx = (theme) => {
     zIndex: 0,
     pointerEvents: "none",
     background: `var(--dashboard-menu-bar-background, ${fallbackBackground})`,
-    backdropFilter: "none",
-    WebkitBackdropFilter: "none",
+    backdropFilter: "blur(var(--dashboard-menu-bar-blur, 18px)) saturate(var(--dashboard-menu-bar-saturation, 155%))",
+    WebkitBackdropFilter: "blur(var(--dashboard-menu-bar-blur, 18px)) saturate(var(--dashboard-menu-bar-saturation, 155%))",
   },
   "& > *": { position: "relative", zIndex: 1 },
   position: "relative",
   isolation: "isolate",
-  boxShadow: "none",
+  boxShadow: theme.palette.mode === "dark"
+    ? "6px 0 18px rgba(0,0,0,0.16)"
+    : "6px 0 18px rgba(34,54,88,0.055)",
   });
 };
 
@@ -528,8 +544,8 @@ export default function DashboardV1Sidebar({
             zIndex: 0,
             pointerEvents: "none",
             bgcolor: "var(--dashboard-menu-bar-background)",
-            backdropFilter: "none",
-            WebkitBackdropFilter: "none",
+            backdropFilter: "blur(var(--dashboard-menu-bar-blur, 18px)) saturate(var(--dashboard-menu-bar-saturation, 155%))",
+            WebkitBackdropFilter: "blur(var(--dashboard-menu-bar-blur, 18px)) saturate(var(--dashboard-menu-bar-saturation, 155%))",
           },
           "& > *": { position: "relative", zIndex: 1 },
           "@media (prefers-reduced-motion: reduce)": { transition: "none" },
