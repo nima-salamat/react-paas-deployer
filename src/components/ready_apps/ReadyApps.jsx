@@ -77,8 +77,7 @@ function AppLogo({ app, size = 58 }) {
 }
 
 function AppCard({ app, to }) {
-  const { t, language } = useLocale();
-  const locale = language === "fa" ? "fa-IR" : "en-US";
+  const { t } = useLocale();
   return (    <TranslatedTextTree>
 
     <Card
@@ -158,7 +157,8 @@ function AppCard({ app, to }) {
 }
 
 export default function ReadyApps() {
-  const { t } = useLocale();
+  const { t, language } = useLocale();
+  const locale = language === "fa" ? "fa-IR" : "en-US";
   const location = useLocation();
   const isPlanCatalog = location.pathname.startsWith("/dashboard/v1/plans/catalog");
   const selectedPlanId = new URLSearchParams(location.search).get("plan") || "";
