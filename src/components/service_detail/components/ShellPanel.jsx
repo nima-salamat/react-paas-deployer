@@ -1609,6 +1609,7 @@ export default function ShellPanel({ service, enabled = true, onError }) {
     <>
       <Paper
         variant="outlined"
+        data-service-detail-glass-exempt="true"
         sx={{
           overflow: "hidden",
           borderRadius: fullscreen ? 0 : 1.25,
