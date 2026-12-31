@@ -259,6 +259,16 @@ export default function DeploymentPlans() {
     setSearchParams(next, { replace: true });
   };
 
+  const chooseMode = (nextMode) => {
+    if (!nextMode) return;
+    setPlatform("all");
+    if (nextMode === "ready") {
+      navigate("/dashboard/v1/plans/catalog");
+      return;
+    }
+    updateSearch({ mode: "project", resource: resourceKind });
+  };
+
   const chooseResourceKind = (_, nextKind) => {
     if (!nextKind) return;
     setPlatform("all");
@@ -392,7 +402,7 @@ export default function DeploymentPlans() {
                   },
                 }}
               >
-                <CardActionArea onClick={() => chooseMode(null, "project")} sx={{ height: "100%" }}>
+                <CardActionArea onClick={() => chooseMode("project")} sx={{ height: "100%" }}>
                   <Stack spacing={2.4} sx={{ p: { xs: 2.2, sm: 2.7 }, minHeight: { xs: 180, sm: 230 } }}>
                     <Stack direction="row" alignItems="center" justifyContent="space-between">
                       <Box
@@ -438,7 +448,7 @@ export default function DeploymentPlans() {
                   },
                 }}
               >
-                <CardActionArea onClick={() => chooseMode(null, "ready")} sx={{ height: "100%" }}>
+                <CardActionArea onClick={() => chooseMode("ready")} sx={{ height: "100%" }}>
                   <Stack spacing={2.4} sx={{ p: { xs: 2.2, sm: 2.7 }, minHeight: { xs: 180, sm: 230 } }}>
                     <Stack direction="row" alignItems="center" justifyContent="space-between">
                       <Box
