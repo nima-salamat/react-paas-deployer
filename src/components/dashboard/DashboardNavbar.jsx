@@ -16,20 +16,12 @@ import ThemeMenuButton from "../layout/ThemeMenuButton.jsx";
 import LanguageSwitcher from "../layout/LanguageSwitcher.jsx";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
 import AccountMenu from "../layout/AccountMenu.jsx";
+import AccountPreferences from "../layout/AccountPreferences.jsx";
 import PlatformIcon from "../plans/PlatformIcon.jsx";
-import { useProfiles } from "../profile/profileContext.jsx";
 import apiRequest from "../customHooks/apiRequest";
 
 const API_ROOT = `https://${import.meta.env.VITE_API_BASE}`.replace(/\/+$/, "");
 const formatCredit = (value) => Number(value || 0).toLocaleString(undefined, { maximumFractionDigits: 3 });
-
-const resolveName = (profile) =>
-  profile?.display_name ||
-  profile?.full_name ||
-  profile?.name ||
-  profile?.username ||
-  profile?.email ||
-  "Account";
 
 /**
  * Shared dashboard chrome.
@@ -52,7 +44,6 @@ export default function DashboardNavbar({
   const navigate = useNavigate();
   const location = useLocation();
   const dashboardBase = location.pathname.startsWith("/dashboard/v1") ? "/dashboard/v1" : "/dashboard";
-  const { profiles } = useProfiles();
   const [balance, setBalance] = useState(null);
   const [showInlineCredit, setShowInlineCredit] = useState(false);
   const navbarRowRef = useRef(null);
@@ -107,13 +98,6 @@ export default function DashboardNavbar({
     observer.observe(element);
     return () => observer.disconnect();
   }, [serviceDetail]);
-
-  const currentProfile = useMemo(() => {
-    if (!Array.isArray(profiles) || profiles.length === 0) return null;
-    return [...profiles].sort((a, b) => (a.order ?? 999) - (b.order ?? 999))[0];
-  }, [profiles]);
-
-  const profileName = resolveName(currentProfile);
 
   // Derive a short section title from the path when in the shell
   const sectionTitle = useMemo(() => {
@@ -170,15 +154,17 @@ export default function DashboardNavbar({
     <Box
       component="header"
       sx={{
-        position: "sticky",
+        position: serviceDetail ? "fixed" : "sticky",
         top: serviceDetail ? { xs: 8, sm: 12 } : 0,
+        left: serviceDetail ? 0 : "auto",
+        right: serviceDetail ? 0 : "auto",
         zIndex: theme.zIndex.appBar,
         width: serviceDetail
           ? { xs: "calc(100% - 20px)", sm: "calc(100% - 32px)" }
           : "100%",
         maxWidth: serviceDetail ? 1600 : "100%",
         mx: serviceDetail ? "auto" : 0,
-        mt: serviceDetail ? { xs: 1, sm: 1.5 } : 0,
+        mt: 0,
         border: serviceDetail ? "1px solid" : 0,
         borderBottom: serviceDetail ? "1px solid" : "1px solid",
         borderColor: alpha(theme.palette.divider, serviceDetail ? 0.72 : 0.95),
@@ -345,47 +331,20 @@ export default function DashboardNavbar({
             )}
 
             <AccountMenu
-              profilePath="/dashboard/profile"
-              hideProfile={profileMode || location.pathname.startsWith("/dashboard/profile")}
+              profilePath={dashboardBase + "/profile"}
+              hideProfile={profileMode || location.pathname.startsWith(dashboardBase + "/profile")}
               size={34}
-              tooltip={profileName}
+              ariaLabel={t("Account menu")}
+              tooltip={t("Account menu")}
               buttonSx={{ ...navButtonSx }}
               usagePath={dashboardBase + "/usage"}
               balance={serviceDetail && !showInlineCredit ? balance : undefined}
-              homePath={serviceDetail ? "/" : null}
+              homePath="/"
               preferences={serviceDetail ? (
-                <Stack spacing={0.85} sx={{ px: 1.15, py: 0.65 }}>
-                  <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
-                    <Typography variant="body2" color="text.secondary" sx={{ fontSize: 12, fontWeight: 750 }}>
-                      {t("Interface language")}
-                    </Typography>
-                    <LanguageSwitcher
-                      buttonSx={{
-                        width: 34,
-                        height: 34,
-                        minWidth: 34,
-                        borderRadius: "10px",
-                        bgcolor: alpha(theme.palette.background.paper, 0.5),
-                      }}
-                    />
-                  </Stack>
-                  <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
-                    <Typography variant="body2" color="text.secondary" sx={{ fontSize: 12, fontWeight: 750 }}>
-                      {t("Change theme")}
-                    </Typography>
-                    <ThemeMenuButton
-                      themeMode={themeMode}
-                      onThemeModeChange={onThemeModeChange}
-                      buttonSx={{
-                        width: 34,
-                        height: 34,
-                        minWidth: 34,
-                        borderRadius: "10px",
-                        bgcolor: alpha(theme.palette.background.paper, 0.5),
-                      }}
-                    />
-                  </Stack>
-                </Stack>
+                <AccountPreferences
+                  themeMode={themeMode}
+                  onThemeModeChange={onThemeModeChange}
+                />
               ) : null}
             />
           </Stack>

@@ -1941,7 +1941,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
         themeMode={themeMode}
         onThemeModeChange={onThemeModeChange}
       />
-      <Box sx={{ p: { xs: 1, sm: 1.5, md: 2 }, pt: { xs: 1, md: 2 } }}>
+      <Box sx={{ p: { xs: 1, sm: 1.5, md: 2 }, pt: { xs: "76px", sm: "94px", md: "94px" } }}>
       <ServiceToolbar
           dashboardBase={dashboardBase}
           refreshIntervalMs={refreshIntervalMs}
