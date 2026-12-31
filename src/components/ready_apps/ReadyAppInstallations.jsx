@@ -256,7 +256,7 @@ export default function ReadyAppInstallations() {
           String(
             err?.response?.data?.detail ||
               err?.response?.data?.error ||
-              "Couldn't load deployed apps."
+              "Couldn't load installed apps."
           )
         );
       }
@@ -316,7 +316,7 @@ export default function ReadyAppInstallations() {
               component="h1"
               sx={{ fontSize: { xs: 30, md: 42 }, fontWeight: 950, lineHeight: 1.05, letterSpacing: "-.045em" }}
             >
-              Deployed Apps
+              Installed Apps
             </Typography>
             {refreshing && (
               <Typography variant="caption" color="text.secondary">
@@ -388,7 +388,7 @@ export default function ReadyAppInstallations() {
         ) : installations.length === 0 && error ? (
           <Card variant="outlined" sx={{ borderRadius: "14px", p: { xs: 3.5, md: 5.5 }, textAlign: "center" }}>
             <AppsRoundedIcon sx={{ fontSize: 42, color: "text.disabled" }} />
-            <Typography sx={{ mt: 1.4, fontWeight: 900 }}>Deployed apps unavailable</Typography>
+            <Typography sx={{ mt: 1.4, fontWeight: 900 }}>Installed apps unavailable</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mt: .5 }}>We couldn’t retrieve your installations.</Typography>
             <Button variant="contained" startIcon={<RefreshRoundedIcon />} onClick={() => load(true)} disabled={refreshing} sx={{ mt: 2, borderRadius: "9px" }}>Try again</Button>
           </Card>
