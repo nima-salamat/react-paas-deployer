@@ -16,6 +16,7 @@ import {
   InputLabel,
   MenuItem,
   Paper,
+  Pagination,
   Select,
   Stack,
   Table,
@@ -44,6 +45,7 @@ import { useLocale } from "../../i18n/LocaleProvider.jsx";
 
 const API_BASE = `https://${import.meta.env.VITE_API_BASE}`;
 const VOLUME_ROOT = `${API_BASE}/api/volumes/`;
+const PAGE_SIZE = 10;
 
 const MODE_OPTIONS = [
   { value: "rw", label: "Read / Write (rw)" },
@@ -135,6 +137,8 @@ export default function Volumes() {
   const isTablet = useMediaQuery(theme.breakpoints.down("md"));
 
   const [volumes, setVolumes] = useState([]);
+  const [page, setPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
@@ -154,23 +158,31 @@ export default function Volumes() {
   const [fileVolumeName, setFileVolumeName] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const loadVolumes = useCallback(async () => {
+  const loadVolumes = useCallback(async (targetPage = page) => {
     setLoading(true);
     setError(null);
     try {
-      const resp = await apiRequest({ method: "GET", url: VOLUME_ROOT });
-      setVolumes(extractList(resp.data));
+      const params = new URLSearchParams({
+        page: String(targetPage),
+        page_size: String(PAGE_SIZE),
+      });
+      const resp = await apiRequest({ method: "GET", url: VOLUME_ROOT + "?" + params.toString() });
+      const items = extractList(resp.data);
+      setVolumes(items);
+      setTotalCount(Number(resp.data?.count) || items.length);
     } catch (err) {
-      if (err?.response?.status === 404) setVolumes([]);
-      else setError(friendlyError(err, "Unable to load volumes."));
+      if (err?.response?.status === 404) {
+        setVolumes([]);
+        setTotalCount(0);
+      } else setError(friendlyError(err, "Unable to load volumes."));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [page]);
 
   useEffect(() => {
-    loadVolumes();
-  }, [loadVolumes]);
+    loadVolumes(page);
+  }, [loadVolumes, page]);
 
   useEffect(() => {
     if (!success) return undefined;
@@ -267,7 +279,9 @@ export default function Volumes() {
       const id = volume.id ?? volume.pk;
       await apiRequest({ method: "DELETE", url: `${VOLUME_ROOT}${id}/` });
       setSuccess("Volume deleted.");
-      await loadVolumes();
+      const nextPage = page > 1 && volumes.length === 1 ? page - 1 : page;
+      if (nextPage !== page) setPage(nextPage);
+      else await loadVolumes(nextPage);
     } catch (err) {
       setError(friendlyError(err, "Unable to delete volume."));
     }
@@ -320,6 +334,7 @@ export default function Volumes() {
     }
   };
 
+  const pageCount = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
   const normalizedSearch = searchQuery.trim().toLocaleLowerCase();
   const filteredVolumes = normalizedSearch
     ? volumes.filter((volume) => {
@@ -468,7 +483,7 @@ export default function Volumes() {
             size="small"
             value={searchQuery}
             onChange={(event) => setSearchQuery(event.target.value)}
-            placeholder={tr("Search volumes by name, path or service…")}
+            placeholder={tr("Search this page of volumes by name, path or service…")}
             inputProps={{ "aria-label": tr("Search volumes") }}
             InputProps={{
               startAdornment: (
@@ -715,6 +730,33 @@ export default function Volumes() {
             </Table>
           </TableContainer>
         </Paper>
+      )}
+
+      {pageCount > 1 && !loading && (
+        <Stack
+          direction={{ xs: "column", sm: "row" }}
+          spacing={1}
+          alignItems="center"
+          justifyContent="center"
+          sx={{ mt: 2.5, pb: 1 }}
+        >
+          <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: "nowrap" }}>
+            {tr("Page")} {page} {tr("of")} {pageCount} · {totalCount.toLocaleString()} {tr("Volumes")}
+          </Typography>
+          <Pagination
+            count={pageCount}
+            page={page}
+            onChange={(_, nextPage) => setPage(nextPage)}
+            disabled={loading}
+            size={isMobile ? "small" : "medium"}
+            siblingCount={isMobile ? 0 : 1}
+            boundaryCount={1}
+            showFirstButton
+            showLastButton
+            color="primary"
+            shape="rounded"
+          />
+        </Stack>
       )}
 
       <Dialog
