@@ -557,14 +557,14 @@ test("dashboard theme, cursor selection, service identity badges and wizard icon
   assert.ok(globalControls.includes('label={`${t("Volumes")}: ${volumeCount}`}'));
   assert.match(globalControls, /servicePlatformKey/);
 
-  assert.match(networks, /HubIcon/);
+  assert.doesNotMatch(networks, /HubIcon/);
   assert.match(wizard, /HubIcon/);
   assert.match(wizard, /VolumeIcon/);
   assert.match(sidebar, /icon: HubIcon/);
   assert.match(dashboardOverview, /\["Networks", "\/dashboard\/networks", HubIcon\]/);
   assert.match(sidebar, /icon: VolumeIcon/);
   assert.match(dashboardOverview, /\["Volumes", "\/dashboard\/volumes", VolumeIcon\]/);
-  assert.match(volumes, /VolumeIcon/);
+  assert.doesNotMatch(volumes, /VolumeIcon/);
   assert.match(volumeIcon, /LuHardDrive/);
   assert.ok(adminServiceDrawer.includes("startIcon={<VolumeIcon size={18} />}"));
   assert.doesNotMatch(adminServiceDrawer, /StorageIcon/);
