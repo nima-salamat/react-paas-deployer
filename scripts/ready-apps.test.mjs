@@ -144,6 +144,13 @@ testFn("Dashboard V1 asks for deployment type first and opens the Ready App cata
   assert.doesNotMatch(shell, /import ThemeMenuButton|import LanguageSwitcher/);
   assert.doesNotMatch(shell, /PaaS Deployer · \{t\("Control plane"\)\}/);
   assert.ok(accountMenu.includes("preferences ? ("));
+  assert.ok(shell.includes("balance={balance}"));
+  assert.ok(accountMenu.includes("balance = undefined"));
+  assert.ok(accountMenu.includes('t("Account credit")'));
+  assert.ok(accountMenu.includes('Number(balance).toLocaleString(undefined, { maximumFractionDigits: 3 })'));
+  assert.ok(accountMenu.includes('key={theme.direction}'));
+  assert.ok(accountMenu.includes('horizontal: theme.direction === "rtl" ? "left" : "right"'));
+  assert.ok(accountMenu.includes('import { useLocale } from "../../i18n/LocaleProvider.jsx";'));
   assert.ok(accountPreferences.includes('ToggleButton value="fa"'));
   assert.ok(accountPreferences.includes('ToggleButton value="en-us"'));
   assert.ok(accountPreferences.includes('ToggleButton value="light"'));
