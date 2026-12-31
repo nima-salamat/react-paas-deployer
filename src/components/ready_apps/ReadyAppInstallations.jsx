@@ -140,8 +140,8 @@ function InstallationCard({ installation, app, dashboardBase }) {
           borderColor: alpha(theme.palette.primary.main, .35),
           boxShadow:
             theme.palette.mode === "dark"
-              ? "0 18px 50px rgba(0,0,0,.22)"
-              : "0 18px 50px rgba(26,39,73,.09)",
+              ? "0 7px 18px rgba(0,0,0,.14)"
+              : "0 7px 18px rgba(26,39,73,.045)",
         },
       })}
     >
