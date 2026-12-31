@@ -46,7 +46,7 @@ const NAV_GROUPS = [
     label: "Build & deploy",
     items: [
       { label: "Plans & deploy", path: "/dashboard/v1/plans", icon: SellOutlinedIcon, match: ["/dashboard/v1/plans/catalog"] },
-      { label: "Deployments", path: "/dashboard/v1/ready-apps/installations", icon: AutoAwesomeRoundedIcon },
+      { label: "Installed Apps", path: "/dashboard/v1/ready-apps/installations", icon: AutoAwesomeRoundedIcon },
       { label: "Services", path: "/dashboard/v1/services", icon: MiscellaneousServicesRoundedIcon },
       { label: "Agents", path: "/dashboard/v1/agents", icon: SmartToyRoundedIcon },
     ],
@@ -257,7 +257,7 @@ function SidebarContent({ onNavigate }) {
 
 function pageTitle(pathname, search, t) {
   if (pathname === "/dashboard/v1") return t("Overview");
-  if (pathname.startsWith("/dashboard/v1/ready-apps/installations")) return t("Deployments");
+  if (pathname.startsWith("/dashboard/v1/ready-apps/installations")) return t("Installed Apps");
   if (pathname.startsWith("/dashboard/v1/plans/catalog")) return t("Ready Apps");
   if (pathname.startsWith("/dashboard/v1/services")) return t("Services");
   if (pathname.startsWith("/dashboard/v1/agents")) return t("Agents");
