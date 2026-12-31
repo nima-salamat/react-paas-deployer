@@ -64,7 +64,6 @@ import { format, parseISO } from "date-fns";
 import { useLocation, useNavigate } from "react-router-dom";
 import apiRequest from "../customHooks/apiRequest";
 import { useProfiles, resolveProfileImageUrl } from "./profileContext";
-import DashboardAppearanceSettings from "../dashboard/DashboardAppearanceSettings.jsx";
 const API_BASE = `https://${import.meta.env.VITE_API_BASE}/users/`;
 
 const PROFILE_SECTION_IDS = [
@@ -1672,12 +1671,6 @@ const Profile = ({ embedded = false }) => {
             {t("Choose how the mouse cursor is displayed. This preference is stored locally in this browser.")}
           </Typography>
           <CursorPreferencePicker />
-          {isV1DashboardProfile ? (
-            <>
-              <Divider sx={{ my: 2.25, borderColor: alpha(theme.palette.text.primary, 0.08) }} />
-              <DashboardAppearanceSettings />
-            </>
-          ) : null}
           </Paper>
         </Box>
 
