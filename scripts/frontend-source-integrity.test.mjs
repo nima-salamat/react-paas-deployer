@@ -174,6 +174,7 @@ test("Docker builds fail fast without API configuration and pass public Vite set
 test("V1 dashboard aligns the sidebar brand with the main header and moves page identity into the header", () => {
   const dashboard = read("src/components/dashboard/DashboardV1.jsx");
   const overview = read("src/components/dashboard/DashboardOverview.jsx");
+  const overviewV1 = read("src/components/dashboard/DashboardV1Overview.jsx");
 
   assert.match(dashboard, /height:\s*\{\s*xs:\s*62,\s*sm:\s*66\s*\}/);
   assert.match(dashboard, /minHeight:\s*\{\s*xs:\s*62,\s*sm:\s*66\s*\}/);
@@ -214,7 +215,7 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.ok(profile.includes("profile-interface"));
   assert.ok(accountMenu.includes("blur(var(--dashboard-glass-blur, 18px)) saturate(170%)"));
   assert.ok(planCards.includes('className="dashboard-interactive-card"'));
-  assert.ok(overview.includes('className="dashboard-glass-card"'));
+  assert.ok(overviewV1.includes('className="dashboard-glass-card"'));
   for (const background of ["aurora", "orbit", "mesh", "contour"]) {
     for (const mode of ["dark", "light"]) {
       assert.ok(fs.existsSync(path.join(root, `public/dashboard-${background}-${mode}.svg`)));
