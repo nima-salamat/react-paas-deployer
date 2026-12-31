@@ -232,6 +232,12 @@ test("V1 dashboard aligns the sidebar brand with the main header and moves page 
   assert.ok(dashboardSidebar.includes("zIndex: theme.zIndex.drawer"));
   assert.ok(dashboard.includes('zIndex: 0, isolation: "isolate"'));
   assert.ok(dashboard.includes("& .dashboard-interactive-card, & .dashboard-glass-card"));
+  const genericGlassStyle = dashboard.slice(
+    dashboard.indexOf('"& .dashboard-interactive-card, & .dashboard-glass-card": {'),
+    dashboard.indexOf('"& .MuiDialog-paper": {'),
+  );
+  assert.doesNotMatch(genericGlassStyle, /"&:hover": \{/);
+  assert.match(genericGlassStyle, /"& .dashboard-interactive-card:hover": \{/);
   assert.ok(dashboard.includes("blur(var(--dashboard-card-blur, 18px)) saturate(var(--dashboard-card-saturation, 155%))"));
   const genericCardRule = dashboard.slice(dashboard.indexOf('"& .MuiCard-root": {'), dashboard.indexOf('"& .MuiCardActionArea-root": {'));
   assert.doesNotMatch(genericCardRule, /backdropFilter|WebkitBackdropFilter/);

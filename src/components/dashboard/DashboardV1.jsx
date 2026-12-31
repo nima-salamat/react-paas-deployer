@@ -767,19 +767,19 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
               boxShadow: theme.palette.mode === "dark"
                 ? "0 7px 22px rgba(0,0,0,0.16), inset 0 1px 0 rgba(255,255,255,0.03)"
                 : "0 7px 22px rgba(34,52,80,0.055), inset 0 1px 0 rgba(255,255,255,0.5)",
-              transition: "transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease, border-color 160ms ease",
-              "&:hover": {
-                transform: "translateY(-1px)",
-                borderColor: alpha(theme.palette.primary.main, 0.24),
-                backgroundColor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.065 : 0.035),
-                boxShadow: theme.palette.mode === "dark"
-                  ? "0 9px 22px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.04)"
-                  : "0 9px 22px rgba(34,52,80,0.075), inset 0 1px 0 rgba(255,255,255,0.62)",
-              },
-              "@media (prefers-reduced-motion: reduce)": {
-                transition: "none",
-                "&:hover": { transform: "none" },
-              },
+              transition: "background-color 160ms ease, border-color 160ms ease",
+            },
+            // Generic glass panels (such as the Overview "Recent services" panel)
+            // must not react when the pointer is over one of their children.
+            // Keep the lift/highlight exclusively on explicitly interactive cards.
+            "& .dashboard-interactive-card:hover": {
+              transform: "translateY(-1px)",
+              borderColor: alpha(theme.palette.primary.main, 0.24),
+              backgroundColor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.065 : 0.035),
+              boxShadow: theme.palette.mode === "dark"
+                ? "0 9px 22px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.04)"
+                : "0 9px 22px rgba(34,52,80,0.075), inset 0 1px 0 rgba(255,255,255,0.62)",
+              "@media (prefers-reduced-motion: reduce)": { transform: "none" },
             },
             "& .MuiDialog-paper": {
               borderRadius: V1_RADIUS.dialog, border: "1px solid", borderColor: "divider",
