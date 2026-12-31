@@ -1,22 +1,20 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert, Box, Button, Chip, CircularProgress, Dialog, DialogActions,
-  DialogContent, DialogTitle, Divider, IconButton, InputAdornment, Paper,
+  DialogContent, DialogTitle, Divider, IconButton, InputAdornment, MenuItem, Paper,
   Skeleton, Stack, TextField, Typography,
 } from "@mui/material";
 import { alpha, useTheme } from "@mui/material/styles";
 import { useNavigate } from "react-router-dom";
 import SearchRoundedIcon from "@mui/icons-material/SearchRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
-import CheckCircleRoundedIcon from "@mui/icons-material/CheckCircleRounded";
 import AppsRoundedIcon from "@mui/icons-material/AppsRounded";
 import TerminalRoundedIcon from "@mui/icons-material/TerminalRounded";
 import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import StorageRoundedIcon from "@mui/icons-material/StorageRounded";
 import MemoryRoundedIcon from "@mui/icons-material/MemoryRounded";
 import SpeedRoundedIcon from "@mui/icons-material/SpeedRounded";
-import SellOutlinedIcon from "@mui/icons-material/SellOutlined";
-import { LuCpu } from "react-icons/lu";
+import AccessTimeRoundedIcon from "@mui/icons-material/AccessTimeRounded";
 import apiRequest from "../customHooks/apiRequest";
 import PlatformIcon from "../plans/PlatformIcon.jsx";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
@@ -103,10 +101,10 @@ function PlanCard({ plan, onChoose, t, locale }) {
       </Stack>
 
       <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 1.4, mt: 2.1 }}>
-        <PlanMetric icon={LuCpu} label="CPU" value={plan.max_cpu != null ? plan.max_cpu + " vCPU" : "—"} />
+        <PlanMetric icon={SpeedRoundedIcon} label="CPU" value={plan.max_cpu != null ? plan.max_cpu + " vCPU" : "—"} />
         <PlanMetric icon={MemoryRoundedIcon} label="RAM" value={plan.max_ram != null ? Number(plan.max_ram).toLocaleString(locale) + " MB" : "—"} />
         <PlanMetric icon={StorageRoundedIcon} label="Storage" value={plan.max_storage != null ? plan.max_storage + " GB" : "—"} />
-        <PlanMetric icon={SpeedRoundedIcon} label={t("Billing")} value={t("Hourly")} />
+        <PlanMetric icon={AccessTimeRoundedIcon} label={t("Billing")} value={t("Hourly")} />
       </Box>
 
       <Box sx={{ mt: "auto", pt: 1.8 }}>
@@ -193,8 +191,7 @@ export default function DeploymentPlans() {
       const all = [];
       const seen = new Set();
       let page = 1;
-      let totalPages = 1;
-      while (page <= totalPages && page <= 100) {
+      while (page <= 100) {
         const response = await apiRequest({
           method: "GET",
           url: PLANS_ROOT,
@@ -210,12 +207,7 @@ export default function DeploymentPlans() {
             all.push(plan);
           }
         });
-        const count = Number(payload.count);
-        const pageSize = batch.length || 100;
-        if (Number.isFinite(count) && count > 0) totalPages = Math.max(1, Math.ceil(count / pageSize));
-        else if (payload.next || payload.has_next) totalPages = page + 1;
-        else totalPages = page;
-        if (!batch.length) break;
+        if (!batch.length || !(payload.next || payload.has_next)) break;
         page += 1;
       }
       setPlans(all);
