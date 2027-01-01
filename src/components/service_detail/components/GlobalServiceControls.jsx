@@ -41,6 +41,7 @@ export default function GlobalServiceControls({
   actions,
   compact = false,
   showStatus = true,
+  showDangerOptions = true,
   managedByApplication = false,
   onOpenManagedApplication,
 }) {
@@ -258,6 +259,8 @@ export default function GlobalServiceControls({
 
         {selectedIsDb && selectedDeployId && !managedByApplication ? (
           <Box sx={{ mt: 0.85 }}>
+            {showDangerOptions ? (
+              <>
             <Button
               size="small"
               color={forceReinit ? "error" : "warning"}
@@ -336,6 +339,10 @@ export default function GlobalServiceControls({
                 </Stack>
               </Alert>
             </Collapse>
+              </>
+            ) : forceReinit ? (
+              <Chip size="small" color="error" icon={<WarningAmberIcon />} label="Volume wipe armed" />
+            ) : null}
           </Box>
         ) : null}
       </Paper>
