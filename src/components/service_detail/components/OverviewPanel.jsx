@@ -376,8 +376,6 @@ function DatabaseCredentialsCard({ selectedDeploy, serviceName, serviceHost }) {
 export default function OverviewPanel({
   service,
   serviceRunning,
-  serviceCpu = null,
-  serviceRam = null,
   selectedDeploy,
   planDetail,
   networkName,
