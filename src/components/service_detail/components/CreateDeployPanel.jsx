@@ -261,7 +261,7 @@ export default function CreateDeployPanel({
           xs: "1fr",
           sm: "repeat(2, minmax(0, 1fr))",
         },
-        gap: { xs: 1.5, sm: 2 },
+        gap: { xs: 1.1, sm: 1.35 },
         maxWidth: "100%",
       }}
     >
@@ -315,13 +315,37 @@ export default function CreateDeployPanel({
 
   return (
     <TranslatedTextTree>
-    <Stack spacing={2.5} sx={{ maxWidth: "100%", width: "100%", minWidth: 0 }}>
+    <Stack
+      spacing={0}
+      sx={{
+        maxWidth: "100%",
+        width: "100%",
+        minWidth: 0,
+        display: "grid",
+        gridTemplateColumns: {
+          xs: "minmax(0, 1fr)",
+          lg: canCreateDeploy ? "minmax(250px, .72fr) minmax(0, 1.8fr)" : "minmax(0, 1fr)",
+        },
+        gap: { xs: 1.1, md: 1.35 },
+        alignItems: "start",
+        "& .service-deploy-create-card": {
+          gridColumn: { xs: "1 / -1", lg: "1" },
+          position: { lg: "sticky" },
+          top: { lg: 104 },
+        },
+        "& .service-deploy-list-card": {
+          gridColumn: { xs: "1 / -1", lg: canCreateDeploy ? "2" : "1 / -1" },
+          minWidth: 0,
+        },
+      }}
+    >
 
       {canCreateDeploy ? (
         <Paper
+          className="service-deploy-create-card"
           elevation={0}
           sx={{
-            p: { xs: 1.75, sm: 2.25 },
+            p: { xs: 1.25, sm: 1.5 },
             borderRadius: 2.5,
             border: "1px solid",
             borderColor: "divider",
@@ -334,7 +358,7 @@ export default function CreateDeployPanel({
             direction={{ xs: "column", sm: "row" }}
             alignItems={{ xs: "stretch", sm: "center" }}
             justifyContent="space-between"
-            spacing={1.5}
+            spacing={1}
           >
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="h6" sx={{ fontWeight: 850, lineHeight: 1.25 }}>
@@ -839,9 +863,10 @@ export default function CreateDeployPanel({
 
       {/* Deploys list */}
       <Paper
+        className="service-deploy-list-card"
         elevation={0}
         sx={{
-          p: { xs: 2, sm: 2.5 },
+          p: { xs: 1.25, sm: 1.5 },
           borderRadius: 2.5,
           border: "1px solid",
           borderColor: "divider",
@@ -854,7 +879,7 @@ export default function CreateDeployPanel({
             alignItems: "center",
             gap: 1,
             flexWrap: "wrap",
-            mb: 2,
+            mb: 1.15,
           }}
         >
           <Box>
@@ -892,7 +917,7 @@ export default function CreateDeployPanel({
             display: "flex",
             justifyContent: "center",
             gap: 1.5,
-            mt: 2.5,
+            mt: 1.25,
             flexWrap: "wrap",
             alignItems: "center",
           }}
