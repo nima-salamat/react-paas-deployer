@@ -23,6 +23,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
       - name: Auth session regression tests
         run: npm run test:auth
 
@@ -64,12 +70,6 @@ jobs:
 
       - name: Frontend area contract tests
         run: npm run test:areas
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Build
-        run: npm run build
 
       - name: Server shell smoke test
         run: node scripts/server-smoke.mjs
