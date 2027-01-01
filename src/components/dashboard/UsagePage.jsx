@@ -121,7 +121,7 @@ function CalendarMonth({
     <Box sx={{
       position: "relative",
       minWidth: 0,
-      p: { xs: 1.35, sm: 1.6 },
+      p: { xs: 1.35, sm: 1.6, lg: 1.4 },
       border: "1px solid",
       borderColor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.25 : 0.18),
       borderRadius: "14px",
@@ -133,14 +133,14 @@ function CalendarMonth({
         + ", 0 9px 26px " + alpha(theme.palette.common.black, theme.palette.mode === "dark" ? 0.16 : 0.055),
       overflow: "hidden",
     }}>
-      <Stack direction="row" alignItems="baseline" justifyContent="space-between" gap={1} sx={{ mb: 1.3 }}>
+      <Stack direction="row" alignItems="baseline" justifyContent="space-between" gap={1} sx={{ mb: { xs: 1.3, lg: 1 } }}>
         <Typography variant="subtitle1" fontWeight={850} sx={{ textTransform: "capitalize" }}>{monthLabel}</Typography>
         <Typography variant="caption" color="text.secondary" fontWeight={750} sx={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
           {formatMoney(month.total, locale)}
         </Typography>
       </Stack>
 
-      <Box sx={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 0.45, mb: 0.7 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: { xs: 0.45, lg: 0.35 }, mb: 0.6 }}>
         {weekDays.map((label, index) => (
           <Typography key={index} variant="caption" color="text.secondary" textAlign="center" sx={{ fontSize: { xs: 9, sm: 10 }, fontWeight: 750, py: 0.35 }}>
             {label}
@@ -190,7 +190,7 @@ function CalendarMonth({
                   borderRadius: "4px", aspectRatio: "1 / 1", p: 0,
                   display: "grid", placeItems: "center", minWidth: 0,
                   width: "100%", cursor: "pointer", fontFamily: "inherit",
-                  fontSize: { xs: 10, sm: 11 }, fontWeight: isSelected ? 900 : cell.amount > 0 ? 750 : 550,
+                  fontSize: { xs: 10, sm: 11, lg: 10 }, fontWeight: isSelected ? 900 : cell.amount > 0 ? 750 : 550,
                   fontVariantNumeric: "tabular-nums", color: "text.primary",
                   bgcolor: activeBackground,
                   boxShadow: isSelected ? "inset 0 0 0 1px " + theme.palette.primary.main : "none",
@@ -791,7 +791,7 @@ export default function UsagePage() {
             </Grid>
           ) : calendarMonths.length && activeMonth ? (
             <Grid container spacing={{ xs: 2, lg: 2.5 }} alignItems="stretch">
-              <Grid size={{ xs: 12, lg: 7 }} sx={{ minWidth: 0 }}>
+              <Grid size={{ xs: 12, lg: 6 }} sx={{ minWidth: 0 }}>
                 <Stack spacing={1.1}>
                   <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
                     <Typography variant="caption" color="text.secondary" fontWeight={750} sx={{ fontVariantNumeric: "tabular-nums" }}>
@@ -830,9 +830,12 @@ export default function UsagePage() {
                   <Box
                     sx={{
                       position: "relative",
+                      width: "100%",
+                      maxWidth: { xs: "100%", lg: "560px" },
+                      mx: "auto",
                       minWidth: 0,
-                      px: { xs: "20px", sm: "26px" },
-                      pb: "13px",
+                      px: { xs: "16px", sm: "22px" },
+                      pb: "11px",
                       overflow: "visible",
                       isolation: "isolate",
                     }}
@@ -955,7 +958,7 @@ export default function UsagePage() {
                 </Stack>
               </Grid>
 
-              <Grid size={{ xs: 12, lg: 5 }} sx={{ minWidth: 0 }}>
+              <Grid size={{ xs: 12, lg: 6 }} sx={{ minWidth: 0 }}>
                 <Paper
                   variant="outlined"
                   sx={{
