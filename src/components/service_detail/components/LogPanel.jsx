@@ -207,7 +207,10 @@ export default function LogPanel({
     <Paper
       elevation={0}
       sx={{
-        p: { xs: 1.5, sm: 2.25 },
+        p: { xs: 1.05, sm: 1.25 },
+        display: "flex",
+        flexDirection: "column",
+        minHeight: 0,
         borderRadius: 2.5,
         border: "1px solid",
         borderColor: "divider",
@@ -227,7 +230,7 @@ export default function LogPanel({
         spacing={1}
         justifyContent="space-between"
         alignItems={{ xs: "stretch", sm: "center" }}
-        sx={{ mb: 1.5 }}
+        sx={{ mb: 1 }}
       >
         <Box sx={{ minWidth: 0 }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>
@@ -283,7 +286,7 @@ export default function LogPanel({
         spacing={1}
         flexWrap="wrap"
         useFlexGap
-        sx={{ mb: 1.5 }}
+        sx={{ mb: 1 }}
         alignItems="center"
       >
         <Button
@@ -394,10 +397,10 @@ export default function LogPanel({
       </Stack>
 
       {/* Search + level */}
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.25} sx={{ mb: 1.5 }}>
+      <Stack direction={{ xs: "column", sm: "row" }} spacing={0.9} sx={{ mb: 1 }}>
         <Box sx={{ flex: 1, minWidth: 0 }}>
           {supportServerSearch && onSearchModeChange ? (
-            <Stack spacing={0.75}>
+            <Stack spacing={0.45}>
               <ToggleButtonGroup
                 exclusive
                 size="small"
@@ -504,12 +507,17 @@ export default function LogPanel({
         onScroll={handleScroll}
         sx={{
           p: { xs: 1, sm: 1.25 },
-          minHeight: { xs: "min(50vh, 320px)", sm: 280 },
-          maxHeight: {
-            xs: "min(70vh, 520px)",
-            sm: 420,
-            md: 480,
+          minHeight: { xs: "min(42vh, 280px)", sm: 260 },
+          height: {
+            xs: "min(54vh, 440px)",
+            lg: "clamp(280px, calc(100dvh - 470px), 560px)",
           },
+          maxHeight: {
+            xs: "min(58vh, 460px)",
+            lg: 560,
+          },
+          flex: "1 1 auto",
+          minWidth: 0,
           overflowY: "auto",
           overflowX: "hidden",
           borderRadius: 2,
@@ -553,7 +561,7 @@ export default function LogPanel({
             <CircularProgress size={32} />
           </Box>
         ) : visibleEntries.length ? (
-          <Stack spacing={0.75}>
+          <Stack spacing={0.45}>
             {visibleEntries.map((entry, i) => (
               <LogRow
                 key={entry.id || entry.key || `row-${i}-${(entry.text || "").slice(0, 24)}`}
