@@ -2,11 +2,11 @@ import React from "react";
 import { Box, Paper, Stack, Typography, useTheme } from "@mui/material";
 import { useLocale } from "../../../i18n/LocaleProvider.jsx";
 
-function ResourceDial({ label, value, isStopped, isFailed }) {
+function ResourceDial({ label, value, isStopped, isFailed, isTransitioning }) {
   const { t } = useLocale();
   const theme = useTheme();
   const numericValue = value == null ? null : Number(value);
-  const hasValue = numericValue !== null && Number.isFinite(numericValue) && !isStopped && !isFailed;
+  const hasValue = numericValue !== null && Number.isFinite(numericValue) && !isStopped && !isFailed && !isTransitioning;
   const percent = hasValue ? Math.min(100, Math.max(0, numericValue)) : 0;
   const color = isFailed
     ? theme.palette.error.main
@@ -51,7 +51,7 @@ function ResourceDial({ label, value, isStopped, isFailed }) {
         aria-valuetext={centerText}
         sx={{
           position: "relative",
-          width: { xs: 142, sm: 184, md: 196 },
+          width: { xs: 150, sm: 190, md: 204 },
           maxWidth: "100%",
           aspectRatio: "1 / 1",
         }}
@@ -125,7 +125,8 @@ export default function ServiceResourceGauges({
   const { t } = useLocale();
   const status = String(serviceStatus || "").toLowerCase();
   const isFailed = ["failed", "error"].includes(status);
-  const isStopped = !isFailed && (serviceRunning === false || ["stopped", "exited"].includes(status));
+  const isTransitioning = ["queued", "deploying", "stopping"].includes(status);
+  const isStopped = !isFailed && !isTransitioning && (serviceRunning === false || ["stopped", "exited"].includes(status));
 
   return (
     <Paper
@@ -151,8 +152,8 @@ export default function ServiceResourceGauges({
           alignItems: "center",
         }}
       >
-        <ResourceDial label="CPU" value={serviceCpu} isStopped={isStopped} isFailed={isFailed} />
-        <ResourceDial label="RAM" value={serviceRam} isStopped={isStopped} isFailed={isFailed} />
+        <ResourceDial label="CPU" value={serviceCpu} isStopped={isStopped} isFailed={isFailed} isTransitioning={isTransitioning} />
+        <ResourceDial label="RAM" value={serviceRam} isStopped={isStopped} isFailed={isFailed} isTransitioning={isTransitioning} />
       </Box>
     </Paper>
   );
