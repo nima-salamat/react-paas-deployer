@@ -149,7 +149,6 @@ function FeaturedReadyAppCard({ app }) {
         borderRadius: { xs: 2.5, md: 3 },
         border: "1px solid",
         borderColor: alpha(app.accent, theme.palette.mode === "dark" ? 0.16 : 0.12),
-        position: "relative",
         isolation: "isolate",
         overflow: "hidden",
         backgroundClip: "padding-box",
