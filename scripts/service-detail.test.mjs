@@ -1204,6 +1204,12 @@ test("service detail uses a compact horizontal sticky tab rail and grid overview
   const sidebar = read("src/components/service_detail/components/TabSidebar.jsx");
   const detail = read("src/components/service_detail/ServiceDetail.jsx");
   const overview = read("src/components/service_detail/components/OverviewPanel.jsx");
+  const controls = read("src/components/service_detail/components/GlobalServiceControls.jsx");
+
+  assert.match(controls, /function ResourceGauge/);
+  assert.match(controls, /pathLength="100"/);
+  assert.match(controls, /strokeDashoffset=\{100 - value\}/);
+  assert.doesNotMatch(controls, /<LinearProgress/);
 
   assert.match(sidebar, /data-service-detail-sticky="true"/);
   assert.match(sidebar, /data-service-detail-glass-exempt="true"/);
