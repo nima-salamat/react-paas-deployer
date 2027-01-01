@@ -1210,6 +1210,11 @@ test("service detail uses a compact horizontal sticky tab rail and grid overview
   assert.match(controls, /pathLength="100"/);
   assert.match(controls, /strokeDashoffset=\{100 - value\}/);
   assert.doesNotMatch(controls, /<LinearProgress/);
+  assert.match(controls, /beginStopHold/);
+  assert.match(controls, /1250/);
+  assert.match(controls, /onPointerCancel=\{endStopHold\}/);
+  assert.match(controls, /borderRadius: "50%"/);
+  assert.match(controls, /setPointerCapture/);
 
   assert.match(sidebar, /data-service-detail-sticky="true"/);
   assert.match(sidebar, /data-service-detail-glass-exempt="true"/);
