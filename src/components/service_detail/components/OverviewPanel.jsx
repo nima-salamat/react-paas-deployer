@@ -3,7 +3,7 @@ import TranslatedTextTree from "../../../i18n/TranslatedTextTree.jsx";
 import { useNavigate } from "react-router-dom";
 import {
   Paper, Typography, Box, Stack, Divider, Chip, IconButton, Tooltip,
-  InputAdornment, TextField, CircularProgress, Alert, Collapse, Button,
+  InputAdornment, TextField, CircularProgress, Alert, Collapse, Button, useTheme,
 } from "@mui/material";
 import {
   Visibility, VisibilityOff, ContentCopy, Refresh as RefreshIcon,
@@ -31,6 +31,142 @@ function ResourceMetric({ icon, label, value, unit }) {
         <Box sx={{ minWidth: 0 }}><Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>{t(label)}</Typography><Typography variant="body1" sx={{ fontWeight: 850 }}>{value == null ? "—" : value + " " + unit}</Typography></Box>
       </Stack>
     </Box>
+  );
+}
+
+function ResourceGauge({ label, value, icon }) {
+  const { t } = useLocale();
+  const theme = useTheme();
+  const hasValue = value !== null && value !== undefined && Number.isFinite(Number(value));
+  const percent = hasValue ? Math.min(100, Math.max(0, Number(value))) : 0;
+  const color = percent >= 90
+    ? theme.palette.error.main
+    : percent >= 70
+      ? theme.palette.warning.main
+      : percent >= 40
+        ? theme.palette.success.main
+        : theme.palette.primary.main;
+  const radius = 43;
+  const circumference = 2 * Math.PI * radius;
+
+  return (
+    <Paper
+      elevation={0}
+      sx={{
+        flex: "1 1 190px",
+        minWidth: 0,
+        p: { xs: 1.25, sm: 1.6 },
+        borderRadius: 2.25,
+        border: "1px solid",
+        borderColor: "divider",
+        backgroundImage: (palette) => palette.palette.mode === "dark"
+          ? "linear-gradient(145deg, rgba(30,41,59,0.42), rgba(15,23,42,0.62))"
+          : "linear-gradient(145deg, rgba(255,255,255,0.92), rgba(248,250,252,0.86))",
+      }}
+    >
+      <Stack alignItems="center" spacing={0.8}>
+        <Stack direction="row" alignItems="center" spacing={0.8}>
+          <Box sx={{ color: "primary.main", display: "grid", placeItems: "center" }}>{icon}</Box>
+          <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>{t(label)}</Typography>
+        </Stack>
+        <Box
+          role="meter"
+          aria-label={t(label)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={hasValue ? Math.round(percent) : undefined}
+          aria-valuetext={hasValue ? Math.round(percent) + "%" : t("Waiting for metrics")}
+          sx={{ position: "relative", width: 138, height: 138, flexShrink: 0 }}
+        >
+          <svg
+            viewBox="0 0 120 120"
+            width="100%"
+            height="100%"
+            aria-hidden="true"
+            style={{ display: "block", overflow: "visible" }}
+          >
+            {Array.from({ length: 40 }, (_, index) => {
+              const angle = (index * 9 - 90) * Math.PI / 180;
+              const major = index % 5 === 0;
+              const innerRadius = major ? 50 : 52.5;
+              const outerRadius = 57;
+              return (
+                <line
+                  key={index}
+                  x1={60 + Math.cos(angle) * innerRadius}
+                  y1={60 + Math.sin(angle) * innerRadius}
+                  x2={60 + Math.cos(angle) * outerRadius}
+                  y2={60 + Math.sin(angle) * outerRadius}
+                  stroke={theme.palette.text.disabled}
+                  strokeWidth={major ? 1.7 : 1}
+                  strokeLinecap="round"
+                  opacity={major ? 0.75 : 0.38}
+                />
+              );
+            })}
+            <circle
+              cx="60"
+              cy="60"
+              r={radius}
+              fill="none"
+              stroke={theme.palette.action.disabledBackground}
+              strokeWidth="7"
+            />
+            {hasValue ? (
+              <circle
+                cx="60"
+                cy="60"
+                r={radius}
+                fill="none"
+                stroke={color}
+                strokeWidth="7"
+                strokeLinecap="round"
+                strokeDasharray={circumference}
+                strokeDashoffset={circumference * (1 - percent / 100)}
+                transform="rotate(-90 60 60)"
+                style={{ transition: "stroke-dashoffset 500ms ease, stroke 250ms ease" }}
+              />
+            ) : null}
+            <circle
+              cx="60"
+              cy="60"
+              r="33.5"
+              fill={theme.palette.background.paper}
+              stroke={theme.palette.divider}
+              strokeWidth="0.8"
+            />
+          </svg>
+          <Box
+            sx={{
+              position: "absolute",
+              inset: 0,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              justifyContent: "center",
+              pt: 0.25,
+              pointerEvents: "none",
+            }}
+          >
+            <Typography
+              variant="h4"
+              sx={{
+                fontWeight: 900,
+                letterSpacing: "-0.055em",
+                lineHeight: 1,
+                fontVariantNumeric: "tabular-nums",
+                color: hasValue ? "text.primary" : "text.disabled",
+              }}
+            >
+              {hasValue ? Math.round(percent) + "%" : "—"}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" sx={{ mt: 0.55, fontWeight: 700 }}>
+              {hasValue ? t("Live usage") : t("Waiting for metrics")}
+            </Typography>
+          </Box>
+        </Box>
+      </Stack>
+    </Paper>
   );
 }
 
@@ -376,6 +512,8 @@ function DatabaseCredentialsCard({ selectedDeploy, serviceName, serviceHost }) {
 export default function OverviewPanel({
   service,
   serviceRunning,
+  serviceCpu = null,
+  serviceRam = null,
   selectedDeploy,
   planDetail,
   networkName,
@@ -475,6 +613,16 @@ export default function OverviewPanel({
           serviceHost={serviceHost}
         />
       )}
+
+      <SectionCard
+        icon={<LuCpu size={18} />}
+        title={t("Live resource usage")}
+      >
+        <Stack direction="row" spacing={1.25} useFlexGap flexWrap="wrap">
+          <ResourceGauge label="CPU" value={serviceCpu} icon={<LuCpu size={17} />} />
+          <ResourceGauge label="RAM" value={serviceRam} icon={<LuMemoryStick size={17} />} />
+        </Stack>
+      </SectionCard>
 
       <SectionCard
         icon={<SellOutlinedIcon color="primary" fontSize="small" />}
