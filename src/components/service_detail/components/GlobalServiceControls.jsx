@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Paper,
   Typography,
@@ -251,6 +251,53 @@ export default function GlobalServiceControls({
     setForceReinit(false);
   };
 
+  const [stopHoldProgress, setStopHoldProgress] = useState(0);
+  const stopHoldTimerRef = useRef(null);
+  const stopHoldTriggeredRef = useRef(false);
+
+  const endStopHold = useCallback(() => {
+    if (stopHoldTimerRef.current != null) {
+      window.clearInterval(stopHoldTimerRef.current);
+      stopHoldTimerRef.current = null;
+    }
+    if (!stopHoldTriggeredRef.current) setStopHoldProgress(0);
+  }, []);
+
+  const beginStopHold = useCallback((event) => {
+    if (stopHoldTimerRef.current != null || event?.repeat) return;
+    event?.preventDefault?.();
+    stopHoldTriggeredRef.current = false;
+    const startedAt = Date.now();
+
+    try {
+      if (event?.pointerId != null) event.currentTarget?.setPointerCapture?.(event.pointerId);
+    } catch {
+      // Pointer capture is optional on older browsers.
+    }
+
+    stopHoldTimerRef.current = window.setInterval(() => {
+      const progress = Math.min(100, ((Date.now() - startedAt) / 1250) * 100);
+      setStopHoldProgress(progress);
+
+      if (progress >= 100) {
+        window.clearInterval(stopHoldTimerRef.current);
+        stopHoldTimerRef.current = null;
+        stopHoldTriggeredRef.current = true;
+
+        Promise.resolve(stopService?.())
+          .catch(() => {})
+          .finally(() => {
+            setStopHoldProgress(0);
+            stopHoldTriggeredRef.current = false;
+          });
+      }
+    }, 24);
+  }, [stopService]);
+
+  useEffect(() => () => {
+    if (stopHoldTimerRef.current != null) window.clearInterval(stopHoldTimerRef.current);
+  }, []);
+
   const colorForPercent = (p) => {
     const pct = Number(p) || 0;
     if (pct >= 90) return theme.palette.error.main;
@@ -399,17 +446,27 @@ export default function GlobalServiceControls({
         useFlexGap
       >
 
-        <Button
-          variant="contained"
-          startIcon={<PlayArrowIcon />}
-          onClick={() => startService()}
-          disabled={managedByApplication || !service || serviceLoading || serviceBusy || !selectedDeployId || !canStartService}
-          fullWidth={false}
-          size="small"
-          sx={{ borderRadius: 1.5, fontWeight: 700, textTransform: "none", py: 0.7, flex: compact ? "1 1 42%" : "0 1 auto", minWidth: compact ? 0 : 118, fontSize: 12.5, px: 1.25 }}
-        >
-          Start
-        </Button>
+        <Tooltip title={t("Start service")}>
+          <span>
+            <IconButton
+              aria-label={t("Start service")}
+              onClick={() => startService()}
+              disabled={managedByApplication || !service || serviceLoading || serviceBusy || !selectedDeployId || !canStartService}
+              sx={{
+                width: 44,
+                height: 44,
+                flexShrink: 0,
+                borderRadius: "50%",
+                color: "#fff",
+                bgcolor: "success.main",
+                "&:hover": { bgcolor: "success.dark" },
+                "&.Mui-disabled": { bgcolor: "action.disabledBackground", color: "action.disabled" },
+              }}
+            >
+              <PlayArrowIcon />
+            </IconButton>
+          </span>
+        </Tooltip>
         <Button
           variant="outlined"
           color={forceReinit ? "error" : "warning"}
@@ -443,18 +500,47 @@ export default function GlobalServiceControls({
             {forceCancelLoading ? "Cancelling..." : "Force cancel"}
           </Button>
         ) : null}
-        <Button
-          variant="outlined"
-          color="error"
-          startIcon={<StopIcon />}
-          onClick={stopService}
-          disabled={managedByApplication || !service || serviceLoading || serviceBusy || !canStopService}
-          fullWidth={false}
-          size="small"
-          sx={{ borderRadius: 1.5, fontWeight: 600, textTransform: "none", py: 0.7, flex: compact ? "1 1 42%" : "0 1 auto", minWidth: compact ? 0 : 118, fontSize: 12.5, px: 1.25 }}
-        >
-          Stop
-        </Button>
+        <Tooltip title={t("Hold for 1.25 seconds to stop")}>
+          <span>
+            <Box
+              sx={{
+                width: 48,
+                height: 48,
+                p: "2px",
+                flexShrink: 0,
+                borderRadius: "50%",
+                background: `conic-gradient(${theme.palette.error.main} ${stopHoldProgress}%, ${theme.palette.action.hover} 0)`,
+                transition: "background 60ms linear",
+                opacity: managedByApplication || !service || serviceLoading || serviceBusy || !canStopService ? 0.45 : 1,
+              }}
+            >
+              <IconButton
+                aria-label={t("Hold to stop service")}
+                onPointerDown={beginStopHold}
+                onPointerUp={endStopHold}
+                onPointerCancel={endStopHold}
+                onKeyDown={(event) => {
+                  if ((event.key === " " || event.key === "Enter") && !event.repeat) beginStopHold(event);
+                }}
+                onKeyUp={(event) => {
+                  if (event.key === " " || event.key === "Enter") endStopHold();
+                }}
+                disabled={managedByApplication || !service || serviceLoading || serviceBusy || !canStopService}
+                sx={{
+                  width: 44,
+                  height: 44,
+                  borderRadius: "50%",
+                  bgcolor: "background.paper",
+                  color: "error.main",
+                  touchAction: "none",
+                  "&:hover": { bgcolor: "action.hover" },
+                }}
+              >
+                <StopIcon />
+              </IconButton>
+            </Box>
+          </span>
+        </Tooltip>
         <Button
           variant="outlined"
           onClick={() => checkServiceRunning(false)}
