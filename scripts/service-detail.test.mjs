@@ -1113,7 +1113,7 @@ test("Service Detail aligns runtime controls and every tab panel to the same ful
   const logs = read("src/components/service_detail/components/LogsPanel.jsx");
   const settings = read("src/components/service_detail/components/SettingsPanel.jsx");
 
-  assert.match(detail, /Every service tab and the shared runtime controls use one[\s\S]*?"\& > \*":/);
+  assert.match(detail, /Every service tab and the shared runtime controls use one[\s\S]*?"& > \*":/);
   assert.match(detail, /maxWidth: "100%"/);
   assert.match(controls, /maxWidth: "100%",\s*mx: 0/);
   for (const panel of [overview, deploys, logs, settings]) {
