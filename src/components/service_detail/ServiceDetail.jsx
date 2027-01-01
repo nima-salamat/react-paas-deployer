@@ -2142,24 +2142,24 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
       <Box
         sx={{
           display: "flex",
-          flexDirection: { xs: "column", md: "row" },
-          gap: { xs: 1.5, md: 2 },
+          flexDirection: "column",
+          gap: { xs: 1.1, md: 1.25 },
+          minWidth: 0,
+          width: "100%",
         }}
       >
-        {/* Desktop only sidebar */}
+        {/* Desktop section navigation uses the full content rail instead of
+            consuming a permanent 240px sidebar column. */}
         {isDesktop ? (
-          <Box sx={{ width: 240, flexShrink: 0 }}>
-            <TabSidebar
-              activeTab={activeTab}
-              setActiveTab={handleServiceTabChange}
-              allowedTabs={allowedTabs}
-            />
-          </Box>
+          <TabSidebar
+            activeTab={activeTab}
+            setActiveTab={handleServiceTabChange}
+            allowedTabs={allowedTabs}
+          />
         ) : null}
 
         <Box
           sx={{
-            flex: 1,
             minWidth: 0,
             width: "100%",
             display: "flex",
