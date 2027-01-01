@@ -5,7 +5,7 @@ import {
   ToggleButton, ToggleButtonGroup, Tooltip, Typography, alpha,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
@@ -451,8 +451,6 @@ export default function UsagePage() {
   const [error, setError] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
   const [activeMonthKey, setActiveMonthKey] = useState("");
-  const [visitedMonthKeys, setVisitedMonthKeys] = useState([]);
-  const [swipeDirection, setSwipeDirection] = useState(-1);
   const [recentLimit, setRecentLimit] = useState(10);
   const [loadingMore, setLoadingMore] = useState(false);
 
@@ -533,7 +531,7 @@ export default function UsagePage() {
     [daily],
   );
   const calendarMonths = useMemo(
-    () => buildCalendarMonths(daily, weekStartsOn),
+    () => buildCalendarMonths(daily, weekStartsOn).reverse(),
     [daily, weekStartsOn],
   );
   const weekDays = useMemo(() => {
@@ -550,7 +548,7 @@ export default function UsagePage() {
   const todayKey = dateKey(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
   const activeMonth = calendarMonths.find((month) => month.key === activeMonthKey)
     || calendarMonths.find((month) => month.key === currentMonthKey)
-    || calendarMonths[calendarMonths.length - 1]
+    || calendarMonths[0]
     || null;
   const activeMonthIndex = activeMonth
     ? calendarMonths.findIndex((month) => month.key === activeMonth.key)
@@ -573,30 +571,13 @@ export default function UsagePage() {
     const now = new Date();
     const nowKey = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
     const initialMonth = calendarMonths.find((month) => month.key === nowKey)
-      || calendarMonths[calendarMonths.length - 1];
+      || calendarMonths[0];
     if (initialMonth) setActiveMonthKey(initialMonth.key);
   }, [calendarMonths, activeMonthKey]);
 
-  const activeMonthKeyForEffects = activeMonth?.key;
-  useEffect(() => {
-    const visitMonth = calendarMonths.find((month) => month.key === activeMonthKeyForEffects);
-    if (!visitMonth) return;
-    setVisitedMonthKeys((previous) => {
-      const seed = previous.length
-        ? previous
-        : calendarMonths
-          .filter((month) => month.date < visitMonth.date)
-          .slice(-2)
-          .map((month) => month.key);
-      return [...seed.filter((key) => key !== visitMonth.key), visitMonth.key].slice(-4);
-    });
-  }, [activeMonthKeyForEffects, calendarMonths]);
-
-  const stackMonths = visitedMonthKeys
-    .filter((key) => key !== activeMonthKeyForEffects)
-    .map((key) => calendarMonths.find((month) => month.key === key))
-    .filter(Boolean)
-    .slice(-2);
+  const deckMonths = calendarMonths
+    .map((month, index) => ({ month, offset: index - activeMonthIndex }))
+    .filter((entry) => Math.abs(entry.offset) <= 2);
 
   const moveMonth = (offset) => {
     const nextIndex = activeMonthIndex + offset;
@@ -607,7 +588,7 @@ export default function UsagePage() {
 
   const jumpToNow = () => {
     const month = calendarMonths.find((item) => item.key === currentMonthKey)
-      || calendarMonths[calendarMonths.length - 1];
+      || calendarMonths[0];
     if (month) setActiveMonthKey(month.key);
     setSelectedDate(daily.some((item) => item.date === todayKey) ? todayKey : "");
   };
@@ -619,17 +600,15 @@ export default function UsagePage() {
   const handleCalendarDragEnd = (_, info) => {
     const distance = info.offset.x;
     const velocity = info.velocity.x;
-    const shouldTurn = Math.abs(distance) >= 18
-      || (Math.abs(velocity) >= 120 && Math.abs(distance) >= 7);
+    const shouldTurn = Math.abs(distance) >= 16
+      || (Math.abs(velocity) >= 105 && Math.abs(distance) >= 6);
     if (!shouldTurn) return;
 
-    const fingerDirection = Math.abs(distance) >= 7 ? Math.sign(distance) : Math.sign(velocity);
-    if (!fingerDirection) return;
-    const offset = fingerDirection < 0 ? (isRTL ? 1 : -1) : (isRTL ? -1 : 1);
-    const nextIndex = activeMonthIndex + offset;
+    // Newest month is first; a leftward flick brings the right-hand card forward.
+    const nextOffset = distance < 0 || (Math.abs(distance) < 6 && velocity < 0) ? 1 : -1;
+    const nextIndex = activeMonthIndex + nextOffset;
     if (nextIndex < 0 || nextIndex >= calendarMonths.length) return;
 
-    setSwipeDirection(offset);
     setSelectedDate("");
     setActiveMonthKey(calendarMonths[nextIndex].key);
   };
@@ -836,93 +815,66 @@ export default function UsagePage() {
                     sx={{
                       position: "relative",
                       minWidth: 0,
-                      pr: { xs: "24px", sm: "30px" },
+                      px: { xs: "20px", sm: "26px" },
                       pb: "13px",
                       overflow: "visible",
+                      isolation: "isolate",
                     }}
                   >
-                    {stackMonths.map((month, index) => (
-                      <Box
-                        key={month.key}
-                        aria-hidden="true"
-                        sx={{
-                          position: "absolute",
-                          left: 0,
-                          right: 0,
-                          top: 7 + index * 6,
-                          bottom: 10,
-                          zIndex: index + 1,
-                          border: "1px solid",
-                          borderColor: alpha(theme.palette.primary.main, 0.12 + index * 0.04),
-                          borderRadius: "14px",
-                          bgcolor: "background.paper",
-                          boxShadow: "0 7px 18px " + alpha(theme.palette.common.black, 0.07),
-                          transform: "translate(" + ((index + 1) * 9) + "px, " + ((index + 1) * 6) + "px)",
-                          pointerEvents: "none",
-                        }}
-                      >
-                        <Typography
-                          variant="caption"
-                          sx={{
-                            position: "absolute",
-                            right: 3,
-                            top: 15 + index * 7,
-                            writingMode: "vertical-rl",
-                            fontSize: 9,
-                            fontWeight: 850,
-                            color: "text.secondary",
-                            opacity: 0.82,
-                            whiteSpace: "nowrap",
+                    {deckMonths.map(({ month, offset }) => {
+                      const depth = Math.abs(offset);
+                      const isActive = offset === 0;
+                      return (
+                        <motion.div
+                          key={month.key}
+                          drag={isActive ? "x" : false}
+                          dragDirectionLock
+                          dragConstraints={{ left: 0, right: 0 }}
+                          dragElastic={0.16}
+                          dragMomentum={false}
+                          onDragEnd={isActive ? handleCalendarDragEnd : undefined}
+                          initial={false}
+                          animate={{
+                            x: offset * 17,
+                            y: depth * 6,
+                            scale: 1 - depth * 0.022,
+                            rotate: offset * 0.45,
+                            opacity: 1 - depth * 0.1,
                           }}
+                          transition={{
+                            x: { type: "spring", stiffness: 250, damping: 28, mass: 0.85 },
+                            y: { type: "spring", stiffness: 250, damping: 28, mass: 0.85 },
+                            scale: { type: "spring", stiffness: 250, damping: 28, mass: 0.85 },
+                            rotate: { type: "spring", stiffness: 250, damping: 28, mass: 0.85 },
+                            opacity: { duration: 0.18 },
+                          }}
+                          style={{
+                            position: isActive ? "relative" : "absolute",
+                            inset: isActive ? "auto" : 0,
+                            width: "100%",
+                            zIndex: 20 - depth,
+                            transformOrigin: "center center",
+                            pointerEvents: isActive ? "auto" : "none",
+                            touchAction: isActive ? "pan-y" : "auto",
+                            cursor: isActive ? "grab" : "default",
+                          }}
+                          whileDrag={{ cursor: "grabbing", scale: 0.985 }}
+                          aria-hidden={!isActive}
+                          inert={!isActive}
                         >
-                          {new Intl.DateTimeFormat(locale, { month: "short" }).format(month.date)}
-                        </Typography>
-                      </Box>
-                    ))}
-
-                    <AnimatePresence initial={false} mode="popLayout">
-                      <motion.div
-                        key={activeMonth.key}
-                        drag="x"
-                        dragDirectionLock
-                        dragConstraints={{ left: 0, right: 0 }}
-                        dragElastic={0.22}
-                        dragMomentum={false}
-                        onDragEnd={handleCalendarDragEnd}
-                        initial={{
-                          x: swipeDirection < 0 ? 42 : -42,
-                          opacity: 0.55,
-                          rotate: swipeDirection < 0 ? 1.1 : -1.1,
-                          scale: 0.985,
-                        }}
-                        animate={{ x: 0, opacity: 1, rotate: 0, scale: 1 }}
-                        exit={{
-                          x: swipeDirection < 0 ? -68 : 68,
-                          opacity: 0,
-                          rotate: swipeDirection < 0 ? -1.8 : 1.8,
-                          scale: 0.98,
-                        }}
-                        transition={{
-                          type: "spring",
-                          stiffness: 340,
-                          damping: 32,
-                          mass: 0.72,
-                        }}
-                        style={{ position: "relative", zIndex: 5, width: "100%", touchAction: "pan-y" }}
-                        whileDrag={{ scale: 0.985 }}
-                      >
-                        <CalendarMonth
-                          month={activeMonth}
-                          locale={locale}
-                          weekDays={weekDays}
-                          maxDaily={maxDaily}
-                          selectedDate={selectedDate}
-                          onSelect={handleDateSelect}
-                          theme={theme}
-                          t={t}
-                        />
-                      </motion.div>
-                    </AnimatePresence>
+                          <CalendarMonth
+                            month={month}
+                            locale={locale}
+                            weekDays={weekDays}
+                            maxDaily={maxDaily}
+                            selectedDate={isActive ? selectedDate : ""}
+                            onSelect={isActive ? handleDateSelect : () => {}}
+                            theme={theme}
+                            t={t}
+                          />
+                        </motion.div>
+                      );
+                    })}
                   </Box>
 
                   <Stack
