@@ -1199,6 +1199,35 @@ test("service detail glass lighting remains inside each card rather than bleedin
   assert.doesNotMatch(shadows, /(?:^|,\s*)0 (?:[1-9]\d*)px/);
 });
 
+test("every Service Detail workspace keeps its main panels compact on desktop", () => {
+  const create = read("src/components/service_detail/components/CreateDeployPanel.jsx");
+  const deployCard = read("src/components/service_detail/components/DeployCard.jsx");
+  const logs = read("src/components/service_detail/components/LogsPanel.jsx");
+  const logPanel = read("src/components/service_detail/components/LogPanel.jsx");
+  const settings = read("src/components/service_detail/components/SettingsPanel.jsx");
+  const sharing = read("src/components/service_detail/components/ServiceSharingPanel.jsx");
+  const shell = read("src/components/service_detail/components/ShellPanel.jsx");
+
+  assert.match(create, /gridTemplateColumns:[\\s\\S]*canCreateDeploy \\? "minmax\\(250px/);
+  assert.match(create, /service-deploy-create-card/);
+  assert.match(create, /service-deploy-list-card/);
+  assert.match(deployCard, /p: \\{ xs: 1\\.2, sm: 1\\.4 \\}/);
+
+  assert.match(logs, /gridTemplateColumns: \\{ xs: "minmax\\(0, 1fr\\)", lg: "repeat\\(2, minmax\\(0, 1fr\\)\\)" \\}/);
+  assert.match(logPanel, /calc\\(100dvh - 470px\\)/);
+  assert.match(logPanel, /flex: "1 1 auto"/);
+
+  assert.match(settings, /gridTemplateColumns: \\{ xs: "minmax\\(0, 1fr\\)", xl: "repeat\\(2, minmax\\(0, 1fr\\)\\)" \\}/);
+  for (const section of ["network", "database", "volume", "plan", "danger-zone"]) {
+    assert.ok(settings.includes(`id="${section}"`), `Missing Settings section: ${section}`);
+  }
+  assert.match(settings, /id="volume"[\\s\\S]*?gridColumn: "1 \\/ -1"/);
+
+  assert.match(sharing, /repeat\\(2, minmax\\(0, 1fr\\)\\)/);
+  assert.match(sharing, /visibleShares\\.map/);
+  assert.match(shell, /clamp\\(360px, calc\\(100dvh - 400px\\), 680px\\)/);
+});
+
 test("service detail uses a compact horizontal sticky tab rail and grid overview", () => {
   const dashboard = read("src/components/dashboard/DashboardV1.jsx");
   const sidebar = read("src/components/service_detail/components/TabSidebar.jsx");
