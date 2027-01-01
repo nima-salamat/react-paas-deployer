@@ -1199,15 +1199,34 @@ test("service detail glass lighting remains inside each card rather than bleedin
   assert.doesNotMatch(shadows, /(?:^|,\s*)0 (?:[1-9]\d*)px/);
 });
 
-test("service detail tab sidebar remains sticky and is excluded from dashboard card containment", () => {
+test("service detail uses a compact horizontal sticky tab rail and grid overview", () => {
   const dashboard = read("src/components/dashboard/DashboardV1.jsx");
   const sidebar = read("src/components/service_detail/components/TabSidebar.jsx");
+  const detail = read("src/components/service_detail/ServiceDetail.jsx");
+  const overview = read("src/components/service_detail/components/OverviewPanel.jsx");
+  const controls = read("src/components/service_detail/components/GlobalServiceControls.jsx");
+
+  assert.match(controls, /function ResourceGauge/);
+  assert.match(controls, /pathLength="100"/);
+  assert.match(controls, /strokeDashoffset=\{100 - value\}/);
+  assert.doesNotMatch(controls, /<LinearProgress/);
+  assert.match(controls, /beginStopHold/);
+  assert.match(controls, /1250/);
+  assert.match(controls, /onPointerCancel=\{endStopHold\}/);
+  assert.match(controls, /borderRadius: "50%"/);
+  assert.match(controls, /setPointerCapture/);
 
   assert.match(sidebar, /data-service-detail-sticky="true"/);
   assert.match(sidebar, /data-service-detail-glass-exempt="true"/);
   assert.match(sidebar, /position: "sticky"/);
   assert.match(sidebar, /top: 92/);
-  assert.match(sidebar, /overflow: "auto"/);
+  assert.match(sidebar, /overflow: "hidden"/);
+  assert.match(sidebar, /orientation="horizontal"/);
+  assert.match(sidebar, /variant="scrollable"/);
+  assert.match(detail, /Desktop section navigation uses the full content rail/);
+  assert.doesNotMatch(detail, /width: 240, flexShrink: 0/);
+  assert.match(overview, /display: "grid"/);
+  assert.match(overview, /repeat\(2, minmax\(0, 1fr\)\)/);
 
   // Dashboard card containment must not force position: relative on this
   // sticky navigation surface or clip its own scrolling area.
