@@ -356,9 +356,8 @@ test("Start uses the selected candidate endpoint when it differs from the active
   assert.match(handler, /\$\{SERVICE_ACTION_ROOT\}start_service\//);
   assert.match(handler, /resp\.status === 202 \|\| resp\.status === 200/);
   assert.match(
-    controls,
-    /disabled=\{managedByApplication \|\| !service \|\| serviceLoading \|\| serviceBusy \|\| !selectedDeployId \|\| !canStartService\}/,
-  );
+  assert.ok(controls.includes("disabled={!service || serviceLoading || serviceBusy || !selectedDeployId || !canStartService || !startService}"));
+  assert.ok(controls.includes("onClick={() => startService?.()}"));
 });
 
 test("shared-service lifecycle controls honor their independent permissions", () => {
@@ -450,7 +449,7 @@ test("service detail uses semantic resource icons and distinct navigation action
   assert.match(mobileHeader, /RocketLaunchRoundedIcon/);
   assert.match(mobileHeader, /VolumeIcon/);
 
-  for (const content of [overview, globalControls, settings, editDialog]) {
+  for (const content of [overview, settings, editDialog]) {
     assert.match(content, /LuCpu/);
     assert.match(content, /LuMemoryStick/);
   }
@@ -532,8 +531,8 @@ test("dashboard theme, cursor selection, service identity badges and wizard icon
   assert.match(badge, /width: \{ xs: 132, sm: 156 \}/);
   assert.match(serviceItem, /@container \(max-width: 560px\)/);
   assert.match(serviceItem, /gridTemplateColumns: "auto minmax\(0, 1fr\) auto"/);
-  assert.match(globalControls, /gridTemplateAreas: '"badge title status"'/);
-  assert.match(globalControls, /textAlign: "left"/);
+  assert.match(globalControls, /className="service-header-status"/);
+  assert.match(globalControls, /Service status/);
   assert.match(mobileHeader, /textAlign: "left"/);
   assert.match(mobileHeader, /\["failed", "error"\]\.includes/);
   assert.doesNotMatch(mobileNavFab, /\["failed", "error"\]\.includes/);
@@ -556,9 +555,9 @@ test("dashboard theme, cursor selection, service identity badges and wizard icon
   assert.match(dashboardOverview, /\["App Library", "\/dashboard\/ready-apps", AppsOutlinedIcon\]/);
   assert.match(dashboardOverview, /\["Installed Apps", "\/dashboard\/ready-apps\/installations", Inventory2OutlinedIcon\]/);
   assert.match(serviceItem, /ServicePlatformBadge/);
-  assert.match(globalControls, /ServicePlatformBadge/);
-  assert.ok(globalControls.includes('icon={<VolumeIcon size={16} />}'));
-  assert.ok(globalControls.includes('label={`${t("Volumes")}: ${volumeCount}`}'));
+  assert.doesNotMatch(globalControls, /ServicePlatformBadge|VolumeIcon|servicePlatformKey|volumeCount/);
+  assert.ok(globalControls.includes("startService?.()"));
+  assert.ok(globalControls.includes('onClick={stopService}'));
   assert.match(globalControls, /servicePlatformKey/);
 
   assert.doesNotMatch(networks, /HubIcon/);
