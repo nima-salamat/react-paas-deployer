@@ -67,6 +67,24 @@ function getActivePath(pathname) {
   return "/dashboard/v1";
 }
 
+function withDirectionalGlassEdges(theme, baseShadow, strength = 1) {
+  const dark = theme.palette.mode === "dark";
+  const edgeShadow = [
+    "inset 0 1px 0 " + alpha(theme.palette.common.white, (dark ? 0.22 : 0.88) * strength),
+    "inset 1px 0 0 " + alpha(dark ? theme.palette.primary.light : theme.palette.common.white, (dark ? 0.16 : 0.62) * strength),
+    "inset -1px 0 0 " + alpha(dark ? "#020817" : "#536783", (dark ? 0.28 : 0.12) * strength),
+    "inset 0 -1px 0 " + alpha(dark ? "#020817" : "#30445f", (dark ? 0.34 : 0.15) * strength),
+  ].join(", ");
+
+  return {
+    borderTopColor: alpha(theme.palette.common.white, (dark ? 0.24 : 0.9) * strength),
+    borderLeftColor: alpha(dark ? theme.palette.primary.light : theme.palette.primary.main, (dark ? 0.2 : 0.34) * strength),
+    borderRightColor: alpha(dark ? "#020817" : "#536783", (dark ? 0.42 : 0.17) * strength),
+    borderBottomColor: alpha(dark ? "#020817" : "#30445f", (dark ? 0.48 : 0.2) * strength),
+    boxShadow: [baseShadow, edgeShadow].filter(Boolean).join(", "),
+  };
+}
+
 function sidebarNavItemSx(theme, { overview = false, selected = false } = {}) {
   const dark = theme.palette.mode === "dark";
   const selectedBackground = dark
@@ -100,13 +118,13 @@ function sidebarNavItemSx(theme, { overview = false, selected = false } = {}) {
       color: "primary.main",
       background: selectedBackground,
       borderColor: selectedBorder,
-      boxShadow: selectedShadow,
+      ...withDirectionalGlassEdges(theme, selectedShadow, 0.82),
     },
     "&.Mui-selected:hover": {
       color: "primary.main",
       background: selectedBackground,
       borderColor: selectedBorder,
-      boxShadow: selectedShadow,
+      ...withDirectionalGlassEdges(theme, selectedShadow, 0.82),
     },
     "&.Mui-selected::before": {
       content: '""',
@@ -221,9 +239,13 @@ export function DashboardV1SidebarContent({ onNavigate }) {
           borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.085 : 0.065),
           backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
           WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
-          boxShadow: theme.palette.mode === "dark"
-            ? "inset 0 1px 0 rgba(255,255,255,0.075)"
-            : "inset 0 1px 0 rgba(255,255,255,0.72)",
+          ...withDirectionalGlassEdges(
+            theme,
+            theme.palette.mode === "dark"
+              ? "inset 0 1px 0 rgba(255,255,255,0.075)"
+              : "inset 0 1px 0 rgba(255,255,255,0.72)",
+            0.92,
+          ),
           "&::before": {
             content: '""',
             position: "absolute",
@@ -369,9 +391,13 @@ export function DashboardV1SidebarContent({ onNavigate }) {
           borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.085 : 0.065),
           backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
           WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(165%)",
-          boxShadow: theme.palette.mode === "dark"
-            ? "inset 0 1px 0 rgba(255,255,255,0.065)"
-            : "inset 0 1px 0 rgba(255,255,255,0.76)",
+          ...withDirectionalGlassEdges(
+            theme,
+            theme.palette.mode === "dark"
+              ? "inset 0 1px 0 rgba(255,255,255,0.065)"
+              : "inset 0 1px 0 rgba(255,255,255,0.76)",
+            0.88,
+          ),
           "&::before": {
             content: '""',
             position: "absolute",
