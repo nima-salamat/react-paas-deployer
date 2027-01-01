@@ -24,7 +24,6 @@ import {
 import TabSidebar from "./components/TabSidebar";
 import GlobalServiceControls from "./components/GlobalServiceControls";
 import OverviewPanel from "./components/OverviewPanel";
-import ServiceResourceGauges from "./components/ServiceResourceGauges.jsx";
 import CreateDeployPanel from "./components/CreateDeployPanel";
 import LogsPanel from "./components/LogsPanel";
 import SettingsPanel from "./components/SettingsPanel";
@@ -2140,40 +2139,6 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
         />
       ) : null}
 
-      <GlobalServiceControls
-        canStartService={canStartService}
-        canRebuildService={canRebuildService}
-        canStopService={canStopService}
-        canViewMetricsService={canViewMetricsService}
-        canForceCancelService={canForceCancelService}
-        service={service}
-        serviceRunning={serviceRunning}
-        serviceLoading={serviceLoading}
-        serviceBusy={serviceBusy}
-        serviceStatusLoadingManual={serviceStatusLoadingManual}
-        selectedDeployId={selectedDeployId}
-        selectedIsDb={selectedIsDb}
-        rebuildLoading={rebuildLoading}
-        compact={!isDesktop}
-        showStatus={isDesktop}
-        showDangerOptions={activeTab === "overview"}
-        actions={{ startService, stopService, rebuildService, forceCancelDeploy, checkServiceRunning, openServiceInNewTab }}
-        forceCancelLoading={forceCancelLoading}
-        managedByApplication={catalogManaged}
-        onOpenManagedApplication={
-          service?.application_instance_id
-            ? () => navigate("/dashboard/ready-apps/installations/" + service.application_instance_id)
-            : undefined
-        }
-      />
-
-      <ServiceResourceGauges
-        serviceCpu={serviceCpu}
-        serviceRam={serviceRam}
-        serviceRunning={serviceRunning}
-        serviceStatus={service?.status}
-      />
-
       <Box
         sx={{
           display: "flex",
@@ -2213,7 +2178,38 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
             },
           }}
         >
-
+          <GlobalServiceControls
+            canStartService={canStartService}
+            canRebuildService={canRebuildService}
+            canStopService={canStopService}
+            canViewMetricsService={canViewMetricsService}
+            canForceCancelService={canForceCancelService}
+            service={service}
+            serviceRunning={serviceRunning}
+            serviceCpu={serviceCpu}
+            serviceRam={serviceRam}
+            serviceLoading={serviceLoading}
+            serviceBusy={serviceBusy}
+            serviceStatusLoadingManual={serviceStatusLoadingManual}
+            selectedDeploy={selectedDeploy}
+            selectedDeployId={selectedDeployId}
+            selectedIsDb={selectedIsDb}
+            selectedPlatform={selectedPlatform}
+            deployCount={deployCount}
+            volumeCount={volumeCount}
+            networkName={networkName}
+            rebuildLoading={rebuildLoading}
+            compact={!isDesktop}
+            actions={{ startService, stopService, rebuildService, forceCancelDeploy, checkServiceRunning, openServiceInNewTab }}
+            forceCancelLoading={forceCancelLoading}
+            managedByApplication={catalogManaged}
+            managedAppLabel={managedAppLabel}
+            onOpenManagedApplication={
+              service?.application_instance_id
+                ? () => navigate("/dashboard/ready-apps/installations/" + service.application_instance_id)
+                : undefined
+            }
+          />
 
           {activeTab === "overview" && (
             <OverviewPanel
@@ -2222,8 +2218,6 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
               meId={meId}
               service={service}
               serviceRunning={serviceRunning}
-              serviceCpu={serviceCpu}
-              serviceRam={serviceRam}
               selectedDeploy={selectedDeploy}
               planDetail={planDetail}
               networkName={networkName}
