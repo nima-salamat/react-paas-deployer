@@ -598,8 +598,7 @@ export default function UsagePage() {
     .filter((key) => key !== activeMonthKeyForEffects)
     .map((key) => calendarMonths.find((month) => month.key === key))
     .filter(Boolean)
-    .slice(-2)
-    .reverse();
+    .slice(-2);
 
   const moveMonth = (offset) => {
     const nextIndex = activeMonthIndex + offset;
