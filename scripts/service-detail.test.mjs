@@ -1231,6 +1231,15 @@ test("every Service Detail workspace keeps its main panels compact on desktop", 
   assert.ok(sharing.includes('repeat(2, minmax(0, 1fr))'));
   assert.ok(sharing.includes("visibleShares.map"));
   assert.ok(shell.includes("clamp(360px, calc(100dvh - 400px), 680px)"));
+
+  // Nested Settings cards and dialogs keep the same compact rhythm.
+  assert.ok(settings.includes("p: 1.25, borderRadius: 2, border: \"2px solid\""));
+  assert.ok(settings.includes('height: 6, borderRadius: 1, mb: 0.5'));
+  assert.ok(settings.includes('DialogActions sx={{ px: 2.5, pb: 1.5 }}'));
+  assert.ok(create.includes('py: 1.5, overflowY: "auto"'));
+  assert.ok(create.includes('mt: 1.5, "& .MuiStepLabel-label"') || create.includes('mt: 1.5,'));
+  assert.ok(share.includes('maxHeight: "min(90dvh, 880px)"'));
+  assert.ok(share.includes('DialogContent dividers sx={{ px: 2, py: 1.25, overflowY: "auto" }}'));
 });
 
 
