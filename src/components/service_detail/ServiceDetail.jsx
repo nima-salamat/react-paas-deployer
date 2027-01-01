@@ -2194,6 +2194,7 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
             rebuildLoading={rebuildLoading}
             compact={!isDesktop}
             showStatus={isDesktop}
+            showDangerOptions={activeTab === "overview"}
             actions={{ startService, stopService, rebuildService, forceCancelDeploy, checkServiceRunning, openServiceInNewTab }}
             forceCancelLoading={forceCancelLoading}
             managedByApplication={catalogManaged}
