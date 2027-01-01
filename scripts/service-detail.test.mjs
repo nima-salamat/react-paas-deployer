@@ -355,7 +355,6 @@ test("Start uses the selected candidate endpoint when it differs from the active
   assert.match(handler, /\$\{DEPLOY_BASE\}\$\{candidateDeployId\}\/start\//);
   assert.match(handler, /\$\{SERVICE_ACTION_ROOT\}start_service\//);
   assert.match(handler, /resp\.status === 202 \|\| resp\.status === 200/);
-  assert.match(
   assert.ok(controls.includes("disabled={!service || serviceLoading || serviceBusy || !selectedDeployId || !canStartService || !startService}"));
   assert.ok(controls.includes("onClick={() => startService?.()}"));
 });
