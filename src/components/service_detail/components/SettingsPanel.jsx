@@ -75,14 +75,14 @@ function SectionHeader({ icon, title, subtitle, action }) {
         alignItems: "flex-start",
         gap: 1,
         flexWrap: "wrap",
-        mb: 2,
+        mb: 1.2,
       }}
     >
       <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
         <Box
           sx={{
-            width: 36,
-            height: 36,
+            width: 32,
+            height: 32,
             borderRadius: 1.5,
             display: "grid",
             placeItems: "center",
@@ -965,7 +965,27 @@ export default function SettingsPanel({
 
   return (
     <TranslatedTextTree>
-    <Stack spacing={2.5} sx={{ maxWidth: "100%", width: "100%", minWidth: 0 }}>
+    <Stack
+      spacing={0}
+      sx={{
+        maxWidth: "100%",
+        width: "100%",
+        minWidth: 0,
+        display: "grid",
+        gridTemplateColumns: { xs: "minmax(0, 1fr)", xl: "repeat(2, minmax(0, 1fr))" },
+        columnGap: { xs: 1.1, xl: 1.35 },
+        rowGap: { xs: 1.1, xl: 1.35 },
+        alignItems: "start",
+        "& > .MuiAlert-root": { gridColumn: "1 / -1", mb: 0 },
+        "& > #network, & > #database": { gridColumn: "auto", minWidth: 0 },
+        "& > #volume": { gridColumn: "1 / -1", minWidth: 0 },
+        "& > #plan, & > #danger-zone": { gridColumn: { xs: "1 / -1", xl: "auto" }, minWidth: 0 },
+        "& .MuiInputBase-root": { fontSize: 13 },
+        "& .MuiFormHelperText-root": { mt: 0.35, fontSize: 11 },
+        "& .MuiButton-root": { minHeight: 32 },
+        "& .MuiChip-root": { height: 23 },
+      }}
+    >
       {error && <Alert severity="error" sx={{ borderRadius: 2 }}>{t(error)}</Alert>}
       {volumeActionError ? (
         <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>{t(volumeActionError)}</Alert>
@@ -973,7 +993,7 @@ export default function SettingsPanel({
       {successMessage && <Alert severity="success" sx={{ borderRadius: 2 }}>{t(successMessage)}</Alert>}
 
       {/* ═══════════════ NETWORK ═══════════════ */}
-      <Paper id="network" elevation={0} sx={{ scrollMarginTop: { xs: 12, md: 16 }, p: { xs: 2, sm: 2.5 }, borderRadius: 2.5, border: "1px solid", borderColor: "divider" }}>
+      <Paper id="network" elevation={0} sx={{ scrollMarginTop: { xs: 12, md: 16 }, p: { xs: 1.2, sm: 1.5 }, borderRadius: 2.5, border: "1px solid", borderColor: "divider" }}>
         <SectionHeader
           icon={<HubIcon fontSize="small" />}
           title={t("Network")}
@@ -1046,7 +1066,7 @@ export default function SettingsPanel({
       {!isDatabaseService ? (
         <>
       {/* ═══════════════ DATABASES ═══════════════ */}
-      <Paper id="database" elevation={0} sx={{ scrollMarginTop: { xs: 12, md: 16 }, p: { xs: 2, sm: 2.5 }, borderRadius: 2.5, border: "1px solid", borderColor: "divider" }}>
+      <Paper id="database" elevation={0} sx={{ scrollMarginTop: { xs: 12, md: 16 }, p: { xs: 1.2, sm: 1.5 }, borderRadius: 2.5, border: "1px solid", borderColor: "divider" }}>
         <SectionHeader
           icon={<LuDatabase size={18} />}
           title={t("Databases")}
@@ -1209,7 +1229,7 @@ export default function SettingsPanel({
         </>
       ) : null}
       {/* ═══════════════ VOLUMES ═══════════════ */}
-      <Paper id="volume" elevation={0} sx={{ scrollMarginTop: { xs: 12, md: 16 }, p: { xs: 2, sm: 2.5 }, borderRadius: 2.5, border: "1px solid", borderColor: "divider" }}>
+      <Paper id="volume" elevation={0} sx={{ scrollMarginTop: { xs: 12, md: 16 }, p: { xs: 1.2, sm: 1.5 }, borderRadius: 2.5, border: "1px solid", borderColor: "divider" }}>
         <SectionHeader
           icon={<VolumeIcon size={18} />}
           title={t("Volumes")}
@@ -1248,7 +1268,15 @@ export default function SettingsPanel({
             {t("No volumes mounted on this service.")}
           </Typography>
         ) : (
-          <Stack spacing={1} sx={{ mb: 2 }}>
+          <Stack
+            spacing={0}
+            sx={{
+              mb: 1.25,
+              display: "grid",
+              gridTemplateColumns: { xs: "minmax(0, 1fr)", xl: "repeat(2, minmax(0, 1fr))" },
+              gap: 0.9,
+            }}
+          >
             {mountedList.map((v) => (
               <VolumeCard
                 key={v.id ?? v.pk}
@@ -1284,7 +1312,14 @@ export default function SettingsPanel({
         </Button>
 
         <Collapse in={showAvailableVolumes}>
-          <Stack spacing={1}>
+          <Stack
+            spacing={0}
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "minmax(0, 1fr)", xl: "repeat(2, minmax(0, 1fr))" },
+              gap: 0.9,
+            }}
+          >
             {unmountedList.length === 0 ? (
               <Typography variant="body2" color="text.secondary">
                 {t("No unmounted volumes. Create one with the New button.")}
@@ -1318,7 +1353,7 @@ export default function SettingsPanel({
       </Paper>
 
       {/* ═══════════════ PLAN ═══════════════ */}
-      <Paper id="plan" elevation={0} sx={{ scrollMarginTop: { xs: 12, md: 16 }, p: { xs: 2, sm: 2.5 }, borderRadius: 2.5, border: "1px solid", borderColor: "divider" }}>
+      <Paper id="plan" elevation={0} sx={{ scrollMarginTop: { xs: 12, md: 16 }, p: { xs: 1.2, sm: 1.5 }, borderRadius: 2.5, border: "1px solid", borderColor: "divider" }}>
         <SectionHeader
           icon={<SellOutlinedIcon fontSize="small" />}
           title={t("Plan")}
@@ -1436,7 +1471,7 @@ export default function SettingsPanel({
         elevation={0}
         sx={{
           scrollMarginTop: { xs: 12, md: 16 },
-          p: { xs: 2, sm: 2.5 },
+          p: { xs: 1.2, sm: 1.5 },
           borderRadius: 2.5,
           border: "1px solid",
           borderColor: "error.light",
