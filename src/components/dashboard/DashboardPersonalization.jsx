@@ -36,6 +36,28 @@ function SurfacePreview({ surface, globalBlur, mode }) {
       : surface.style === "layered"
         ? "inset 0 1px 0 rgba(255,255,255,0.9), inset 0 -1px 0 rgba(40,65,100,0.08)"
         : "inset 0 1px 0 rgba(255,255,255,0.82), inset 0 -1px 0 rgba(40,65,100,0.05)";
+  const edgeStrength = surface.style === "edge-lit" ? 1.18
+    : surface.style === "floating" || surface.style === "layered" ? 1.04
+      : surface.style === "smoked" ? 0.58 : surface.style === "clear" ? 0.68 : 0.86;
+  const edgeBorder = dark
+    ? {
+        top: alpha("#ffffff", 0.24 * edgeStrength),
+        left: alpha("#93c5fd", 0.2 * edgeStrength),
+        right: alpha("#020817", 0.42 * edgeStrength),
+        bottom: alpha("#020817", 0.48 * edgeStrength),
+      }
+    : {
+        top: alpha("#ffffff", 0.9 * edgeStrength),
+        left: alpha("#3b82f6", 0.34 * edgeStrength),
+        right: alpha("#536783", 0.17 * edgeStrength),
+        bottom: alpha("#30445f", 0.2 * edgeStrength),
+      };
+  const directionalShadow = [
+    "inset 0 1px 0 " + edgeBorder.top,
+    "inset 1px 0 0 " + edgeBorder.left,
+    "inset -1px 0 0 " + edgeBorder.right,
+    "inset 0 -1px 0 " + edgeBorder.bottom,
+  ].join(", ");
 
   return (
     <Box aria-hidden="true" sx={{
@@ -47,9 +69,13 @@ function SurfacePreview({ surface, globalBlur, mode }) {
         backgroundColor: alpha(dark ? "#182941" : "#ffffff", surface.opacity),
         border: "1px solid",
         borderColor: alpha(dark ? "#b9d3ff" : "#5279b8", surface.style === "edge-lit" ? 0.42 : 0.18),
+        borderTopColor: edgeBorder.top,
+        borderLeftColor: edgeBorder.left,
+        borderRightColor: edgeBorder.right,
+        borderBottomColor: edgeBorder.bottom,
         backdropFilter: "blur(" + blur + "px) saturate(155%)",
         WebkitBackdropFilter: "blur(" + blur + "px) saturate(155%)",
-        boxShadow: shadow,
+        boxShadow: [shadow, directionalShadow].join(", "),
       }} />
       <Stack direction="row" spacing={0.55} sx={{
         position: "absolute", insetInlineStart: 18, top: "50%",
