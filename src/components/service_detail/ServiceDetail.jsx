@@ -111,6 +111,32 @@ function getServiceDetailGlassTokens(appearance, surfaceId, theme) {
   const background = config.style === "smoked"
     ? "linear-gradient(145deg, " + alpha(dark ? "#060d19" : "#dfe7f2", Math.min(0.9, opacity)) + ", " + paperFill + " 72%)"
     : "linear-gradient(145deg, " + highlight + " 0%, " + paperFill + " 54%, " + colorWash + " 100%)";
+  const edgeStrength = ({
+    frosted: 0.86,
+    floating: 1.04,
+    "edge-lit": 1.18,
+    smoked: 0.58,
+    layered: 1.08,
+    clear: 0.68,
+  })[config.style] || 1;
+  const edges = {
+    top: alpha(theme.palette.common.white, (dark ? 0.24 : 0.9) * edgeStrength),
+    left: alpha(dark ? theme.palette.primary.light : theme.palette.primary.main, (dark ? 0.2 : 0.34) * edgeStrength),
+    right: alpha(dark ? "#020817" : "#536783", (dark ? 0.42 : 0.17) * edgeStrength),
+    bottom: alpha(dark ? "#020817" : "#30445f", (dark ? 0.48 : 0.2) * edgeStrength),
+    shadow: [
+      "inset 0 1px 0 " + alpha(theme.palette.common.white, (dark ? 0.22 : 0.88) * edgeStrength),
+      "inset 1px 0 0 " + alpha(dark ? theme.palette.primary.light : theme.palette.common.white, (dark ? 0.16 : 0.62) * edgeStrength),
+      "inset -1px 0 0 " + alpha(dark ? "#020817" : "#536783", (dark ? 0.28 : 0.12) * edgeStrength),
+      "inset 0 -1px 0 " + alpha(dark ? "#020817" : "#30445f", (dark ? 0.34 : 0.15) * edgeStrength),
+    ].join(", "),
+    nestedShadow: [
+      "inset 0 1px 0 " + alpha(theme.palette.common.white, (dark ? 0.15 : 0.62) * edgeStrength),
+      "inset 1px 0 0 " + alpha(dark ? theme.palette.primary.light : theme.palette.common.white, (dark ? 0.1 : 0.38) * edgeStrength),
+      "inset -1px 0 0 " + alpha(dark ? "#020817" : "#536783", (dark ? 0.17 : 0.08) * edgeStrength),
+      "inset 0 -1px 0 " + alpha(dark ? "#020817" : "#30445f", (dark ? 0.2 : 0.1) * edgeStrength),
+    ].join(", "),
+  };
 
   return {
     blur: (config.blur == null ? appearance.blur : config.blur) + "px",
@@ -118,6 +144,7 @@ function getServiceDetailGlassTokens(appearance, surfaceId, theme) {
     saturation: preset.saturation + "%",
     background,
     border: alpha(config.style === "edge-lit" ? theme.palette.primary.main : theme.palette.text.primary, preset.border),
+    edges,
     // Inset-only reflections stay inside the card; no diffuse exterior halo.
     shadow: SERVICE_DETAIL_GLASS_SHADOWS(dark)[preset.shadow],
   };
@@ -1926,22 +1953,28 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
         pb: { xs: 9, md: 2 },
         "& > header": {
           background: `${navbarGlass.background} !important`,
-          borderBottomColor: `${navbarGlass.border} !important`,
+          borderTop: "1px solid " + navbarGlass.edges.top,
+          borderLeftColor: navbarGlass.edges.left,
+          borderRightColor: navbarGlass.edges.right,
+          borderBottomColor: navbarGlass.edges.bottom,
           backdropFilter: `blur(${navbarGlass.blur}) saturate(${navbarGlass.saturation}) !important`,
           WebkitBackdropFilter: `blur(${navbarGlass.blur}) saturate(${navbarGlass.saturation}) !important`,
-          boxShadow: navbarGlass.shadow,
+          boxShadow: navbarGlass.shadow + ", " + navbarGlass.edges.shadow,
         },
         "&&& .MuiPaper-root:not([data-service-detail-glass-exempt='true'])": {
           borderRadius: `${detailGlass.radius} !important`,
           background: `${detailGlass.background} !important`,
           backgroundClip: "padding-box",
           borderColor: `${detailGlass.border} !important`,
-          // This surface uses one material layer: no backdrop sampling here;
-          // the inset highlight is clipped to the card's own rounded boundary.
+          borderTopColor: `${detailGlass.edges.top} !important`,
+          borderLeftColor: `${detailGlass.edges.left} !important`,
+          borderRightColor: `${detailGlass.edges.right} !important`,
+          borderBottomColor: `${detailGlass.edges.bottom} !important`,
+          // Directional bevel highlights stay inset and clipped to this card.
           backdropFilter: "none !important",
           WebkitBackdropFilter: "none !important",
           filter: "none !important",
-          boxShadow: `${detailGlass.shadow} !important`,
+          boxShadow: `${detailGlass.shadow}, ${detailGlass.edges.shadow} !important`,
           isolation: "isolate",
           overflow: "hidden",
           contain: "paint",
@@ -1967,7 +2000,11 @@ export default function ServiceDetail({ themeMode = "system", onThemeModeChange 
           borderRadius: `max(8px, calc(${detailGlass.radius} * 0.72)) !important`,
           backgroundClip: "padding-box",
           isolation: "isolate",
-          boxShadow: "none !important",
+          boxShadow: `${detailGlass.edges.nestedShadow} !important`,
+          borderTopColor: `${detailGlass.edges.top} !important`,
+          borderLeftColor: `${detailGlass.edges.left} !important`,
+          borderRightColor: `${detailGlass.edges.right} !important`,
+          borderBottomColor: `${detailGlass.edges.bottom} !important`,
           backgroundImage: "none !important",
         },
       }}
