@@ -95,15 +95,16 @@ function getDashboardAppearanceCssVariables(appearance, theme) {
       layered: 1.08,
       clear: 0.68,
     })[config.style] || 1;
-    const edgeTop = alpha(theme.palette.common.white, (dark ? 0.24 : 0.9) * edgeStrength);
-    const edgeLeft = alpha(dark ? theme.palette.primary.light : theme.palette.primary.main, (dark ? 0.2 : 0.34) * edgeStrength);
-    const edgeRight = alpha(dark ? "#020817" : "#536783", (dark ? 0.42 : 0.17) * edgeStrength);
-    const edgeBottom = alpha(dark ? "#020817" : "#30445f", (dark ? 0.48 : 0.2) * edgeStrength);
+    const edgeOpacity = (value) => Math.min(0.96, value * edgeStrength);
+    const edgeTop = alpha(theme.palette.common.white, edgeOpacity(dark ? 0.24 : 0.9));
+    const edgeLeft = alpha(dark ? theme.palette.primary.light : theme.palette.primary.main, edgeOpacity(dark ? 0.2 : 0.34));
+    const edgeRight = alpha(dark ? "#020817" : "#536783", edgeOpacity(dark ? 0.42 : 0.17));
+    const edgeBottom = alpha(dark ? "#020817" : "#30445f", edgeOpacity(dark ? 0.48 : 0.2));
     const edgeShadow = [
-      "inset 0 1px 0 " + alpha(theme.palette.common.white, (dark ? 0.22 : 0.88) * edgeStrength),
-      "inset 1px 0 0 " + alpha(dark ? theme.palette.primary.light : theme.palette.common.white, (dark ? 0.16 : 0.62) * edgeStrength),
-      "inset -1px 0 0 " + alpha(dark ? "#020817" : "#536783", (dark ? 0.28 : 0.12) * edgeStrength),
-      "inset 0 -1px 0 " + alpha(dark ? "#020817" : "#30445f", (dark ? 0.34 : 0.15) * edgeStrength),
+      "inset 0 1px 0 " + alpha(theme.palette.common.white, edgeOpacity(dark ? 0.22 : 0.88)),
+      "inset 1px 0 0 " + alpha(dark ? theme.palette.primary.light : theme.palette.common.white, edgeOpacity(dark ? 0.16 : 0.62)),
+      "inset -1px 0 0 " + alpha(dark ? "#020817" : "#536783", edgeOpacity(dark ? 0.28 : 0.12)),
+      "inset 0 -1px 0 " + alpha(dark ? "#020817" : "#30445f", edgeOpacity(dark ? 0.34 : 0.15)),
     ].join(", ");
     const prefix = "--dashboard-" + definition.id;
     variables[prefix + "-blur"] = (config.blur == null ? appearance.blur : config.blur) + "px";
