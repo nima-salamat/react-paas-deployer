@@ -501,7 +501,7 @@ export default function GlobalServiceControls({
           </Button>
         ) : null}
         <Tooltip title={t("Hold for 1.25 seconds to stop")}>
-          <span>
+          <Box component="span" sx={{ display: "inline-flex" }}>
             <Box
               sx={{
                 width: 48,
@@ -539,7 +539,7 @@ export default function GlobalServiceControls({
                 <StopIcon />
               </IconButton>
             </Box>
-          </span>
+          </Box>
         </Tooltip>
         <Button
           variant="outlined"
