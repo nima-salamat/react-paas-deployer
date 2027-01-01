@@ -1211,6 +1211,7 @@ test("every Service Detail workspace keeps its main panels compact on desktop", 
   const logPanel = read("src/components/service_detail/components/LogPanel.jsx");
   const settings = read("src/components/service_detail/components/SettingsPanel.jsx");
   const sharing = read("src/components/service_detail/components/ServiceSharingPanel.jsx");
+  const share = read("src/components/service/services/ShareServiceDialog.jsx");
   const shell = read("src/components/service_detail/components/ShellPanel.jsx");
 
   assert.ok(create.includes('canCreateDeploy ? "minmax(250px, .72fr)'));
