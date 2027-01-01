@@ -87,13 +87,35 @@ function getDashboardAppearanceCssVariables(appearance, theme) {
       ? "linear-gradient(145deg, " + alpha(dark ? "#060d19" : "#dfe7f2", Math.min(0.9, opacity)) + ", " + paperFill + " 72%)"
       : "linear-gradient(145deg, " + highlight + " 0%, " + paperFill + " 54%, " + colorWash + " 100%)";
     const border = alpha(config.style === "edge-lit" ? theme.palette.primary.main : theme.palette.text.primary, preset.border);
+    const edgeStrength = ({
+      frosted: 0.86,
+      floating: 1.04,
+      "edge-lit": 1.18,
+      smoked: 0.58,
+      layered: 1.08,
+      clear: 0.68,
+    })[config.style] || 1;
+    const edgeTop = alpha(theme.palette.common.white, (dark ? 0.24 : 0.9) * edgeStrength);
+    const edgeLeft = alpha(dark ? theme.palette.primary.light : theme.palette.primary.main, (dark ? 0.2 : 0.34) * edgeStrength);
+    const edgeRight = alpha(dark ? "#020817" : "#536783", (dark ? 0.42 : 0.17) * edgeStrength);
+    const edgeBottom = alpha(dark ? "#020817" : "#30445f", (dark ? 0.48 : 0.2) * edgeStrength);
+    const edgeShadow = [
+      "inset 0 1px 0 " + alpha(theme.palette.common.white, (dark ? 0.22 : 0.88) * edgeStrength),
+      "inset 1px 0 0 " + alpha(dark ? theme.palette.primary.light : theme.palette.common.white, (dark ? 0.16 : 0.62) * edgeStrength),
+      "inset -1px 0 0 " + alpha(dark ? "#020817" : "#536783", (dark ? 0.28 : 0.12) * edgeStrength),
+      "inset 0 -1px 0 " + alpha(dark ? "#020817" : "#30445f", (dark ? 0.34 : 0.15) * edgeStrength),
+    ].join(", ");
     const prefix = "--dashboard-" + definition.id;
     variables[prefix + "-blur"] = (config.blur == null ? appearance.blur : config.blur) + "px";
     variables[prefix + "-radius"] = config.radius + "px";
     variables[prefix + "-saturation"] = preset.saturation + "%";
     variables[prefix + "-background"] = background;
     variables[prefix + "-border"] = border;
-    variables[prefix + "-shadow"] = shadows[preset.shadow];
+    variables[prefix + "-edge-top"] = edgeTop;
+    variables[prefix + "-edge-left"] = edgeLeft;
+    variables[prefix + "-edge-right"] = edgeRight;
+    variables[prefix + "-edge-bottom"] = edgeBottom;
+    variables[prefix + "-shadow"] = [shadows[preset.shadow], edgeShadow].filter(Boolean).join(", ");
   }
   return variables;
 }
@@ -123,6 +145,10 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     borderColor: "var(--dashboard-navbar-border) !important",
     backdropFilter: "blur(var(--dashboard-navbar-blur)) saturate(var(--dashboard-navbar-saturation)) !important",
     WebkitBackdropFilter: "blur(var(--dashboard-navbar-blur)) saturate(var(--dashboard-navbar-saturation)) !important",
+    borderTopColor: "var(--dashboard-navbar-edge-top) !important",
+    borderLeftColor: "var(--dashboard-navbar-edge-left) !important",
+    borderRightColor: "var(--dashboard-navbar-edge-right) !important",
+    borderBottomColor: "var(--dashboard-navbar-edge-bottom) !important",
     boxShadow: "var(--dashboard-navbar-shadow) !important",
   },
   '[data-dashboard-surface-host="menu-bar"]::before, .MuiDrawer-paper[data-dashboard-surface-host="menu-bar"]::before': {
@@ -133,6 +159,10 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     borderRadius: "var(--dashboard-menu-bar-radius) !important",
     background: "var(--dashboard-menu-bar-background) !important",
     border: "1px solid var(--dashboard-menu-bar-border) !important",
+    borderTopColor: "var(--dashboard-menu-bar-edge-top) !important",
+    borderLeftColor: "var(--dashboard-menu-bar-edge-left) !important",
+    borderRightColor: "var(--dashboard-menu-bar-edge-right) !important",
+    borderBottomColor: "var(--dashboard-menu-bar-edge-bottom) !important",
     backdropFilter: "blur(var(--dashboard-menu-bar-blur)) saturate(var(--dashboard-menu-bar-saturation)) !important",
     WebkitBackdropFilter: "blur(var(--dashboard-menu-bar-blur)) saturate(var(--dashboard-menu-bar-saturation)) !important",
     boxShadow: "var(--dashboard-menu-bar-shadow) !important",
@@ -141,6 +171,10 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
   '[data-dashboard-surface="nav-item"].Mui-selected': {
     background: "var(--dashboard-nav-item-background) !important",
     borderColor: "var(--dashboard-nav-item-border) !important",
+    borderTopColor: "var(--dashboard-nav-item-edge-top) !important",
+    borderLeftColor: "var(--dashboard-nav-item-edge-left) !important",
+    borderRightColor: "var(--dashboard-nav-item-edge-right) !important",
+    borderBottomColor: "var(--dashboard-nav-item-edge-bottom) !important",
     boxShadow: "var(--dashboard-nav-item-shadow) !important",
     backdropFilter: "blur(var(--dashboard-nav-item-blur)) saturate(var(--dashboard-nav-item-saturation)) !important",
     WebkitBackdropFilter: "blur(var(--dashboard-nav-item-blur)) saturate(var(--dashboard-nav-item-saturation)) !important",
@@ -156,6 +190,10 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     borderColor: "var(--dashboard-card-border) !important",
     backdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
     WebkitBackdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
+    borderTopColor: "var(--dashboard-card-edge-top) !important",
+    borderLeftColor: "var(--dashboard-card-edge-left) !important",
+    borderRightColor: "var(--dashboard-card-edge-right) !important",
+    borderBottomColor: "var(--dashboard-card-edge-bottom) !important",
     boxShadow: "var(--dashboard-card-shadow) !important",
   },
   '[data-dashboard-version="v1"] [data-dashboard-surface="ticket-panel"]': {
@@ -166,6 +204,10 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     borderRadius: "var(--dashboard-card-radius) !important",
     background: "var(--dashboard-card-background) !important",
     border: "1px solid var(--dashboard-card-border) !important",
+    borderTopColor: "var(--dashboard-card-edge-top) !important",
+    borderLeftColor: "var(--dashboard-card-edge-left) !important",
+    borderRightColor: "var(--dashboard-card-edge-right) !important",
+    borderBottomColor: "var(--dashboard-card-edge-bottom) !important",
     backdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
     WebkitBackdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
     boxShadow: "var(--dashboard-card-shadow) !important",
@@ -177,6 +219,10 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     backgroundClip: "padding-box",
     borderRadius: "18px !important",
     background: "var(--dashboard-card-background) !important",
+    borderTopColor: "var(--dashboard-card-edge-top) !important",
+    borderLeftColor: "var(--dashboard-card-edge-left) !important",
+    borderRightColor: "var(--dashboard-card-edge-right) !important",
+    borderBottomColor: "var(--dashboard-card-edge-bottom) !important",
     backdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
     WebkitBackdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation)) !important",
   },
@@ -187,6 +233,10 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
     borderRadius: "var(--dashboard-card-radius) !important",
     background: "var(--dashboard-card-background) !important",
     borderColor: "var(--dashboard-card-border) !important",
+    borderTopColor: "var(--dashboard-card-edge-top) !important",
+    borderLeftColor: "var(--dashboard-card-edge-left) !important",
+    borderRightColor: "var(--dashboard-card-edge-right) !important",
+    borderBottomColor: "var(--dashboard-card-edge-bottom) !important",
     boxShadow: "var(--dashboard-card-shadow) !important",
   },
   ...Object.fromEntries(DASHBOARD_SURFACES.filter(({ id }) => !["navbar", "menu-bar", "nav-item", "card"].includes(id)).map(({ id }) => [
@@ -199,6 +249,10 @@ const DASHBOARD_SURFACE_GLOBAL_STYLES = {
       borderRadius: "var(--dashboard-" + id + "-radius) !important",
       background: "var(--dashboard-" + id + "-background) !important",
       borderColor: "var(--dashboard-" + id + "-border) !important",
+      borderTopColor: "var(--dashboard-" + id + "-edge-top) !important",
+      borderLeftColor: "var(--dashboard-" + id + "-edge-left) !important",
+      borderRightColor: "var(--dashboard-" + id + "-edge-right) !important",
+      borderBottomColor: "var(--dashboard-" + id + "-edge-bottom) !important",
       backdropFilter: "blur(var(--dashboard-" + id + "-blur)) saturate(var(--dashboard-" + id + "-saturation)) !important",
       WebkitBackdropFilter: "blur(var(--dashboard-" + id + "-blur)) saturate(var(--dashboard-" + id + "-saturation)) !important",
       boxShadow: "var(--dashboard-" + id + "-shadow) !important",
@@ -807,6 +861,10 @@ export default function DashboardV1({ themeMode = "system", onThemeModeChange })
               overflow: "hidden",
               contain: "paint",
               borderColor: "var(--dashboard-card-border)",
+              borderTopColor: "var(--dashboard-card-edge-top)",
+              borderLeftColor: "var(--dashboard-card-edge-left)",
+              borderRightColor: "var(--dashboard-card-edge-right)",
+              borderBottomColor: "var(--dashboard-card-edge-bottom)",
               background: "var(--dashboard-card-background) !important",
               backdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation))",
               WebkitBackdropFilter: "blur(var(--dashboard-card-blur)) saturate(var(--dashboard-card-saturation))",
