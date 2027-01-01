@@ -4095,7 +4095,20 @@ Object.assign(fa, {
 Object.assign(fa, {
   "Selected day": "روز انتخاب‌شده",
   "Less": "کمتر",
-  "More": "بیشتر"
+  "More": "بیشتر",
+  "Browse months one at a time. Drag the calendar card to move through history.": "ماه‌ها را یکی‌یکی مرور کنید؛ برای جابه‌جایی در تاریخچه، کارت تقویم را بکشید.",
+  "Now": "اکنون",
+  "Previous month": "ماه قبل",
+  "Next month": "ماه بعد",
+  "Month overview": "نمای کلی ماه",
+  "Monthly": "ماهانه",
+  "Total consumption": "مجموع مصرف",
+  "Days with activity": "روزهای دارای مصرف",
+  "Daily average": "میانگین روزانه",
+  "Selected date": "تاریخ انتخاب‌شده",
+  "Clear selection": "لغو انتخاب",
+  "Select a day to see its details. Select it again to clear the selection.": "برای دیدن جزئیات یک روز را انتخاب کنید؛ با انتخاب دوباره، انتخاب لغو می‌شود.",
+  "Swipe the card to browse months": "برای مرور ماه‌ها، کارت را به چپ یا راست بکشید"
 });
 
 
