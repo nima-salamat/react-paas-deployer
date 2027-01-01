@@ -1,10 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Alert, Box, Button, Chip, Divider, Grid, IconButton, Paper, Skeleton,
   Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   ToggleButton, ToggleButtonGroup, Tooltip, Typography, alpha,
 } from "@mui/material";
 import { useTheme } from "@mui/material/styles";
+import { AnimatePresence, motion } from "framer-motion";
 import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalanceWalletOutlined";
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
@@ -451,10 +452,7 @@ export default function UsagePage() {
   const [selectedDate, setSelectedDate] = useState("");
   const [activeMonthKey, setActiveMonthKey] = useState("");
   const [visitedMonthKeys, setVisitedMonthKeys] = useState([]);
-  const [dragOffset, setDragOffset] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const dragStartRef = useRef(null);
-  const suppressCalendarClickRef = useRef(false);
+  const [swipeDirection, setSwipeDirection] = useState(-1);
   const [recentLimit, setRecentLimit] = useState(10);
   const [loadingMore, setLoadingMore] = useState(false);
 
@@ -618,50 +616,22 @@ export default function UsagePage() {
     setSelectedDate((current) => current === date ? "" : date);
   };
 
-  const handleCalendarPointerDown = (event) => {
-    if (event.isPrimary === false || (event.button !== undefined && event.button !== 0)) return;
-    dragStartRef.current = { x: event.clientX, y: event.clientY };
-    setIsDragging(true);
-    setDragOffset(0);
-  };
+  const handleCalendarDragEnd = (_, info) => {
+    const distance = info.offset.x;
+    const velocity = info.velocity.x;
+    const shouldTurn = Math.abs(distance) >= 18
+      || (Math.abs(velocity) >= 120 && Math.abs(distance) >= 7);
+    if (!shouldTurn) return;
 
-  const handleCalendarPointerMove = (event) => {
-    if (!dragStartRef.current) return;
-    const deltaX = event.clientX - dragStartRef.current.x;
-    const deltaY = event.clientY - dragStartRef.current.y;
-    if (Math.abs(deltaX) > 10 && Math.abs(deltaX) > Math.abs(deltaY) * 1.15) {
-      setDragOffset(Math.max(-96, Math.min(96, deltaX)));
-    }
-  };
+    const fingerDirection = Math.abs(distance) >= 7 ? Math.sign(distance) : Math.sign(velocity);
+    if (!fingerDirection) return;
+    const offset = fingerDirection < 0 ? (isRTL ? 1 : -1) : (isRTL ? -1 : 1);
+    const nextIndex = activeMonthIndex + offset;
+    if (nextIndex < 0 || nextIndex >= calendarMonths.length) return;
 
-  const handleCalendarPointerUp = (event) => {
-    if (!dragStartRef.current) return;
-    const deltaX = event.clientX - dragStartRef.current.x;
-    const deltaY = event.clientY - dragStartRef.current.y;
-    if (Math.abs(deltaX) > 56 && Math.abs(deltaX) > Math.abs(deltaY) * 1.15) {
-      suppressCalendarClickRef.current = true;
-      const offset = deltaX < 0 ? (isRTL ? 1 : -1) : (isRTL ? -1 : 1);
-      moveMonth(offset);
-      window.setTimeout(() => {
-        suppressCalendarClickRef.current = false;
-      }, 250);
-    }
-    dragStartRef.current = null;
-    setIsDragging(false);
-    setDragOffset(0);
-  };
-
-  const handleCalendarPointerCancel = () => {
-    dragStartRef.current = null;
-    setIsDragging(false);
-    setDragOffset(0);
-  };
-
-  const handleCalendarClickCapture = (event) => {
-    if (!suppressCalendarClickRef.current) return;
-    event.preventDefault();
-    event.stopPropagation();
-    suppressCalendarClickRef.current = false;
+    setSwipeDirection(offset);
+    setSelectedDate("");
+    setActiveMonthKey(calendarMonths[nextIndex].key);
   };
 
   return (
@@ -863,19 +833,11 @@ export default function UsagePage() {
                   </Stack>
 
                   <Box
-                    onPointerDown={handleCalendarPointerDown}
-                    onPointerMove={handleCalendarPointerMove}
-                    onPointerUp={handleCalendarPointerUp}
-                    onPointerCancel={handleCalendarPointerCancel}
-                    onClickCapture={handleCalendarClickCapture}
                     sx={{
                       position: "relative",
                       minWidth: 0,
                       pr: { xs: "24px", sm: "30px" },
                       pb: "13px",
-                      touchAction: "pan-y",
-                      userSelect: "none",
-                      cursor: isDragging ? "grabbing" : "grab",
                       overflow: "visible",
                     }}
                   >
@@ -918,25 +880,49 @@ export default function UsagePage() {
                       </Box>
                     ))}
 
-                    <Box
-                      sx={{
-                        position: "relative",
-                        zIndex: 5,
-                        transform: "translateX(" + dragOffset + "px) rotate(" + (dragOffset * 0.018) + "deg)",
-                        transition: isDragging ? "none" : "transform 180ms cubic-bezier(.2,.75,.25,1)",
-                      }}
-                    >
-                      <CalendarMonth
-                        month={activeMonth}
-                        locale={locale}
-                        weekDays={weekDays}
-                        maxDaily={maxDaily}
-                        selectedDate={selectedDate}
-                        onSelect={handleDateSelect}
-                        theme={theme}
-                        t={t}
-                      />
-                    </Box>
+                    <AnimatePresence initial={false} mode="popLayout">
+                      <motion.div
+                        key={activeMonth.key}
+                        drag="x"
+                        dragDirectionLock
+                        dragConstraints={{ left: 0, right: 0 }}
+                        dragElastic={0.22}
+                        dragMomentum={false}
+                        onDragEnd={handleCalendarDragEnd}
+                        initial={{
+                          x: swipeDirection < 0 ? 42 : -42,
+                          opacity: 0.55,
+                          rotate: swipeDirection < 0 ? 1.1 : -1.1,
+                          scale: 0.985,
+                        }}
+                        animate={{ x: 0, opacity: 1, rotate: 0, scale: 1 }}
+                        exit={{
+                          x: swipeDirection < 0 ? -68 : 68,
+                          opacity: 0,
+                          rotate: swipeDirection < 0 ? -1.8 : 1.8,
+                          scale: 0.98,
+                        }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 340,
+                          damping: 32,
+                          mass: 0.72,
+                        }}
+                        style={{ position: "relative", zIndex: 5, width: "100%", touchAction: "pan-y" }}
+                        whileDrag={{ scale: 0.985 }}
+                      >
+                        <CalendarMonth
+                          month={activeMonth}
+                          locale={locale}
+                          weekDays={weekDays}
+                          maxDaily={maxDaily}
+                          selectedDate={selectedDate}
+                          onSelect={handleDateSelect}
+                          theme={theme}
+                          t={t}
+                        />
+                      </motion.div>
+                    </AnimatePresence>
                   </Box>
 
                   <Stack
