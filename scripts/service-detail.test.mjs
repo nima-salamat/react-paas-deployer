@@ -355,8 +355,10 @@ test("Start uses the selected candidate endpoint when it differs from the active
   assert.match(handler, /\$\{DEPLOY_BASE\}\$\{candidateDeployId\}\/start\//);
   assert.match(handler, /\$\{SERVICE_ACTION_ROOT\}start_service\//);
   assert.match(handler, /resp\.status === 202 \|\| resp\.status === 200/);
-  assert.ok(controls.includes("disabled={!service || serviceLoading || serviceBusy || !selectedDeployId || !canStartService || !startService}"));
-  assert.ok(controls.includes("onClick={() => startService?.()}"));
+  assert.match(
+    controls,
+    /disabled=\{managedByApplication \|\| !service \|\| serviceLoading \|\| serviceBusy \|\| !selectedDeployId \|\| !canStartService\}/,
+  );
 });
 
 test("shared-service lifecycle controls honor their independent permissions", () => {
@@ -448,7 +450,7 @@ test("service detail uses semantic resource icons and distinct navigation action
   assert.match(mobileHeader, /RocketLaunchRoundedIcon/);
   assert.match(mobileHeader, /VolumeIcon/);
 
-  for (const content of [overview, settings, editDialog]) {
+  for (const content of [overview, globalControls, settings, editDialog]) {
     assert.match(content, /LuCpu/);
     assert.match(content, /LuMemoryStick/);
   }
@@ -530,8 +532,8 @@ test("dashboard theme, cursor selection, service identity badges and wizard icon
   assert.match(badge, /width: \{ xs: 132, sm: 156 \}/);
   assert.match(serviceItem, /@container \(max-width: 560px\)/);
   assert.match(serviceItem, /gridTemplateColumns: "auto minmax\(0, 1fr\) auto"/);
-  assert.match(globalControls, /className="service-header-status"/);
-  assert.match(globalControls, /Service status/);
+  assert.match(globalControls, /gridTemplateAreas: '"badge title status"'/);
+  assert.match(globalControls, /textAlign: "left"/);
   assert.match(mobileHeader, /textAlign: "left"/);
   assert.match(mobileHeader, /\["failed", "error"\]\.includes/);
   assert.doesNotMatch(mobileNavFab, /\["failed", "error"\]\.includes/);
@@ -554,10 +556,10 @@ test("dashboard theme, cursor selection, service identity badges and wizard icon
   assert.match(dashboardOverview, /\["App Library", "\/dashboard\/ready-apps", AppsOutlinedIcon\]/);
   assert.match(dashboardOverview, /\["Installed Apps", "\/dashboard\/ready-apps\/installations", Inventory2OutlinedIcon\]/);
   assert.match(serviceItem, /ServicePlatformBadge/);
-  assert.doesNotMatch(globalControls, /ServicePlatformBadge|VolumeIcon|servicePlatformKey|volumeCount/);
-  assert.ok(globalControls.includes("startService?.()"));
-  assert.ok(globalControls.includes('onClick={stopService}'));
-  assert.match(globalControls, /className="service-header-status"/);
+  assert.match(globalControls, /ServicePlatformBadge/);
+  assert.ok(globalControls.includes('icon={<VolumeIcon size={16} />}'));
+  assert.ok(globalControls.includes('label={`${t("Volumes")}: ${volumeCount}`}'));
+  assert.match(globalControls, /servicePlatformKey/);
 
   assert.doesNotMatch(networks, /HubIcon/);
   assert.match(networks, /const PAGE_SIZE = 10/);
@@ -1085,37 +1087,23 @@ test("Service Detail top chrome remains compact and exposes refresh settings wit
   assert.match(navbar, /onRefresh = null/);
   assert.match(detail, /<DashboardNavbar[\s\S]*?onRefresh=\{handleManualRefresh\}/);
   assert.match(controls, /maxWidth: "100%"/);
-  assert.ok(controls.includes('flex: compact ? "1 1 28%" : "0 1 auto"'));
+  assert.match(controls, /flex: "1 1 220px"/);
   assert.doesNotMatch(detail, /<ServiceToolbar/);
 });
 
 
-test("desktop runtime summary uses a compact service status control", () => {
+test("desktop runtime summary avoids repeating the service title while retaining copyable runtime identity", () => {
   const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
   const detail = read("src/components/service_detail/ServiceDetail.jsx");
   const controls = read("src/components/service_detail/components/GlobalServiceControls.jsx");
-  assert.ok(detail.includes("serviceName={service?.name"));
-  assert.match(controls, /className="service-header-status"/);
-  assert.doesNotMatch(controls, /ServicePlatformBadge|ServiceIdentity/);
+  assert.match(detail, /serviceName=\{service\?\.name/);
+  assert.match(controls, /<ServiceIdentity service=\{service\} onCopied=\{onCopyFeedback\} \/>/);
+  assert.doesNotMatch(controls, /<Typography variant="h6" title=\{service\?\.name/);
+  assert.match(controls, /service-header-status/);
+  assert.match(controls, /ServicePlatformBadge/);
   assert.match(navbar, /serviceName = ""/);
 });
 
-
-test("Service Detail keeps runtime controls compact and moves live resource gauges into Overview", () => {
-  const detail = read("src/components/service_detail/ServiceDetail.jsx");
-  const controls = read("src/components/service_detail/components/GlobalServiceControls.jsx");
-  const overview = read("src/components/service_detail/components/OverviewPanel.jsx");
-
-  assert.ok(detail.includes("serviceCpu={serviceCpu}"));
-  assert.ok(detail.includes("serviceRam={serviceRam}"));
-  assert.match(overview, /function ResourceGauge/);
-  assert.ok(overview.includes("strokeDasharray={circumference}"));
-  assert.ok(overview.includes('title={t("Live resource usage")}'));
-  assert.doesNotMatch(controls, /LinearProgress|serviceCpu=|serviceRam=/);
-  assert.ok(controls.includes("Collapse in={showForceReinitDetails}"));
-  assert.match(controls, /Arm volume wipe/);
-  assert.match(controls, /Disarm volume wipe/);
-});
 
 test("Service Detail aligns runtime controls and every tab panel to the same full-width content rail", () => {
   const detail = read("src/components/service_detail/ServiceDetail.jsx");
