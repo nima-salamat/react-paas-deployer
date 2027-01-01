@@ -55,10 +55,7 @@ import ShellXterm from "./ShellXterm";
 
 const HISTORY_LIMIT = 500;
 const COMMAND_HISTORY_LIMIT = 100;
-const TERMINAL_HEIGHT = {
-  xs: "min(58vh, 440px)",
-  md: "clamp(360px, calc(100dvh - 400px), 680px)",
-};
+const TERMINAL_HEIGHT = { xs: 560, md: 700 };
 const MONO = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, \"Liberation Mono\", \"Courier New\", monospace";
 
 const SHELL_SNIPPETS = {

@@ -39,50 +39,42 @@ export default function TabSidebar({
           // The fixed Service Detail navbar ends at ~76px on desktop.
           // Keep section navigation below it while the page scrolls.
           top: 92,
-          width: "100%",
-          borderRadius: 2.25,
+          borderRadius: 2.5,
           border: "1px solid",
           borderColor: "divider",
-          maxHeight: "none",
-          overflow: "hidden",
-          zIndex: 5,
+          maxHeight: "calc(100dvh - 108px)",
+          overflow: "auto",
           backgroundImage: (theme) =>
             theme.palette.mode === "dark"
               ? "linear-gradient(180deg, #0f172a, #1e293b)"
               : "linear-gradient(180deg, #ffffff, #f8fafc)",
         }}
       >
-        <Box sx={{ px: { xs: 0.5, sm: 0.75 }, py: 0.4 }}>
+        <Box sx={{ p: 1.5 }}>
           <Tabs
-            orientation="horizontal"
+            orientation="vertical"
             value={activeTab}
             onChange={(event, value) => setActiveTab(value)}
-            variant="scrollable"
-            scrollButtons="auto"
-            allowScrollButtonsMobile
+            variant="fullWidth"
             sx={{
-              minHeight: 40,
-              "& .MuiTabs-scroller": { overflowX: "auto !important" },
+              minHeight: 0,
               "& .MuiTabs-indicator": {
-                height: 2.5,
-                borderRadius: "3px 3px 0 0",
+                left: 0,
+                width: 3,
+                borderRadius: "0 4px 4px 0",
               },
               "& .MuiTab-root": {
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
-                textAlign: "center",
-                py: 0.8,
-                px: { xs: 1.1, sm: 1.6 },
-                minWidth: "max-content",
-                minHeight: 40,
+                alignItems: "flex-start",
+                textAlign: "left",
+                py: 1.25,
+                px: 1.75,
+                minHeight: 48,
                 borderRadius: 1.5,
-                mb: 0,
+                mb: 0.5,
                 textTransform: "none",
-                fontWeight: 650,
-                fontSize: 13,
+                fontWeight: 600,
+                fontSize: 14,
                 color: "text.secondary",
-                "& .MuiTab-iconWrapper": { mr: 0.7, mb: "0 !important" },
                 "&.Mui-selected": {
                   color: "primary.main",
                   bgcolor: (theme) =>

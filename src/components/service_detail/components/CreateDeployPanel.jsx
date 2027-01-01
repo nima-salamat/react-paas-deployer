@@ -261,7 +261,7 @@ export default function CreateDeployPanel({
           xs: "1fr",
           sm: "repeat(2, minmax(0, 1fr))",
         },
-        gap: { xs: 1.1, sm: 1.35 },
+        gap: { xs: 1.5, sm: 2 },
         maxWidth: "100%",
       }}
     >
@@ -315,37 +315,13 @@ export default function CreateDeployPanel({
 
   return (
     <TranslatedTextTree>
-    <Stack
-      spacing={0}
-      sx={{
-        maxWidth: "100%",
-        width: "100%",
-        minWidth: 0,
-        display: "grid",
-        gridTemplateColumns: {
-          xs: "minmax(0, 1fr)",
-          lg: canCreateDeploy ? "minmax(250px, .72fr) minmax(0, 1.8fr)" : "minmax(0, 1fr)",
-        },
-        gap: { xs: 1.1, md: 1.35 },
-        alignItems: "start",
-        "& .service-deploy-create-card": {
-          gridColumn: { xs: "1 / -1", lg: "1" },
-          position: { lg: "sticky" },
-          top: { lg: 104 },
-        },
-        "& .service-deploy-list-card": {
-          gridColumn: { xs: "1 / -1", lg: canCreateDeploy ? "2" : "1 / -1" },
-          minWidth: 0,
-        },
-      }}
-    >
+    <Stack spacing={2.5} sx={{ maxWidth: "100%", width: "100%", minWidth: 0 }}>
 
       {canCreateDeploy ? (
         <Paper
-          className="service-deploy-create-card"
           elevation={0}
           sx={{
-            p: { xs: 1.25, sm: 1.5 },
+            p: { xs: 1.75, sm: 2.25 },
             borderRadius: 2.5,
             border: "1px solid",
             borderColor: "divider",
@@ -358,7 +334,7 @@ export default function CreateDeployPanel({
             direction={{ xs: "column", sm: "row" }}
             alignItems={{ xs: "stretch", sm: "center" }}
             justifyContent="space-between"
-            spacing={1}
+            spacing={1.5}
           >
             <Box sx={{ minWidth: 0 }}>
               <Typography variant="h6" sx={{ fontWeight: 850, lineHeight: 1.25 }}>
@@ -388,7 +364,7 @@ export default function CreateDeployPanel({
         fullScreen={isMobile}
         PaperProps={{ sx: { borderRadius: { xs: 0, sm: 3 }, maxHeight: { sm: "min(92vh, 900px)" }, overflow: "hidden" } }}
       >
-        <DialogTitle sx={{ px: { xs: 1.5, sm: 2.25 }, pt: 1.5, pb: 1 }}>
+        <DialogTitle sx={{ px: { xs: 2, sm: 3 }, pt: 2.25, pb: 1.5 }}>
           <Stack direction="row" alignItems="center" spacing={1.25}>
             <Box sx={{ width: 38, height: 38, borderRadius: 2, display: "grid", placeItems: "center", bgcolor: editingDeployId ? "warning.light" : "primary.main", color: editingDeployId ? "warning.contrastText" : "primary.contrastText", flexShrink: 0 }}>
               {editingDeployId ? <EditIcon fontSize="small" /> : <AddIcon fontSize="small" />}
@@ -403,12 +379,12 @@ export default function CreateDeployPanel({
             </Box>
             <IconButton onClick={closeWizard} size="small" aria-label={t("Close wizard")}><CloseRoundedIcon /></IconButton>
           </Stack>
-          <Stepper activeStep={wizardStep} alternativeLabel sx={{ mt: 1.5, "& .MuiStepLabel-label": { fontSize: { xs: 10.5, sm: 12 }, mt: 0.6, fontWeight: 700 }, "& .MuiStepIcon-root": { fontSize: 22 }, "& .MuiStepConnector-line": { borderColor: "divider" } }}>
+          <Stepper activeStep={wizardStep} alternativeLabel sx={{ mt: 2.25, "& .MuiStepLabel-label": { fontSize: { xs: 10.5, sm: 12 }, mt: 0.6, fontWeight: 700 }, "& .MuiStepIcon-root": { fontSize: 22 }, "& .MuiStepConnector-line": { borderColor: "divider" } }}>
             {["Details", "Configure", "Review"].map((label) => <Step key={label}><StepLabel>{t(label)}</StepLabel></Step>)}
           </Stepper>
         </DialogTitle>
 
-        <DialogContent dividers sx={{ px: { xs: 1.5, sm: 2.25 }, py: 1.5, overflowY: "auto" }}>
+        <DialogContent dividers sx={{ px: { xs: 2, sm: 3 }, py: 2.25, overflowY: "auto" }}>
           <Box component="form" className="create-deploy-form" onSubmit={handleWizardSubmit}>
             <Box sx={{ display: wizardStep === 0 ? "block" : "none" }}>
           <TextField
@@ -422,7 +398,7 @@ export default function CreateDeployPanel({
                 : setName(e.target.value)
             }
             helperText="At least 4 characters."
-            sx={{ mb: 1 }}
+            sx={{ mb: 1.5 }}
           />
 
           <TextField
@@ -435,10 +411,10 @@ export default function CreateDeployPanel({
                 ? setEditData((d) => ({ ...d, version: e.target.value }))
                 : setVersion(e.target.value)
             }
-            sx={{ mb: 1 }}
+            sx={{ mb: 1.5 }}
           />
 
-          <Box sx={{ mb: 1 }}>
+          <Box sx={{ mb: 1.5 }}>
             <Typography
               variant="caption"
               color="text.secondary"
@@ -500,11 +476,11 @@ export default function CreateDeployPanel({
 
             <Box sx={{ display: wizardStep === 1 ? "block" : "none" }}>
           {isDb ? (
-            <Box sx={{ mb: 1 }}>
+            <Box sx={{ mb: 1.5 }}>
               <Typography
                 variant="caption"
                 color="text.secondary"
-                sx={{ display: "block", mb: 0.85 }}
+                sx={{ display: "block", mb: 1.25 }}
               >
                 DB credentials are stored in the deployment configuration. After
                 changing supported values, a new immutable revision is saved;
@@ -540,7 +516,7 @@ export default function CreateDeployPanel({
                 sx={{
                   display: "grid",
                   gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-                  gap: 1,
+                  gap: 1.5,
                 }}
               >
                 {["username", "password", "root_password", "database", "port"].map(
@@ -592,7 +568,7 @@ export default function CreateDeployPanel({
                 helperText={editingDeployId
                   ? "Only non-secret environment settings can be changed here. Database credentials must use the supported fields above."
                   : undefined}
-                sx={{ mt: 1 }}
+                sx={{ mt: 1.5 }}
                 value={
                   editingDeployId
                     ? editDbFields.env || ""
@@ -714,14 +690,14 @@ export default function CreateDeployPanel({
               {/* Inspect result banner — shows detected platform/framework
                   and offers to apply the suggested config JSON. */}
               {inspectError && (
-                <Alert severity="warning" sx={{ mb: 1 }} onClose={() => setInspectError(null)}>
+                <Alert severity="warning" sx={{ mb: 1.5 }} onClose={() => setInspectError(null)}>
                   {t(inspectError)}
                 </Alert>
               )}
               {inspectResult && (
                 <Alert
                   severity="success"
-                  sx={{ mb: 1 }}
+                  sx={{ mb: 1.5 }}
                   onClose={() => setInspectResult(null)}
                   action={
                     <Button
@@ -863,10 +839,9 @@ export default function CreateDeployPanel({
 
       {/* Deploys list */}
       <Paper
-        className="service-deploy-list-card"
         elevation={0}
         sx={{
-          p: { xs: 1.25, sm: 1.5 },
+          p: { xs: 2, sm: 2.5 },
           borderRadius: 2.5,
           border: "1px solid",
           borderColor: "divider",
@@ -879,7 +854,7 @@ export default function CreateDeployPanel({
             alignItems: "center",
             gap: 1,
             flexWrap: "wrap",
-            mb: 1.15,
+            mb: 2,
           }}
         >
           <Box>
@@ -917,7 +892,7 @@ export default function CreateDeployPanel({
             display: "flex",
             justifyContent: "center",
             gap: 1.5,
-            mt: 1.25,
+            mt: 2.5,
             flexWrap: "wrap",
             alignItems: "center",
           }}

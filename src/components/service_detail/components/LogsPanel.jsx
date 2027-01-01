@@ -37,19 +37,7 @@ export default function LogsPanel({
 
   return (
     <TranslatedTextTree>
-    <Stack
-      spacing={0}
-      sx={{
-        maxWidth: "100%",
-        width: "100%",
-        minWidth: 0,
-        display: "grid",
-        gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "repeat(2, minmax(0, 1fr))" },
-        gap: { xs: 1.1, md: 1.25 },
-        alignItems: "stretch",
-        "& > *": { minWidth: 0, height: "100%" },
-      }}
-    >
+    <Stack spacing={2.5} sx={{ maxWidth: "100%", width: "100%", minWidth: 0 }}>
       <LogPanel
         title={t("Service logs")}
         subtitle={t("Live stream + retained history")}
@@ -98,11 +86,7 @@ export default function LogsPanel({
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 1.1, sm: 1.3 },
-          height: "100%",
-          display: "flex",
-          flexDirection: "column",
-          minWidth: 0,
+          p: { xs: 1.5, sm: 2.25 },
           borderRadius: 2.5,
           border: "1px solid",
           borderColor: "divider",
@@ -117,7 +101,7 @@ export default function LogsPanel({
           spacing={1.25}
           justifyContent="space-between"
           alignItems={{ xs: "stretch", sm: "center" }}
-          sx={{ mb: 1.1 }}
+          sx={{ mb: 1.75 }}
         >
           <Box sx={{ minWidth: 0 }}>
             <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" useFlexGap>

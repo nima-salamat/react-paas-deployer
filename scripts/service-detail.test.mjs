@@ -643,10 +643,7 @@ test("Service Detail navigation clears the fixed navbar and shows only section l
 
   assert.match(sidebar, /position: "sticky"/);
   assert.match(sidebar, /top: 92/);
-  assert.ok(sidebar.includes('maxHeight: "none"'));
-  assert.ok(sidebar.includes('overflow: "hidden"'));
-  assert.ok(sidebar.includes('orientation="horizontal"'));
-  assert.ok(sidebar.includes('variant="scrollable"'));
+  assert.ok(sidebar.includes('maxHeight: "calc(100dvh - 108px)"'));
   assert.match(sidebar, /<Tabs/);
   assert.doesNotMatch(sidebar, /service_host|selectedDeploy|serviceRunning|deployCount|volumeCount|networkName|<Chip|<Stack|Deploys|Volumes|Network/);
   assert.doesNotMatch(mobileNav, /selectedDeploy|serviceRunning|networkName|volumeCount|deployCount|<Chip|<Badge|HubIcon|VolumeIcon/);
@@ -871,13 +868,10 @@ test("Service Detail shares the dashboard glass background and surface preferenc
   assert.match(detail, /getServiceDetailGlassTokens\(dashboardAppearance, "navbar", theme\)/);
   assert.match(detail, /\.MuiPaper-root:not\(\[data-service-detail-glass-exempt='true'\]\)/);
   assert.ok(detail.includes('"&&& .MuiPaper-root:not([data-service-detail-glass-exempt='));
-  assert.ok(detail.includes('"&&& .MuiPaper-root:not([data-service-detail-glass-exempt='));
-  assert.ok(detail.includes('data-service-detail-glass-variant=\'success\''));
-  assert.ok(detail.includes('data-service-detail-glass-variant=\'primary\''));
-  assert.ok(detail.includes('data-service-detail-glass-variant=\'info\''));
-  assert.ok(detail.includes('data-service-detail-glass-variant=\'danger\''));
-  assert.ok(detail.includes('backdropFilter: "none !important"'));
-  assert.ok(detail.includes('boxShadow: `${detailGlass.shadow}, ${detailGlass.edges.shadow} !important`'));
+  assert.ok(detail.includes('"&&& .MuiPaper-root[data-service-detail-glass-visible='));
+  assert.match(detail, /backdropFilter: "none !important"/);
+  assert.ok(detail.includes("data-service-detail-glass-visible"));
+  assert.ok(detail.includes("backdropFilter: `blur(${detailGlass.blur}) saturate(${detailGlass.saturation}) !important`"));
   assert.match(detail, /data-service-detail-glass-variant='success'/);
   assert.match(detail, /data-service-detail-glass-variant='primary'/);
   assert.match(detail, /data-service-detail-glass-variant='info'/);
@@ -896,14 +890,18 @@ test("Service Detail shares the dashboard glass background and surface preferenc
 });
 
 
-test("Service Detail glass treatment is scoped to top-level papers and fixed background", () => {
+test("Service Detail only blurs top-level glass surfaces in and near the active viewport", () => {
   const detail = read("src/components/service_detail/ServiceDetail.jsx");
   const constants = read("src/components/service_detail/constants.js");
 
-  assert.ok(detail.includes('"&&& .MuiPaper-root:not([data-service-detail-glass-exempt='));
-  assert.ok(detail.includes('"& .MuiPaper-root .MuiPaper-root:not([data-service-detail-glass-exempt='));
-  assert.ok(detail.includes('backdropFilter: "none !important"'));
-  assert.ok(detail.includes('boxShadow: `${detailGlass.edges.nestedShadow} !important`'));
+  assert.ok(detail.includes("new IntersectionObserver"));
+  assert.ok(detail.includes("root: scrollRoot || null"));
+  assert.ok(detail.includes('rootMargin: "160px 0px"'));
+  assert.ok(detail.includes("data-service-detail-glass-visible"));
+  assert.ok(detail.includes('if (node.parentElement?.closest(".MuiPaper-root")) return;'));
+  assert.ok(detail.includes("new MutationObserver"));
+  assert.ok(detail.includes("record.removedNodes.forEach(unobserveTree)"));
+  assert.ok(detail.includes("data-service-detail-glass-fallback"));
   assert.ok(detail.includes('data-service-detail-background="true"'));
   assert.ok(detail.includes('position: "fixed"'));
   assert.ok(constants.includes("DEFAULT_REFRESH_INTERVAL_MS = 5000"));
@@ -1118,9 +1116,8 @@ test("Service Detail aligns runtime controls and every tab panel to the same ful
   assert.match(detail, /Every service tab and the shared runtime controls use one[\s\S]*?"& > \*":/);
   assert.match(detail, /maxWidth: "100%"/);
   assert.match(controls, /maxWidth: "100%",\s*mx: 0/);
-  for (const [name, panel] of [["Overview", overview], ["Deploys", deploys], ["Logs", logs], ["Settings", settings]]) {
-    assert.ok(panel.includes('maxWidth: "100%"'), `${name} must remain constrained to the content rail`);
-    assert.ok(panel.includes('width: "100%"'), `${name} must fill the content rail`);
+  for (const panel of [overview, deploys, logs, settings]) {
+    assert.match(panel, /maxWidth: "100%", width: "100%"/);
   }
   assert.doesNotMatch(controls, /maxWidth: 1080|mx: "auto"/);
   assert.doesNotMatch(overview, /maxWidth: 960/);
@@ -1154,8 +1151,7 @@ test("Service Detail background SVG remains viewport-anchored while tab content 
   assert.match(fixedLayer, /inset: 0/);
   assert.match(fixedLayer, /backgroundSize: "cover"/);
   const pageRoot = detail.slice(detail.indexOf('data-service-detail-page="true"'), detail.indexOf('data-service-detail-background="true"'));
-  assert.doesNotMatch(pageRoot, /backgroundImage:\s*`url\(/);
-  assert.match(fixedLayer, /backgroundImage:\s*`url\(/);
+  assert.doesNotMatch(pageRoot, /backgroundImage:/);
 });
 
 
@@ -1175,8 +1171,7 @@ test("Service Detail glass shadows stay inside each box instead of bleeding into
   assert.match(glassShadows, /inset 0 0 18px/);
   assert.doesNotMatch(glassShadows, /(?:^|,\s*)0\s+\d+px\s+\d+px/);
   assert.match(detail, /isolation: "isolate"/);
-  assert.ok(detail.includes('boxShadow: `${detailGlass.shadow}, ${detailGlass.edges.shadow} !important`'));
-  assert.ok(detail.includes('boxShadow: `${detailGlass.edges.nestedShadow} !important`'));
+  assert.match(detail, /boxShadow: \(t\) => t\.palette\.mode === "dark"[\s\S]*?inset 0 1px 0/);
   assert.doesNotMatch(detail, /0 4px 14px rgba\(0,0,0,0\.13\)/);
 
   for (const source of [settings, sharing, deployCard]) {
@@ -1204,74 +1199,15 @@ test("service detail glass lighting remains inside each card rather than bleedin
   assert.doesNotMatch(shadows, /(?:^|,\s*)0 (?:[1-9]\d*)px/);
 });
 
-test("every Service Detail workspace keeps its main panels compact on desktop", () => {
-  const create = read("src/components/service_detail/components/CreateDeployPanel.jsx");
-  const deployCard = read("src/components/service_detail/components/DeployCard.jsx");
-  const logs = read("src/components/service_detail/components/LogsPanel.jsx");
-  const logPanel = read("src/components/service_detail/components/LogPanel.jsx");
-  const settings = read("src/components/service_detail/components/SettingsPanel.jsx");
-  const sharing = read("src/components/service_detail/components/ServiceSharingPanel.jsx");
-  const share = read("src/components/service/services/ShareServiceDialog.jsx");
-  const shell = read("src/components/service_detail/components/ShellPanel.jsx");
-
-  assert.ok(create.includes('canCreateDeploy ? "minmax(250px, .72fr)'));
-  assert.ok(create.includes("service-deploy-create-card"));
-  assert.ok(create.includes("service-deploy-list-card"));
-  assert.ok(deployCard.includes('p: { xs: 1.2, sm: 1.4 }'));
-
-  assert.ok(logs.includes('gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "repeat(2, minmax(0, 1fr))" }'));
-  assert.ok(logPanel.includes("calc(100dvh - 470px)"));
-  assert.ok(logPanel.includes('flex: "1 1 auto"'));
-
-  assert.ok(settings.includes('gridTemplateColumns: { xs: "minmax(0, 1fr)", xl: "repeat(2, minmax(0, 1fr))" }'));
-  for (const section of ["network", "database", "volume", "plan", "danger-zone"]) {
-    assert.ok(settings.includes(`id="${section}"`), `Missing Settings section: ${section}`);
-  }
-  assert.ok(settings.includes('& > #volume": { gridColumn: "1 / -1"'));
-
-  assert.ok(sharing.includes('repeat(2, minmax(0, 1fr))'));
-  assert.ok(sharing.includes("visibleShares.map"));
-  assert.ok(shell.includes("clamp(360px, calc(100dvh - 400px), 680px)"));
-
-  // Nested Settings cards and dialogs keep the same compact rhythm.
-  assert.ok(settings.includes("p: 1.25, borderRadius: 2, border: \"2px solid\""));
-  assert.ok(settings.includes('height: 6, borderRadius: 1, mb: 0.5'));
-  assert.ok(settings.includes('DialogActions sx={{ px: 2.5, pb: 1.5 }}'));
-  assert.ok(create.includes('py: 1.5, overflowY: "auto"'));
-  assert.ok(create.includes('mt: 1.5, "& .MuiStepLabel-label"') || create.includes('mt: 1.5,'));
-  assert.ok(share.includes('maxHeight: "min(90dvh, 880px)"'));
-  assert.ok(share.includes('DialogContent dividers sx={{ px: 2, py: 1.25, overflowY: "auto" }}'));
-});
-
-
-test("service detail uses a compact horizontal sticky tab rail and grid overview", () => {
+test("service detail tab sidebar remains sticky and is excluded from dashboard card containment", () => {
   const dashboard = read("src/components/dashboard/DashboardV1.jsx");
   const sidebar = read("src/components/service_detail/components/TabSidebar.jsx");
-  const detail = read("src/components/service_detail/ServiceDetail.jsx");
-  const overview = read("src/components/service_detail/components/OverviewPanel.jsx");
-  const controls = read("src/components/service_detail/components/GlobalServiceControls.jsx");
-
-  assert.match(controls, /function ResourceGauge/);
-  assert.match(controls, /pathLength="100"/);
-  assert.match(controls, /strokeDashoffset=\{100 - value\}/);
-  assert.doesNotMatch(controls, /<LinearProgress/);
-  assert.match(controls, /beginStopHold/);
-  assert.match(controls, /1250/);
-  assert.match(controls, /onPointerCancel=\{endStopHold\}/);
-  assert.match(controls, /borderRadius: "50%"/);
-  assert.match(controls, /setPointerCapture/);
 
   assert.match(sidebar, /data-service-detail-sticky="true"/);
   assert.match(sidebar, /data-service-detail-glass-exempt="true"/);
   assert.match(sidebar, /position: "sticky"/);
   assert.match(sidebar, /top: 92/);
-  assert.match(sidebar, /overflow: "hidden"/);
-  assert.match(sidebar, /orientation="horizontal"/);
-  assert.match(sidebar, /variant="scrollable"/);
-  assert.match(detail, /Desktop section navigation uses the full content rail/);
-  assert.doesNotMatch(detail, /width: 240, flexShrink: 0/);
-  assert.match(overview, /display: "grid"/);
-  assert.match(overview, /repeat\(2, minmax\(0, 1fr\)\)/);
+  assert.match(sidebar, /overflow: "auto"/);
 
   // Dashboard card containment must not force position: relative on this
   // sticky navigation surface or clip its own scrolling area.

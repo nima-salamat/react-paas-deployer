@@ -75,14 +75,14 @@ function SectionHeader({ icon, title, subtitle, action }) {
         alignItems: "flex-start",
         gap: 1,
         flexWrap: "wrap",
-        mb: 1.2,
+        mb: 2,
       }}
     >
       <Box sx={{ display: "flex", alignItems: "center", gap: 1.25 }}>
         <Box
           sx={{
-            width: 32,
-            height: 32,
+            width: 36,
+            height: 36,
             borderRadius: 1.5,
             display: "grid",
             placeItems: "center",
@@ -120,7 +120,7 @@ function StorageQuotaBar({ storage }) {
   const color = pct >= 95 ? "error" : pct >= 80 ? "warning" : "primary";
 
   return (
-    <Paper variant="outlined" sx={{ p: 1.1, mb: 1.1, borderRadius: 2, borderColor: "divider" }}>
+    <Paper variant="outlined" sx={{ p: 1.5, mb: 2, borderRadius: 2, borderColor: "divider" }}>
       <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.75 }}>
         <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
           Plan storage quota
@@ -134,7 +134,7 @@ function StorageQuotaBar({ storage }) {
         variant="determinate"
         value={pct}
         color={color}
-        sx={{ height: 6, borderRadius: 1, mb: 0.5 }}
+        sx={{ height: 8, borderRadius: 1, mb: 0.75 }}
       />
       <Typography variant="caption" color="text.secondary">
         Remaining: <strong>{remaining.toLocaleString()} MB</strong>
@@ -157,7 +157,7 @@ function PlanCard({ plan, selected, isCurrent, onSelect, onClearSelection }) {
       data-service-detail-glass-variant={isCurrent ? "success" : selected ? "primary" : undefined}
       onClick={handleClick}
       sx={{
-        p: 1.25, borderRadius: 2, border: "2px solid", cursor: "pointer",
+        p: 2, borderRadius: 2, border: "2px solid", cursor: "pointer",
         borderColor: isCurrent ? "success.main" : selected ? "primary.main" : "divider",
         bgcolor: (t) =>
           isCurrent
@@ -174,7 +174,7 @@ function PlanCard({ plan, selected, isCurrent, onSelect, onClearSelection }) {
         },
       }}
     >
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 0.7 }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 1 }}>
         <Typography variant="subtitle1" sx={{ fontWeight: 800 }}>{plan.name || "Plan"}</Typography>
         {isCurrent ? (
           <Chip icon={<CheckCircleIcon sx={{ fontSize: 16 }} />} label={t("Current")} color="success" size="small" sx={{ fontWeight: 700, height: 24 }} />
@@ -182,12 +182,12 @@ function PlanCard({ plan, selected, isCurrent, onSelect, onClearSelection }) {
           <Radio checked={selected && !isCurrent} size="small" color="primary" sx={{ p: 0 }} />
         )}
       </Box>
-      <Stack direction="row" spacing={0.65} flexWrap="wrap" useFlexGap sx={{ mb: 0.85 }}>
+      <Stack direction="row" spacing={0.75} flexWrap="wrap" useFlexGap sx={{ mb: 1.25 }}>
         {plan.platform && <Chip label={plan.platform} size="small" variant="outlined" sx={{ height: 22, fontSize: 11 }} />}
         {plan.plan_type && <Chip label={plan.plan_type} size="small" variant="outlined" sx={{ height: 22, fontSize: 11 }} />}
         {plan.storage_type && <Chip label={plan.storage_type} size="small" variant="outlined" sx={{ height: 22, fontSize: 11 }} />}
       </Stack>
-      <Stack spacing={0.45}>
+      <Stack spacing={0.65}>
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.75, color: "text.secondary" }}>
           <LuCpu size={16} />
           <Typography variant="body2" color="text.secondary">
@@ -208,7 +208,7 @@ function PlanCard({ plan, selected, isCurrent, onSelect, onClearSelection }) {
         </Box>
       </Stack>
       {plan.price_per_hour != null && (
-        <Typography variant="body2" sx={{ mt: 0.8, fontWeight: 800, color: "primary.main" }}>
+        <Typography variant="body2" sx={{ mt: 1.25, fontWeight: 800, color: "primary.main" }}>
           {plan.price_per_hour} / hour
         </Typography>
       )}
@@ -223,7 +223,7 @@ function NetworkCard({ network, isAttached, onAttach, onDetach, loading }) {
       variant="outlined"
       data-service-detail-glass-variant={isAttached ? "info" : undefined}
       sx={{
-        p: 1.1, borderRadius: 2,
+        p: 1.5, borderRadius: 2,
         borderColor: isAttached ? "info.main" : "divider",
         bgcolor: (t) => isAttached
           ? t.palette.mode === "dark" ? "rgba(6,182,212,0.08)" : "rgba(6,182,212,0.05)"
@@ -285,7 +285,7 @@ function VolumeCard({
     <Paper
       variant="outlined"
       sx={{
-        p: 1.25,
+        p: 1.75,
         borderRadius: 2,
         borderColor: isAttached ? "success.main" : exceeds ? "error.light" : "divider",
         bgcolor: (t) =>
@@ -320,7 +320,7 @@ function VolumeCard({
               <Chip label={t("Exceeds quota")} size="small" color="error" sx={{ height: 20, fontSize: 11 }} />
             )}
           </Stack>
-          <Stack direction="row" spacing={1} sx={{ mt: 0.55 }} flexWrap="wrap" useFlexGap>
+          <Stack direction="row" spacing={1.5} sx={{ mt: 0.75 }} flexWrap="wrap" useFlexGap>
             {volume.size_mb != null && (
               <Typography variant="caption" color="text.secondary">
                 <strong>{volume.size_mb} MB</strong>
@@ -331,7 +331,7 @@ function VolumeCard({
             </Typography>
             <Chip label={mode} size="small" variant="outlined" sx={{ height: 18, fontSize: 10 }} />
           </Stack>
-          <Typography variant="caption" color="text.disabled" display="block" sx={{ mt: 0.35 }}>
+          <Typography variant="caption" color="text.disabled" display="block" sx={{ mt: 0.5 }}>
             Edit is allowed only if this volume is not yet provisioned in Docker.
           </Typography>
         </Box>
@@ -965,27 +965,7 @@ export default function SettingsPanel({
 
   return (
     <TranslatedTextTree>
-    <Stack
-      spacing={0}
-      sx={{
-        maxWidth: "100%",
-        width: "100%",
-        minWidth: 0,
-        display: "grid",
-        gridTemplateColumns: { xs: "minmax(0, 1fr)", xl: "repeat(2, minmax(0, 1fr))" },
-        columnGap: { xs: 1.1, xl: 1.35 },
-        rowGap: { xs: 1.1, xl: 1.35 },
-        alignItems: "start",
-        "& > .MuiAlert-root": { gridColumn: "1 / -1", mb: 0 },
-        "& > #network, & > #database": { gridColumn: "auto", minWidth: 0 },
-        "& > #volume": { gridColumn: "1 / -1", minWidth: 0 },
-        "& > #plan, & > #danger-zone": { gridColumn: { xs: "1 / -1", xl: "auto" }, minWidth: 0 },
-        "& .MuiInputBase-root": { fontSize: 13 },
-        "& .MuiFormHelperText-root": { mt: 0.35, fontSize: 11 },
-        "& .MuiButton-root": { minHeight: 32 },
-        "& .MuiChip-root": { height: 23 },
-      }}
-    >
+    <Stack spacing={2.5} sx={{ maxWidth: "100%", width: "100%", minWidth: 0 }}>
       {error && <Alert severity="error" sx={{ borderRadius: 2 }}>{t(error)}</Alert>}
       {volumeActionError ? (
         <Alert severity="error" sx={{ mb: 2, borderRadius: 2 }}>{t(volumeActionError)}</Alert>
@@ -993,7 +973,7 @@ export default function SettingsPanel({
       {successMessage && <Alert severity="success" sx={{ borderRadius: 2 }}>{t(successMessage)}</Alert>}
 
       {/* ═══════════════ NETWORK ═══════════════ */}
-      <Paper id="network" elevation={0} sx={{ scrollMarginTop: { xs: 12, md: 16 }, p: { xs: 1.2, sm: 1.5 }, borderRadius: 2.5, border: "1px solid", borderColor: "divider" }}>
+      <Paper id="network" elevation={0} sx={{ scrollMarginTop: { xs: 12, md: 16 }, p: { xs: 2, sm: 2.5 }, borderRadius: 2.5, border: "1px solid", borderColor: "divider" }}>
         <SectionHeader
           icon={<HubIcon fontSize="small" />}
           title={t("Network")}
@@ -1066,7 +1046,7 @@ export default function SettingsPanel({
       {!isDatabaseService ? (
         <>
       {/* ═══════════════ DATABASES ═══════════════ */}
-      <Paper id="database" elevation={0} sx={{ scrollMarginTop: { xs: 12, md: 16 }, p: { xs: 1.2, sm: 1.5 }, borderRadius: 2.5, border: "1px solid", borderColor: "divider" }}>
+      <Paper id="database" elevation={0} sx={{ scrollMarginTop: { xs: 12, md: 16 }, p: { xs: 2, sm: 2.5 }, borderRadius: 2.5, border: "1px solid", borderColor: "divider" }}>
         <SectionHeader
           icon={<LuDatabase size={18} />}
           title={t("Databases")}
@@ -1229,7 +1209,7 @@ export default function SettingsPanel({
         </>
       ) : null}
       {/* ═══════════════ VOLUMES ═══════════════ */}
-      <Paper id="volume" elevation={0} sx={{ scrollMarginTop: { xs: 12, md: 16 }, p: { xs: 1.2, sm: 1.5 }, borderRadius: 2.5, border: "1px solid", borderColor: "divider" }}>
+      <Paper id="volume" elevation={0} sx={{ scrollMarginTop: { xs: 12, md: 16 }, p: { xs: 2, sm: 2.5 }, borderRadius: 2.5, border: "1px solid", borderColor: "divider" }}>
         <SectionHeader
           icon={<VolumeIcon size={18} />}
           title={t("Volumes")}
@@ -1268,15 +1248,7 @@ export default function SettingsPanel({
             {t("No volumes mounted on this service.")}
           </Typography>
         ) : (
-          <Stack
-            spacing={0}
-            sx={{
-              mb: 1.25,
-              display: "grid",
-              gridTemplateColumns: { xs: "minmax(0, 1fr)", xl: "repeat(2, minmax(0, 1fr))" },
-              gap: 0.9,
-            }}
-          >
+          <Stack spacing={1} sx={{ mb: 2 }}>
             {mountedList.map((v) => (
               <VolumeCard
                 key={v.id ?? v.pk}
@@ -1312,14 +1284,7 @@ export default function SettingsPanel({
         </Button>
 
         <Collapse in={showAvailableVolumes}>
-          <Stack
-            spacing={0}
-            sx={{
-              display: "grid",
-              gridTemplateColumns: { xs: "minmax(0, 1fr)", xl: "repeat(2, minmax(0, 1fr))" },
-              gap: 0.9,
-            }}
-          >
+          <Stack spacing={1}>
             {unmountedList.length === 0 ? (
               <Typography variant="body2" color="text.secondary">
                 {t("No unmounted volumes. Create one with the New button.")}
@@ -1353,7 +1318,7 @@ export default function SettingsPanel({
       </Paper>
 
       {/* ═══════════════ PLAN ═══════════════ */}
-      <Paper id="plan" elevation={0} sx={{ scrollMarginTop: { xs: 12, md: 16 }, p: { xs: 1.2, sm: 1.5 }, borderRadius: 2.5, border: "1px solid", borderColor: "divider" }}>
+      <Paper id="plan" elevation={0} sx={{ scrollMarginTop: { xs: 12, md: 16 }, p: { xs: 2, sm: 2.5 }, borderRadius: 2.5, border: "1px solid", borderColor: "divider" }}>
         <SectionHeader
           icon={<SellOutlinedIcon fontSize="small" />}
           title={t("Plan")}
@@ -1471,7 +1436,7 @@ export default function SettingsPanel({
         elevation={0}
         sx={{
           scrollMarginTop: { xs: 12, md: 16 },
-          p: { xs: 1.2, sm: 1.5 },
+          p: { xs: 2, sm: 2.5 },
           borderRadius: 2.5,
           border: "1px solid",
           borderColor: "error.light",
@@ -1574,13 +1539,13 @@ export default function SettingsPanel({
       >
         <DialogTitle sx={{ fontWeight: 800 }}>{t("Create network")}</DialogTitle>
         <DialogContent>
-          <Stack spacing={1.1} sx={{ mt: 0.35 }}>
+          <Stack spacing={1.5} sx={{ mt: 0.5 }}>
             {createNetworkError ? <Alert severity="error" sx={{ borderRadius: 1.5 }}>{createNetworkError}</Alert> : null}
             <TextField autoFocus fullWidth size="small" label={t("Name")} value={newNetworkName} onChange={(e) => setNewNetworkName(e.target.value)} />
             <TextField fullWidth size="small" label={t("Description (optional)")} value={newNetworkDesc} onChange={(e) => setNewNetworkDesc(e.target.value)} multiline rows={2} />
           </Stack>
         </DialogContent>
-        <DialogActions sx={{ px: 2.5, pb: 1.5 }}>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={() => setCreateNetworkOpen(false)} disabled={creatingNetwork} sx={{ textTransform: "none" }}>{t("Cancel")}</Button>
           <Button variant="contained" onClick={handleCreateNetwork} disabled={!newNetworkName.trim() || creatingNetwork} sx={{ textTransform: "none", fontWeight: 700, borderRadius: 1.5 }}>
             {creatingNetwork ? "Creating..." : "Create"}
@@ -1597,7 +1562,7 @@ export default function SettingsPanel({
       >
         <DialogTitle sx={{ fontWeight: 800 }}>{t("Create volume")}</DialogTitle>
         <DialogContent>
-          <Stack spacing={1.1} sx={{ mt: 0.35 }}>
+          <Stack spacing={1.5} sx={{ mt: 0.5 }}>
             {storageNormalized && (
               <Alert severity="info" sx={{ borderRadius: 1.5 }}>
                 Remaining quota: <strong>{storageNormalized.remaining_mb.toLocaleString()} MB</strong>
@@ -1632,7 +1597,7 @@ export default function SettingsPanel({
             </TextField>
           </Stack>
         </DialogContent>
-        <DialogActions sx={{ px: 2.5, pb: 1.5 }}>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={() => setCreateVolumeOpen(false)} disabled={creatingVolume} sx={{ textTransform: "none" }}>{t("Cancel")}</Button>
           <Button
             variant="contained" onClick={handleCreateVolume}
@@ -1658,7 +1623,7 @@ export default function SettingsPanel({
       >
         <DialogTitle sx={{ fontWeight: 800 }}>{t("Edit volume")}</DialogTitle>
         <DialogContent>
-          <Stack spacing={1.1} sx={{ mt: 0.35 }}>
+          <Stack spacing={1.5} sx={{ mt: 0.5 }}>
             <Alert severity="info" sx={{ borderRadius: 1.5 }}>
               {t("Metadata can be changed only while this volume is")} <strong>{t("not")}</strong> {t("provisioned in Docker.")}
               After the first deploy, name/size/path/mode are locked.
@@ -1706,7 +1671,7 @@ export default function SettingsPanel({
             </TextField>
           </Stack>
         </DialogContent>
-        <DialogActions sx={{ px: 2.5, pb: 1.5 }}>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button
             onClick={() => setEditVolumeOpen(false)}
             disabled={editingVolumeSaving}
@@ -1744,7 +1709,7 @@ export default function SettingsPanel({
             Are you sure you want to delete <strong>"{deleteVolumeDialog.volume?.name}"</strong>? This action cannot be undone.
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ px: 2.5, pb: 1.5 }}>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={() => setDeleteVolumeDialog({ open: false, volume: null, loading: false })} disabled={deleteVolumeDialog.loading} sx={{ textTransform: "none" }}>
             Cancel
           </Button>
@@ -1773,7 +1738,7 @@ export default function SettingsPanel({
             After removal you can attach, detach, or edit volumes that are not yet provisioned in Docker.
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ px: 2.5, pb: 1.5 }}>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={() => setPurgeConfirmOpen(false)} disabled={purgeRuntimeLoading} sx={{ textTransform: "none" }}>
             Cancel
           </Button>
@@ -1817,7 +1782,7 @@ export default function SettingsPanel({
               : "Service is idle. After deletion you will be redirected to /service."}
           </Typography>
         </DialogContent>
-        <DialogActions sx={{ px: 2.5, pb: 1.5 }}>
+        <DialogActions sx={{ px: 3, pb: 2 }}>
           <Button onClick={() => setDeleteServiceConfirmOpen(false)} disabled={deleteServiceLoading} sx={{ textTransform: "none" }}>
             Cancel
           </Button>

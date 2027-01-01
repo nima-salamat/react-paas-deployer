@@ -273,7 +273,7 @@ const RULE_GROUPS = [
 function RulesGrid({ rules, onChange }) {
   return (    <TranslatedTextTree>
 
-    <Stack spacing={1}>
+    <Stack spacing={1.25}>
       <Alert severity="info" variant="outlined" sx={{ borderRadius: 1.5 }}>
         Start with a preset, then grant only the actions this recipient needs. Service deletion and ownership transfer are never shared.
       </Alert>
@@ -298,8 +298,8 @@ function RulesGrid({ rules, onChange }) {
             <AccordionSummary
               expandIcon={<ExpandMoreRoundedIcon />}
               sx={{
-                minHeight: 44,
-                "& .MuiAccordionSummary-content": { my: 0.75, alignItems: "center", gap: 0.75 },
+                minHeight: 48,
+                "& .MuiAccordionSummary-content": { my: 1, alignItems: "center", gap: 1 },
               }}
             >
               <Typography variant="body2" fontWeight={750} sx={{ flex: 1 }}>
@@ -312,7 +312,7 @@ function RulesGrid({ rules, onChange }) {
                 label={`${enabledCount}/${group.keys.length}`}
               />
             </AccordionSummary>
-            <AccordionDetails sx={{ pt: 0, pb: 1.1 }}>
+            <AccordionDetails sx={{ pt: 0, pb: 1.5 }}>
               <Box
                 sx={{
                   display: "grid",
@@ -801,16 +801,16 @@ export default function ShareServiceDialog({
 
   return (    <TranslatedTextTree>
 
-    <Dialog open={open} onClose={() => !saving && onClose?.()} fullWidth maxWidth="md" PaperProps={{ sx: { borderRadius: 2.5, maxHeight: "min(90dvh, 880px)" } }}>
-      <DialogTitle sx={{ px: 2, pt: 1.5, pb: 1, fontWeight: 800 }}>
+    <Dialog open={open} onClose={() => !saving && onClose?.()} fullWidth maxWidth="md" PaperProps={{ sx: { borderRadius: 2.5 } }}>
+      <DialogTitle sx={{ fontWeight: 800 }}>
         {isEdit ? "Edit share" : "Share service"}
         <Typography variant="body2" color="text.secondary" fontWeight={500}>
           {serviceName}
           {groupTitle ? ` · ${groupTitle}` : targetUsername ? ` · @${targetUsername}` : ""}
         </Typography>
       </DialogTitle>
-      <DialogContent dividers sx={{ px: 2, py: 1.25, overflowY: "auto" }}>
-        <Stack spacing={1.25}>
+      <DialogContent dividers>
+        <Stack spacing={2}>
           {viewOnly && (
             <Alert severity="info">
               You can only view your effective permissions. Only the sharer can change rules.
@@ -1036,7 +1036,7 @@ export default function ShareServiceDialog({
                 </Box>
               )}
               {selectedMemberId && memberOverrides[selectedMemberId] && (
-                <Box sx={{ mt: 1, p: 1.1, border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
+                <Box sx={{ mt: 1.5, p: 1.25, border: "1px solid", borderColor: "divider", borderRadius: 2 }}>
                   <Stack direction="row" alignItems="center" sx={{ mb: 1 }}>
                     <Typography variant="subtitle2" fontWeight={700} sx={{ flex: 1 }}>
                       Rules for @{memberOverrides[selectedMemberId].username}
@@ -1168,7 +1168,7 @@ export default function ShareServiceDialog({
           {error ? <Alert severity="error">{String(error)}</Alert> : null}
         </Stack>
       </DialogContent>
-      <DialogActions sx={{ px: 2, py: 1.1 }}>
+      <DialogActions sx={{ px: 2.5, py: 1.5 }}>
         <Button onClick={onClose} disabled={saving}>
           Cancel
         </Button>

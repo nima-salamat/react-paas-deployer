@@ -57,7 +57,7 @@ export default memo(
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 1.2, sm: 1.4 },
+          p: { xs: 1.75, sm: 2 },
           borderRadius: 2,
           height: "100%",
           maxWidth: "100%",
@@ -89,7 +89,7 @@ export default memo(
           },
         }}
       >
-        <Stack spacing={1.05} sx={{ height: "100%" }}>
+        <Stack spacing={1.5} sx={{ height: "100%" }}>
           <Stack
             direction="row"
             spacing={1.25}
@@ -99,8 +99,8 @@ export default memo(
             <Stack direction="row" spacing={1.25} alignItems="center" sx={{ minWidth: 0 }}>
               <Avatar
                 sx={{
-                  width: 36,
-                  height: 36,
+                  width: 40,
+                  height: 40,
                   bgcolor: isDb ? "info.main" : "primary.main",
                   color: "#fff",
                   fontSize: 16,

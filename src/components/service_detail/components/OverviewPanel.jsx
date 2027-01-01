@@ -81,7 +81,7 @@ function SectionCard({ icon, title, children }) {
     <Paper
       elevation={0}
       sx={{
-        p: { xs: 1.5, sm: 1.85 },
+        p: { xs: 2, sm: 2.5 },
         borderRadius: 2.5,
         border: "1px solid",
         borderColor: "divider",
@@ -91,13 +91,13 @@ function SectionCard({ icon, title, children }) {
             : "linear-gradient(145deg, #ffffff, #f8fafc)",
       }}
     >
-      <Box sx={{ display: "flex", alignItems: "center", gap: 0.85, mb: 1.1 }}>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.75 }}>
         {icon}
         <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: "-0.01em" }}>
           {t(title)}
         </Typography>
       </Box>
-      <Divider sx={{ mb: 1.1 }} />
+      <Divider sx={{ mb: 1.5 }} />
       {children}
     </Paper>
   );
@@ -389,19 +389,7 @@ export default function OverviewPanel({
 
   return (
     <TranslatedTextTree>
-    <Stack
-      spacing={0}
-      sx={{
-        maxWidth: "100%",
-        width: "100%",
-        minWidth: 0,
-        display: "grid",
-        gridTemplateColumns: { xs: "minmax(0, 1fr)", lg: "repeat(2, minmax(0, 1fr))" },
-        gap: { xs: 1.15, md: 1.35 },
-        alignItems: "start",
-        "& > *": { minWidth: 0 },
-      }}
-    >
+    <Stack spacing={2.5} sx={{ maxWidth: "100%", width: "100%", minWidth: 0 }}>
       {!hideServiceIdentity ? (
       <SectionCard
         icon={<DnsIcon color="primary" fontSize="small" />}
