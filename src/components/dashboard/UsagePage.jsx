@@ -791,7 +791,7 @@ export default function UsagePage() {
                             aria-label={t("Previous month")}
                             sx={{ border: "1px solid", borderColor: "divider", borderRadius: "9px" }}
                           >
-                            {isRTL ? <ChevronRightRoundedIcon /> : <ChevronLeftRoundedIcon />}
+                            {isRTL ? <ChevronLeftRoundedIcon /> : <ChevronRightRoundedIcon />}
                           </IconButton>
                         </span>
                       </Tooltip>
@@ -804,7 +804,7 @@ export default function UsagePage() {
                             aria-label={t("Next month")}
                             sx={{ border: "1px solid", borderColor: "divider", borderRadius: "9px" }}
                           >
-                            {isRTL ? <ChevronLeftRoundedIcon /> : <ChevronRightRoundedIcon />}
+                            {isRTL ? <ChevronRightRoundedIcon /> : <ChevronLeftRoundedIcon />}
                           </IconButton>
                         </span>
                       </Tooltip>
