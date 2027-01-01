@@ -452,6 +452,7 @@ export default function UsagePage() {
   const [activeMonthKey, setActiveMonthKey] = useState("");
   const [visitedMonthKeys, setVisitedMonthKeys] = useState([]);
   const [dragOffset, setDragOffset] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
   const dragStartRef = useRef(null);
   const suppressCalendarClickRef = useRef(false);
   const [recentLimit, setRecentLimit] = useState(10);
@@ -578,21 +579,23 @@ export default function UsagePage() {
     if (initialMonth) setActiveMonthKey(initialMonth.key);
   }, [calendarMonths, activeMonthKey]);
 
+  const activeMonthKeyForEffects = activeMonth?.key;
   useEffect(() => {
-    if (!activeMonth) return;
+    const visitMonth = calendarMonths.find((month) => month.key === activeMonthKeyForEffects);
+    if (!visitMonth) return;
     setVisitedMonthKeys((previous) => {
       const seed = previous.length
         ? previous
         : calendarMonths
-          .filter((month) => month.date < activeMonth.date)
+          .filter((month) => month.date < visitMonth.date)
           .slice(-2)
           .map((month) => month.key);
-      return [...seed.filter((key) => key !== activeMonth.key), activeMonth.key].slice(-4);
+      return [...seed.filter((key) => key !== visitMonth.key), visitMonth.key].slice(-4);
     });
-  }, [activeMonth?.key, calendarMonths]);
+  }, [activeMonthKeyForEffects, calendarMonths]);
 
   const stackMonths = visitedMonthKeys
-    .filter((key) => key !== activeMonth?.key)
+    .filter((key) => key !== activeMonthKeyForEffects)
     .map((key) => calendarMonths.find((month) => month.key === key))
     .filter(Boolean)
     .slice(-2)
@@ -619,6 +622,7 @@ export default function UsagePage() {
   const handleCalendarPointerDown = (event) => {
     if (event.isPrimary === false || (event.button !== undefined && event.button !== 0)) return;
     dragStartRef.current = { x: event.clientX, y: event.clientY };
+    setIsDragging(true);
     setDragOffset(0);
   };
 
@@ -644,6 +648,13 @@ export default function UsagePage() {
       }, 250);
     }
     dragStartRef.current = null;
+    setIsDragging(false);
+    setDragOffset(0);
+  };
+
+  const handleCalendarPointerCancel = () => {
+    dragStartRef.current = null;
+    setIsDragging(false);
     setDragOffset(0);
   };
 
@@ -856,7 +867,7 @@ export default function UsagePage() {
                     onPointerDown={handleCalendarPointerDown}
                     onPointerMove={handleCalendarPointerMove}
                     onPointerUp={handleCalendarPointerUp}
-                    onPointerCancel={handleCalendarPointerUp}
+                    onPointerCancel={handleCalendarPointerCancel}
                     onClickCapture={handleCalendarClickCapture}
                     sx={{
                       position: "relative",
@@ -865,7 +876,7 @@ export default function UsagePage() {
                       pb: "13px",
                       touchAction: "pan-y",
                       userSelect: "none",
-                      cursor: dragStartRef.current ? "grabbing" : "grab",
+                      cursor: isDragging ? "grabbing" : "grab",
                       overflow: "visible",
                     }}
                   >
@@ -913,7 +924,7 @@ export default function UsagePage() {
                         position: "relative",
                         zIndex: 5,
                         transform: "translateX(" + dragOffset + "px) rotate(" + (dragOffset * 0.018) + "deg)",
-                        transition: dragStartRef.current ? "none" : "transform 180ms cubic-bezier(.2,.75,.25,1)",
+                        transition: isDragging ? "none" : "transform 180ms cubic-bezier(.2,.75,.25,1)",
                       }}
                     >
                       <CalendarMonth
