@@ -1677,6 +1677,7 @@ Object.assign(fa, {
   "Database credentials": "اطلاعات ورود دیتابیس",
   "Service status": "وضعیت سرویس",
   "Live resource usage": "مصرف زندهٔ منابع",
+  "Resource usage": "مصرف منابع",
   "Live usage": "مصرف زنده",
   "Waiting for metrics": "در انتظار دریافت داده‌های مصرف",
   "Advanced database rebuild": "بازسازی پیشرفتهٔ دیتابیس",
