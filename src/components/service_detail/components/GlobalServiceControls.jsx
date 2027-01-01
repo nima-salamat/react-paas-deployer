@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react";
+import React, { useState } from "react";
 import {
   Paper,
   Typography,
@@ -6,112 +6,26 @@ import {
   Button,
   Stack,
   Chip,
-  LinearProgress,
-  useTheme,
-  Divider,
   IconButton,
   Tooltip,
-  FormControlLabel,
-  Checkbox,
   Alert,
+  Collapse,
+  CircularProgress,
 } from "@mui/material";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import StopIcon from "@mui/icons-material/Stop";
 import RefreshIcon from "@mui/icons-material/Refresh";
 import LinkIcon from "@mui/icons-material/Launch";
-import { LuCpu, LuMemoryStick } from "react-icons/lu";
-import HubIcon from "@mui/icons-material/Hub";
-import Inventory2Icon from "@mui/icons-material/Inventory2";
-import ContentCopyIcon from "@mui/icons-material/ContentCopy";
-import CheckIcon from "@mui/icons-material/Check";
-import CancelIcon from "@mui/icons-material/Cancel";
 import WarningAmberIcon from "@mui/icons-material/WarningAmber";
-import ServicePlatformBadge from "../../service/ServicePlatformBadge.jsx";
-import VolumeIcon from "../../VolumeIcon.jsx";
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import CancelIcon from "@mui/icons-material/Cancel";
 import TranslatedTextTree from "../../../i18n/TranslatedTextTree.jsx";
 import { useLocale } from "../../../i18n/LocaleProvider.jsx";
-
-function useCopy() {
-  const [copied, setCopied] = useState(null);
-  const copy = useCallback(async (text, key) => {
-    if (!text) return;
-    try {
-      await navigator.clipboard.writeText(String(text));
-      setCopied(key);
-      setTimeout(() => setCopied((c) => (c === key ? null : c)), 1500);
-    } catch {
-      /* ignore */
-    }
-  }, []);
-  return { copied, copy };
-}
-
-function CopyBtn({ value, k, title, copied, onCopy }) {
-  const { t } = useLocale();
-  if (!value) return null;
-  return (
-    <Tooltip title={t(copied === k ? "Copied!" : title)}>
-      <IconButton
-        size="small"
-        onClick={() => onCopy(value, k)}
-        sx={{ p: 0.35 }}
-        aria-label={t(title)}
-      >
-        {copied === k ? (
-          <CheckIcon sx={{ fontSize: 16, color: "success.main" }} />
-        ) : (
-          <ContentCopyIcon sx={{ fontSize: 16 }} />
-        )}
-      </IconButton>
-    </Tooltip>
-  );
-}
-
-/** service_name = docker label, service_host = label.DEPLOYMENT_DOMAIN */
-function ServiceIdentity({ service, onCopied }) {
-  const { copied, copy } = useCopy();
-  const handle = (v, k) => {
-    copy(v, k);
-    onCopied?.(k, v);
-  };
-  const serviceName = service?.service_name || null;
-  const serviceHost = service?.service_host || null;
-  if (!serviceName && !serviceHost) {
-    return <Typography variant="body2" color="text.secondary" sx={{ textAlign: "left" }}>—</Typography>;
-  }
-  return (
-    <Stack spacing={0.35} alignItems="flex-start" sx={{ minWidth: 0, width: "100%", textAlign: "left" }}>
-      {serviceHost ? (
-        <Stack direction="row" alignItems="flex-start" spacing={0.5} sx={{ minWidth: 0, maxWidth: "100%" }}>
-          <Typography variant="body2" color="text.secondary"
-            sx={{ minWidth: 0, fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
-              fontSize: 12.5, wordBreak: "break-all", textAlign: "left" }}>
-            {serviceHost}
-          </Typography>
-          <CopyBtn value={serviceHost} k="host" title="Copy host" copied={copied} onCopy={handle} />
-        </Stack>
-      ) : null}
-      {serviceName ? (
-        <Stack direction="row" alignItems="flex-start" spacing={0.5} sx={{ minWidth: 0, maxWidth: "100%" }}>
-          <Typography variant="caption" color="text.secondary" sx={{ minWidth: 0, textAlign: "left", overflowWrap: "anywhere" }}>
-            Service name:{" "}
-            <Box component="span" sx={{ fontFamily: "ui-monospace, monospace", fontWeight: 700, color: "text.primary",
-              overflowWrap: "anywhere", wordBreak: "break-all", textAlign: "left" }}>
-              {serviceName}
-            </Box>
-          </Typography>
-          <CopyBtn value={serviceName} k="name" title="Copy service name" copied={copied} onCopy={handle} />
-        </Stack>
-      ) : null}
-    </Stack>
-  );
-}
 
 export default function GlobalServiceControls({
   service,
   serviceRunning,
-  serviceCpu,
-  serviceRam,
   serviceLoading,
   serviceBusy,
   serviceStatusLoadingManual,
@@ -120,24 +34,16 @@ export default function GlobalServiceControls({
   canStopService = true,
   canViewMetricsService = true,
   canForceCancelService = true,
-  selectedDeploy,
   selectedDeployId,
   selectedIsDb,
-  selectedPlatform,
-  deployCount,
-  volumeCount,
-  networkName,
   rebuildLoading,
   forceCancelLoading = false,
   actions,
-  onCopyFeedback,
   compact = false,
   managedByApplication = false,
-  managedAppLabel = "Ready App",
   onOpenManagedApplication,
 }) {
   const { t } = useLocale();
-  const theme = useTheme();
   const {
     startService,
     stopService,
@@ -145,435 +51,289 @@ export default function GlobalServiceControls({
     forceCancelDeploy,
     checkServiceRunning,
     openServiceInNewTab,
-  } = actions;
+  } = actions || {};
 
-  // ---------------------------------------------------------------------
-  // Force re-init toggle (DB platforms only).
-  //
-  // When checked, the next click on "Rebuild DB" will send
-  // ?force_reinit=true to the rebuild endpoint. The backend then wipes
-  // every named Docker volume bound to this DB BEFORE starting the
-  // container, so the database reinitialises from scratch.
-  //
-  // Use case: a previous deploy failed mid-init and left corrupt data in
-  // the volume (typical symptom: container starts, mysqld silently dies
-  // 2 seconds after "InnoDB initialization has started", Docker
-  // restart_policy kicks in every ~60s — restart loop). A normal rebuild
-  // preserves the volume and keeps failing; force re-init wipes it.
-  //
-  // Host-bind paths (starting with "/") are NEVER wiped — only named
-  // Docker volumes managed by the platform. (Enforced in db_deployer.py.)
-  // ---------------------------------------------------------------------
+  // The data-volume wipe is deliberately a two-step action: first expose the
+  // warning, then explicitly arm it. It is consumed by exactly one rebuild.
   const [forceReinit, setForceReinit] = useState(false);
+  const [showForceReinitDetails, setShowForceReinitDetails] = useState(false);
 
   const handleRebuildClick = () => {
     if (typeof rebuildService !== "function") return;
     rebuildService({ forceReinit });
-    // Reset the toggle right after triggering so the operator doesn't
-    // accidentally wipe the volume again on the next rebuild.
     setForceReinit(false);
-  };
-
-  const colorForPercent = (p) => {
-    const pct = Number(p) || 0;
-    if (pct >= 90) return theme.palette.error.main;
-    if (pct >= 70) return theme.palette.warning.main;
-    if (pct >= 40) return theme.palette.success.main;
-    return theme.palette.primary.main;
+    setShowForceReinitDetails(false);
   };
 
   const lifecycleStatus = String(service?.status || "").toLowerCase();
-  const statusLabel =
-    ["queued", "deploying", "stopping"].includes(lifecycleStatus)
-      ? lifecycleStatus === "stopping"
-        ? "Stopping"
-        : lifecycleStatus
-      : serviceRunning === true
-      ? "Running"
-      : serviceRunning === false
-      ? "Stopped"
-      : service?.status || "Unknown";
-
-  const statusColor =
-    ["queued", "deploying", "stopping"].includes(lifecycleStatus)
-      ? "warning"
-      : serviceRunning === true ||
-        ["running", "success"].includes(lifecycleStatus)
-      ? "success"
-      : ["failed", "error"].includes(lifecycleStatus)
+  const isTransitioning = ["queued", "deploying", "stopping"].includes(lifecycleStatus);
+  const isFailed = ["failed", "error"].includes(lifecycleStatus);
+  const statusLabel = isTransitioning
+    ? lifecycleStatus === "stopping"
+      ? "Stopping"
+      : lifecycleStatus === "queued"
+        ? "Queued"
+        : "Deploying"
+    : isFailed
+      ? "Failed"
+      : serviceRunning === true || ["running", "success"].includes(lifecycleStatus)
+        ? "Running"
+        : serviceRunning === false
+          ? "Stopped"
+          : service?.status || "Unknown";
+  const statusColor = isTransitioning
+    ? "warning"
+    : isFailed
       ? "error"
-      : "default";
+      : serviceRunning === true || ["running", "success"].includes(lifecycleStatus)
+        ? "success"
+        : "default";
 
   const canOpen = Boolean(service?.service_host || service?.service_name) && !selectedIsDb;
-  const servicePlatformKey = String(
-    selectedPlatform || service?.plan?.platform || service?.plan_detail?.platform || service?.platform || ""
-  ).toLowerCase().trim();
-  const servicePlatformLabel = managedByApplication
-    ? managedAppLabel
-    : servicePlatformKey || (selectedIsDb ? "Database" : "Unknown platform");
-  const serviceTypeLabel = managedByApplication
-    ? "Ready App"
-    : selectedIsDb
-      ? "Database"
-      : "Application";
+  const actionButtonSx = {
+    minWidth: compact ? 0 : 96,
+    flex: compact ? "1 1 28%" : "0 1 auto",
+    borderRadius: 1.5,
+    fontWeight: 750,
+    fontSize: 12.5,
+    textTransform: "none",
+    py: 0.65,
+    px: 1.15,
+    whiteSpace: "nowrap",
+  };
 
   return (
     <TranslatedTextTree>
-    <Paper
-      elevation={0}
-      sx={{
-        width: "100%",
-        maxWidth: "100%",
-        mx: 0,
-        minWidth: 0,
-        boxSizing: "border-box",
-        p: compact ? { xs: 1.25, sm: 1.5 } : { xs: 1.5, sm: 1.75 },
-        borderRadius: 2.5,
-        mb: compact ? 1.25 : 1.5,
-        border: "1px solid",
-        borderColor: "divider",
-        backgroundImage: (t) =>
-          t.palette.mode === "dark"
-            ? "linear-gradient(145deg, rgba(30,41,59,0.6), rgba(15,23,42,0.8))"
-            : "linear-gradient(145deg, #ffffff, #f8fafc)",
-      }}
-    >
-      {!compact ? (
-        <Box sx={{
-          display: "grid",
-          gridTemplateColumns: "auto minmax(0, 1fr) auto",
-          gridTemplateAreas: '"badge title status"',
-          alignItems: "start",
-          columnGap: 1.25,
-          rowGap: 0.75,
-          mb: 2,
+      <Paper
+        elevation={0}
+        sx={{
+          width: "100%",
+          maxWidth: "100%",
+          mx: 0,
           minWidth: 0,
-          containerType: "inline-size",
-          "& .service-header-badge": { gridArea: "badge" },
-          "& .service-header-title": { gridArea: "title" },
-          "& .service-header-status": { gridArea: "status" },
-          "@container (max-width: 640px)": {
-            gridTemplateColumns: "auto minmax(0, 1fr)",
-            gridTemplateAreas: '"badge status" "title title"',
-            columnGap: 1,
-            rowGap: 0.75,
-            "& .service-header-title": { mt: 0.25 },
-            "& .service-header-status": { justifySelf: "end" },
-          },
-        }}>
-          <Box className="service-header-badge" sx={{ minWidth: 0 }}>
-            <ServicePlatformBadge platformKey={servicePlatformKey || servicePlatformLabel} platformLabel={servicePlatformLabel}
-              typeLabel={serviceTypeLabel} isDatabase={selectedIsDb} isReadyApp={managedByApplication} />
-          </Box>
-          <Box className="service-header-title" sx={{ minWidth: 0, textAlign: "left", alignSelf: "center" }}>
-            <ServiceIdentity service={service} onCopied={onCopyFeedback} />
-          </Box>
-          <Chip className="service-header-status" label={statusLabel} color={statusColor} size="medium"
-            sx={{ fontWeight: 700, height: 28, flexShrink: 0 }} />
-        </Box>
-      ) : (
-        <Typography variant="subtitle2" color="text.secondary" sx={{ fontWeight: 700, mb: 1.25 }}>
-          Controls
-        </Typography>
-      )}
-
-      {managedByApplication ? (
-        <Box
-          sx={{
-            mb: compact ? 1.5 : 2,
-            px: { xs: 1.1, sm: 1.35 },
-            py: 1,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 1,
-            borderRadius: 1.8,
-            border: "1px solid",
-            borderColor: (t) => t.palette.mode === "dark" ? "rgba(167,139,250,.24)" : "rgba(124,58,237,.16)",
-            bgcolor: (t) => t.palette.mode === "dark" ? "rgba(124,58,237,.08)" : "rgba(124,58,237,.045)",
-          }}
+          boxSizing: "border-box",
+          p: compact ? { xs: 1.1, sm: 1.35 } : { xs: 1.25, sm: 1.5 },
+          borderRadius: 2.5,
+          mb: compact ? 1 : 1.25,
+          border: "1px solid",
+          borderColor: "divider",
+          backgroundImage: (theme) =>
+            theme.palette.mode === "dark"
+              ? "linear-gradient(145deg, rgba(30,41,59,0.6), rgba(15,23,42,0.8))"
+              : "linear-gradient(145deg, #ffffff, #f8fafc)",
+          boxShadow: forceReinit
+            ? "inset 0 0 0 1px rgba(244,67,54,0.34)"
+            : undefined,
+        }}
+      >
+        <Stack
+          direction="row"
+          alignItems="center"
+          justifyContent="space-between"
+          spacing={1}
+          sx={{ mb: 0.9, minWidth: 0 }}
         >
-          <Stack direction="row" spacing={1} alignItems="center" minWidth={0}>
-            <Box sx={{ width: 30, height: 30, borderRadius: 1.4, display: "grid", placeItems: "center", flexShrink: 0, color: "secondary.main", bgcolor: "action.hover" }}>
-              <Inventory2Icon sx={{ fontSize: 17 }} />
-            </Box>
-            <Box sx={{ minWidth: 0 }}>
-              <Typography variant="caption" color="text.secondary" sx={{ display: "block", lineHeight: 1.1, fontWeight: 700 }}>
-                Managed by
-              </Typography>
-              <Typography variant="body2" sx={{ mt: 0.25, fontWeight: 850, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                {managedAppLabel}
-              </Typography>
-            </Box>
+          <Stack direction="row" spacing={0.9} alignItems="center" sx={{ minWidth: 0 }}>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ fontWeight: 750, whiteSpace: "nowrap" }}
+            >
+              Service status
+            </Typography>
+            <Chip
+              className="service-header-status"
+              label={statusLabel}
+              color={statusColor}
+              size="small"
+              sx={{ height: 23, fontWeight: 750, flexShrink: 0 }}
+            />
           </Stack>
-          {onOpenManagedApplication ? (
-            <Button size="small" onClick={onOpenManagedApplication} endIcon={<LinkIcon sx={{ fontSize: 16 }} />} sx={{ flexShrink: 0, borderRadius: 1.5, fontWeight: 800, textTransform: "none" }}>
-              Open app
+          <Stack direction="row" spacing={0.25} alignItems="center" flexShrink={0}>
+            {canOpen ? (
+              <Tooltip title={t("Open")}>
+                <span>
+                  <IconButton
+                    size="small"
+                    onClick={openServiceInNewTab}
+                    disabled={!openServiceInNewTab}
+                    aria-label={t("Open")}
+                  >
+                    <LinkIcon fontSize="small" />
+                  </IconButton>
+                </span>
+              </Tooltip>
+            ) : null}
+            <Tooltip title={t("Check status")}>
+              <span>
+                <IconButton
+                  size="small"
+                  onClick={() => checkServiceRunning?.(false)}
+                  disabled={!service || serviceStatusLoadingManual || !canViewMetricsService}
+                  aria-label={t("Check status")}
+                >
+                  {serviceStatusLoadingManual ? (
+                    <CircularProgress size={17} />
+                  ) : (
+                    <RefreshIcon fontSize="small" />
+                  )}
+                </IconButton>
+              </span>
+            </Tooltip>
+          </Stack>
+        </Stack>
+
+        <Stack direction="row" spacing={0.75} useFlexGap flexWrap="wrap">
+          {managedByApplication ? (
+            onOpenManagedApplication ? (
+              <Button
+                size="small"
+                variant="contained"
+                startIcon={<LinkIcon />}
+                onClick={onOpenManagedApplication}
+                sx={actionButtonSx}
+              >
+                Open app
+              </Button>
+            ) : null
+          ) : (
+            <>
+              <Button
+                variant="contained"
+                color="success"
+                startIcon={<PlayArrowIcon />}
+                onClick={() => startService?.()}
+                disabled={!service || serviceLoading || serviceBusy || !selectedDeployId || !canStartService || !startService}
+                size="small"
+                sx={actionButtonSx}
+              >
+                Start
+              </Button>
+              <Button
+                variant="outlined"
+                color={forceReinit ? "error" : "warning"}
+                startIcon={<RefreshIcon />}
+                onClick={handleRebuildClick}
+                disabled={!service || serviceLoading || serviceBusy || rebuildLoading || !selectedDeployId || !canRebuildService || !rebuildService}
+                size="small"
+                sx={actionButtonSx}
+              >
+                {rebuildLoading
+                  ? "Rebuilding..."
+                  : selectedIsDb
+                    ? (forceReinit ? "Rebuild DB (wipe volume)" : "Rebuild DB")
+                    : "Rebuild"}
+              </Button>
+              <Button
+                variant="outlined"
+                color="error"
+                startIcon={<StopIcon />}
+                onClick={stopService}
+                disabled={!service || serviceLoading || serviceBusy || !canStopService || !stopService}
+                size="small"
+                sx={actionButtonSx}
+              >
+                Stop
+              </Button>
+            </>
+          )}
+          {serviceBusy || forceCancelLoading ? (
+            <Button
+              variant="contained"
+              color="error"
+              startIcon={<CancelIcon />}
+              onClick={() => forceCancelDeploy?.()}
+              disabled={!service || forceCancelLoading || !forceCancelDeploy || !canForceCancelService}
+              size="small"
+              title="Stop deploy immediately and remove intermediate containers/images"
+              sx={actionButtonSx}
+            >
+              {forceCancelLoading ? "Cancelling..." : "Force cancel"}
             </Button>
           ) : null}
-        </Box>
-      ) : null}
+        </Stack>
 
-      <Stack
-        direction="row"
-        spacing={{ xs: 0.75, sm: 0.9 }}
-        sx={{ mb: compact ? 1.25 : 1.5, alignItems: "center" }}
-        flexWrap="wrap"
-        useFlexGap
-      >
-
-        <Button
-          variant="contained"
-          startIcon={<PlayArrowIcon />}
-          onClick={() => startService()}
-          disabled={managedByApplication || !service || serviceLoading || serviceBusy || !selectedDeployId || !canStartService}
-          fullWidth={false}
-          size="small"
-          sx={{ borderRadius: 1.5, fontWeight: 700, textTransform: "none", py: 0.7, flex: compact ? "1 1 42%" : "0 1 auto", minWidth: compact ? 0 : 118, fontSize: 12.5, px: 1.25 }}
-        >
-          Start
-        </Button>
-        <Button
-          variant="outlined"
-          color={forceReinit ? "error" : "warning"}
-          startIcon={<RefreshIcon />}
-          onClick={handleRebuildClick}
-          disabled={
-            managedByApplication || !service || serviceLoading || serviceBusy || rebuildLoading || !selectedDeployId || !canRebuildService
-          }
-          fullWidth={false}
-          size="small"
-          sx={{ borderRadius: 1.5, fontWeight: 600, textTransform: "none", py: 0.7, flex: compact ? "1 1 42%" : "0 1 auto", minWidth: compact ? 0 : 118, fontSize: 12.5, px: 1.25 }}
-        >
-          {rebuildLoading
-            ? "Rebuilding..."
-            : selectedIsDb
-              ? (forceReinit ? "Rebuild DB (wipe volume)" : "Rebuild DB")
-              : "Rebuild"}
-        </Button>
-        {serviceBusy || forceCancelLoading ? (
-          <Button
-            variant="contained"
-            color="error"
-            startIcon={<CancelIcon />}
-            onClick={() => forceCancelDeploy?.()}
-            disabled={managedByApplication || !service || forceCancelLoading || !forceCancelDeploy || !canForceCancelService}
-            fullWidth={false}
-            size="small"
-            title="Stop deploy immediately and remove intermediate containers/images"
-            sx={{ borderRadius: 1.5, fontWeight: 700, textTransform: "none", py: 0.7, flex: compact ? "1 1 42%" : "0 1 auto", minWidth: compact ? 0 : 118, fontSize: 12.5, px: 1.25 }}
-          >
-            {forceCancelLoading ? "Cancelling..." : "Force cancel"}
-          </Button>
-        ) : null}
-        <Button
-          variant="outlined"
-          color="error"
-          startIcon={<StopIcon />}
-          onClick={stopService}
-          disabled={managedByApplication || !service || serviceLoading || serviceBusy || !canStopService}
-          fullWidth={false}
-          size="small"
-          sx={{ borderRadius: 1.5, fontWeight: 600, textTransform: "none", py: 0.7, flex: compact ? "1 1 42%" : "0 1 auto", minWidth: compact ? 0 : 118, fontSize: 12.5, px: 1.25 }}
-        >
-          Stop
-        </Button>
-        <Button
-          variant="outlined"
-          onClick={() => checkServiceRunning(false)}
-          disabled={!service || serviceStatusLoadingManual || !canViewMetricsService}
-          fullWidth={false}
-          size="small"
-          sx={{ borderRadius: 1.5, fontWeight: 600, textTransform: "none", py: 0.7, flex: compact ? "1 1 42%" : "0 1 auto", minWidth: compact ? 0 : 118, fontSize: 12.5, px: 1.25 }}
-        >
-          {serviceStatusLoadingManual ? "Checking..." : "Check status"}
-        </Button>
-        <Button
-          variant="outlined"
-          onClick={openServiceInNewTab}
-          disabled={!canOpen}
-          startIcon={<LinkIcon />}
-          fullWidth={false}
-          size="small"
-          title={selectedIsDb ? "DB services are not opened in browser" : undefined}
-          sx={{ borderRadius: 1.5, fontWeight: 600, textTransform: "none", py: 0.7, flex: compact ? "1 1 42%" : "0 1 auto", minWidth: compact ? 0 : 118, fontSize: 12.5, px: 1.25 }}
-        >
-          Open
-        </Button>
-      </Stack>
-
-      {/* ----------------------------------------------------------------- */}
-      {/* Force re-init toggle — DB platforms only.                          */}
-      {/* Shows a warning Alert explaining the destructive action, with a    */}
-      {/* Checkbox the operator must tick before clicking "Rebuild DB".      */}
-      {/* ----------------------------------------------------------------- */}
-      {selectedIsDb && selectedDeployId ? (
-        <Alert
-          severity={forceReinit ? "error" : "warning"}
-          icon={<WarningAmberIcon fontSize="small" />}
-          sx={{
-            mb: compact ? 1.5 : 2,
-            borderRadius: 1.5,
-            alignItems: "center",
-            // Subtle pulsing border when armed to draw the eye.
-            ...(forceReinit
-              ? {
-                  border: "1px solid",
-                  borderColor: "error.main",
-                  boxShadow: (t) =>
-                    t.palette.mode === "dark"
-                      ? "inset 0 0 0 1px rgba(244,67,54,0.42)"
-                      : "inset 0 0 0 1px rgba(244,67,54,0.34)",
-                }
-              : {}),
-          }}
-          action={
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={forceReinit}
-                  onChange={(e) => setForceReinit(e.target.checked)}
-                  size="small"
-                  color="error"
-                  disabled={rebuildLoading || serviceBusy}
-                />
-              }
-              label={
-                <Typography variant="body2" sx={{ fontWeight: 700, whiteSpace: "nowrap" }}>
-                  Force re-initialize
+        {selectedIsDb && selectedDeployId && !managedByApplication ? (
+          <Box sx={{ mt: 0.85 }}>
+            <Button
+              size="small"
+              color={forceReinit ? "error" : "warning"}
+              variant={forceReinit ? "contained" : "text"}
+              startIcon={<WarningAmberIcon fontSize="small" />}
+              endIcon={showForceReinitDetails ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+              onClick={() => setShowForceReinitDetails((open) => !open)}
+              aria-expanded={showForceReinitDetails}
+              sx={{
+                minHeight: 30,
+                px: 0.8,
+                textTransform: "none",
+                fontWeight: 750,
+                fontSize: 12,
+                borderRadius: 1.5,
+              }}
+            >
+              {forceReinit ? "Volume wipe armed" : "Advanced database rebuild"}
+            </Button>
+            <Collapse in={showForceReinitDetails} unmountOnExit>
+              <Alert
+                severity={forceReinit ? "error" : "warning"}
+                icon={<WarningAmberIcon fontSize="small" />}
+                sx={{
+                  mt: 0.8,
+                  borderRadius: 1.6,
+                  alignItems: "flex-start",
+                  ...(forceReinit
+                    ? {
+                        border: "1px solid",
+                        borderColor: "error.main",
+                        boxShadow: (theme) =>
+                          theme.palette.mode === "dark"
+                            ? "inset 0 0 0 1px rgba(244,67,54,0.42)"
+                            : "inset 0 0 0 1px rgba(244,67,54,0.34)",
+                      }
+                    : {}),
+                }}
+              >
+                <Typography variant="body2" sx={{ lineHeight: 1.55 }}>
+                  {forceReinit ? (
+                    <>
+                      <strong>{t("Danger zone.")}</strong>{" "}
+                      {t('The next "Rebuild DB" click will')}{" "}
+                      <strong>{t("wipe the data volume(s)")}</strong>{" "}
+                      {t("and reinitialize the database from scratch.")}{" "}
+                      <strong>{t("All data will be lost.")}</strong>
+                    </>
+                  ) : (
+                    t("Tick this to wipe the data volume on the next rebuild. Useful when the DB is stuck in a restart loop after a failed init. Normal rebuilds preserve data.")
+                  )}
                 </Typography>
-              }
-              sx={{ mr: 0, ml: 1 }}
-            />
-          }
-        >
-          <Typography variant="caption" component="div" sx={{ lineHeight: 1.45 }}>
-            {forceReinit ? (
-              <>
-                <strong>Danger zone.</strong> The next "Rebuild DB" click will{" "}
-                <strong>wipe the data volume(s)</strong> and reinitialize the
-                database from scratch. <strong>All data will be lost.</strong>{" "}
-                Use this only when a previous deploy failed mid-init and left
-                corrupt data (typical symptom: container restart loop with
-                mysqld silently dying right after "InnoDB initialization has
-                started").
-              </>
-            ) : (
-              <>
-                Tick this to wipe the data volume on the next rebuild. Useful
-                when the DB is stuck in a restart loop after a failed init.
-                Normal rebuilds preserve data.
-              </>
-            )}
-          </Typography>
-        </Alert>
-      ) : null}
-
-      {!compact ? (
-        <>
-      <Stack direction="row" spacing={1} sx={{ mb: 2.5 }} flexWrap="wrap" useFlexGap>
-            <Chip
-              icon={<Inventory2Icon sx={{ fontSize: 16 }} />}
-              label={`${t("Deploys")}: ${deployCount}`}
-              size="small"
-              variant="outlined"
-              sx={{ borderRadius: 1.5 }}
-            />
-            <Chip
-              icon={<VolumeIcon size={16} />}
-              label={`${t("Volumes")}: ${volumeCount}`}
-              size="small"
-              variant="outlined"
-              sx={{ borderRadius: 1.5 }}
-            />
-            <Chip
-              icon={<HubIcon sx={{ fontSize: 16 }} />}
-              label={`${t("Network")}: ${networkName}`}
-              size="small"
-              variant="outlined"
-              sx={{ borderRadius: 1.5 }}
-            />
-            {selectedDeploy ? (
-              <Chip
-                label={`${t("Selected")}: ${selectedDeploy.name || selectedDeploy.id}`}
-                size="small"
-                color="success"
-                sx={{ borderRadius: 1.5, fontWeight: 600 }}
-              />
-            ) : null}
-            {selectedPlatform ? (
-              <Chip
-                label={`${t(selectedIsDb ? "DB" : "App")} · ${selectedPlatform}`}
-                size="small"
-                color={selectedIsDb ? "info" : "default"}
-                variant="outlined"
-                sx={{ borderRadius: 1.5 }}
-              />
-            ) : null}
-          </Stack>
-
-          <Divider sx={{ mb: 2 }} />
-        </>
-      ) : null}
-
-
-      <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap">
-        <Box sx={{ flex: "1 1 220px", minWidth: 0 }}>
-          <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}>
-            <Typography
-              variant="caption"
-              sx={{ fontWeight: 600, display: "flex", alignItems: "center", gap: 0.5 }}
-            >
-              <LuCpu size={14} /> CPU
-            </Typography>
-            <Typography variant="caption" sx={{ fontWeight: 700 }}>
-              {serviceCpu !== null ? `${serviceCpu}%` : "—"}
-            </Typography>
+                <Stack direction="row" spacing={0.8} useFlexGap flexWrap="wrap" sx={{ mt: 1.1 }}>
+                  <Button
+                    size="small"
+                    color="error"
+                    variant={forceReinit ? "outlined" : "contained"}
+                    onClick={() => {
+                      setForceReinit((armed) => !armed);
+                      setShowForceReinitDetails(false);
+                    }}
+                    sx={{ borderRadius: 1.4, fontWeight: 800, textTransform: "none" }}
+                  >
+                    {forceReinit ? "Disarm volume wipe" : "Arm volume wipe"}
+                  </Button>
+                  <Button
+                    size="small"
+                    color="inherit"
+                    onClick={() => setShowForceReinitDetails(false)}
+                    sx={{ borderRadius: 1.4, textTransform: "none" }}
+                  >
+                    Close
+                  </Button>
+                </Stack>
+              </Alert>
+            </Collapse>
           </Box>
-          <LinearProgress
-            variant="determinate"
-            value={Math.min(Math.max(serviceCpu || 0, 0), 100)}
-            sx={{
-              height: 8,
-              borderRadius: 4,
-              bgcolor: (t) =>
-                t.palette.mode === "dark" ? "rgba(255,255,255,0.08)" : "grey.200",
-              "& .MuiLinearProgress-bar": {
-                bgcolor: colorForPercent(serviceCpu),
-                borderRadius: 4,
-              },
-            }}
-          />
-        </Box>
-        <Box sx={{ flex: "1 1 220px", minWidth: 0 }}>
-          <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}>
-            <Typography
-              variant="caption"
-              sx={{ fontWeight: 600, display: "flex", alignItems: "center", gap: 0.5 }}
-            >
-              <LuMemoryStick size={14} /> RAM
-            </Typography>
-            <Typography variant="caption" sx={{ fontWeight: 700 }}>
-              {serviceRam !== null ? `${serviceRam}%` : "—"}
-            </Typography>
-          </Box>
-          <LinearProgress
-            variant="determinate"
-            value={Math.min(Math.max(serviceRam || 0, 0), 100)}
-            sx={{
-              height: 8,
-              borderRadius: 4,
-              bgcolor: (t) =>
-                t.palette.mode === "dark" ? "rgba(255,255,255,0.08)" : "grey.200",
-              "& .MuiLinearProgress-bar": {
-                bgcolor: colorForPercent(serviceRam),
-                borderRadius: 4,
-              },
-            }}
-          />
-        </Box>
-      </Stack>
-    </Paper>
+        ) : null}
+      </Paper>
     </TranslatedTextTree>
   );
 }
