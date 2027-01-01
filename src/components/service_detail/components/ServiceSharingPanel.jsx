@@ -103,7 +103,7 @@ function ShareSummaryCard({ share, onEdit, onRemove, removing }) {
     <Paper
       variant="outlined"
       sx={{
-        p: { xs: 1.5, sm: 2 },
+        p: { xs: 1.1, sm: 1.3 },
         borderRadius: 2.5,
         borderColor: "divider",
         opacity: isExpired ? 0.82 : 1,
@@ -117,13 +117,13 @@ function ShareSummaryCard({ share, onEdit, onRemove, removing }) {
         },
       }}
     >
-      <Stack spacing={1.5}>
+      <Stack spacing={1}>
         <Stack direction="row" alignItems="flex-start" spacing={1.25}>
           <Avatar
             variant="rounded"
             sx={{
-              width: 42,
-              height: 42,
+              width: 36,
+              height: 36,
               borderRadius: 2,
               bgcolor: recipient.kind === "group" ? "secondary.100" : "primary.100",
               color: recipient.kind === "group" ? "secondary.dark" : "primary.dark",
@@ -401,11 +401,11 @@ export default function ServiceSharingPanel({ service }) {
 
   return (
     <TranslatedTextTree>
-    <Stack spacing={2.25} sx={{ minWidth: 0, pb: 2 }}>
+    <Stack spacing={1.2} sx={{ minWidth: 0, pb: 1 }}>
       <Paper
         elevation={0}
         sx={{
-          p: { xs: 2, sm: 2.5 },
+          p: { xs: 1.25, sm: 1.5 },
           border: "1px solid",
           borderColor: "divider",
           borderRadius: 3,
@@ -417,7 +417,7 @@ export default function ServiceSharingPanel({ service }) {
       >
         <Stack
           direction={{ xs: "column", sm: "row" }}
-          spacing={2}
+          spacing={1.1}
           alignItems={{ xs: "stretch", sm: "center" }}
           justifyContent="space-between"
         >
@@ -425,8 +425,8 @@ export default function ServiceSharingPanel({ service }) {
             <Avatar
               variant="rounded"
               sx={{
-                width: 48,
-                height: 48,
+                width: 40,
+                height: 40,
                 borderRadius: 2,
                 bgcolor: "primary.main",
                 color: "primary.contrastText",
@@ -435,7 +435,7 @@ export default function ServiceSharingPanel({ service }) {
               <ShareOutlinedIcon />
             </Avatar>
             <Box sx={{ minWidth: 0 }}>
-              <Typography variant="h5" fontWeight={850}>
+              <Typography variant="h6" fontWeight={850}>
                 Sharing & access
               </Typography>
               <Typography variant="body2" color="text.secondary">
@@ -506,12 +506,12 @@ export default function ServiceSharingPanel({ service }) {
           <Paper
             key={stat.label}
             variant="outlined"
-            sx={{ p: 1.5, borderRadius: 2.25, borderColor: "divider", minWidth: 0 }}
+            sx={{ p: 1.05, borderRadius: 2, borderColor: "divider", minWidth: 0 }}
           >
             <Stack direction="row" alignItems="center" spacing={1}>
               <Box sx={{ color: "text.secondary", display: "flex" }}>{stat.icon}</Box>
               <Box sx={{ minWidth: 0 }}>
-                <Typography variant="h5" fontWeight={850} lineHeight={1.15}>
+                <Typography variant="h6" fontWeight={850} lineHeight={1.15}>
                   {loading ? "—" : stat.value}
                 </Typography>
                 <Typography variant="caption" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>
@@ -560,7 +560,15 @@ export default function ServiceSharingPanel({ service }) {
           <Skeleton variant="rounded" height={136} />
         </Stack>
       ) : !error && visibleShares.length ? (
-        <Stack spacing={1.25}>
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "minmax(0, 1fr)", xl: "repeat(2, minmax(0, 1fr))" },
+            gap: 1,
+            alignItems: "start",
+            minWidth: 0,
+          }}
+        >
           {visibleShares.map((share) => (
             <ShareSummaryCard
               key={share.id}
@@ -570,7 +578,7 @@ export default function ServiceSharingPanel({ service }) {
               removing={removingId === String(share.id)}
             />
           ))}
-        </Stack>
+        </Box>
       ) : !error ? (
         <Paper
           variant="outlined"
