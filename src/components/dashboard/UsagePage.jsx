@@ -786,8 +786,8 @@ export default function UsagePage() {
                         <span>
                           <IconButton
                             size="small"
-                            onClick={() => moveMonth(-1)}
-                            disabled={activeMonthIndex <= 0}
+                            onClick={() => moveMonth(1)}
+                            disabled={activeMonthIndex >= calendarMonths.length - 1}
                             aria-label={t("Previous month")}
                             sx={{ border: "1px solid", borderColor: "divider", borderRadius: "9px" }}
                           >
@@ -799,15 +799,15 @@ export default function UsagePage() {
                         <span>
                           <IconButton
                             size="small"
-                            onClick={() => moveMonth(1)}
-                            disabled={activeMonthIndex >= calendarMonths.length - 1}
+                            onClick={() => moveMonth(-1)}
+                            disabled={activeMonthIndex <= 0}
                             aria-label={t("Next month")}
                             sx={{ border: "1px solid", borderColor: "divider", borderRadius: "9px" }}
                           >
                             {isRTL ? <ChevronRightRoundedIcon /> : <ChevronLeftRoundedIcon />}
                           </IconButton>
                         </span>
-                      </Tooltip>
+                      </Tooltip>             </Tooltip>
                     </Stack>
                   </Stack>
 
