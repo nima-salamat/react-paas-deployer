@@ -9,6 +9,9 @@ import AccountBalanceWalletOutlinedIcon from "@mui/icons-material/AccountBalance
 import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import ShowChartOutlinedIcon from "@mui/icons-material/ShowChartOutlined";
+import BarChartRoundedIcon from "@mui/icons-material/BarChartRounded";
+import DonutLargeRoundedIcon from "@mui/icons-material/DonutLargeRounded";
+import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import apiRequest from "../customHooks/apiRequest";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
@@ -186,6 +189,250 @@ function CalendarMonth({
   );
 }
 
+
+function UsageChartPanel({ daily, byService, total, locale, theme, t }) {
+  const [chartType, setChartType] = useState("daily");
+  const maxDaily = Math.max(0, ...daily.map((item) => Number(item.amount || 0)));
+  const colors = [
+    theme.palette.primary.main,
+    theme.palette.info.main,
+    theme.palette.success.main,
+    theme.palette.warning.main,
+    theme.palette.secondary.main,
+    theme.palette.error.main,
+  ];
+
+  const serviceItems = Array.isArray(byService) ? byService : [];
+  const visibleServices = serviceItems.slice(0, 5);
+  const remainingServices = serviceItems.slice(5);
+  const remainingAmount = remainingServices.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const chartServices = visibleServices.map((item) => ({
+    service: item.service || item.service_id || t("Unknown service"),
+    amount: Number(item.amount || 0),
+    transactions: Number(item.transactions || 0),
+  }));
+  if (remainingServices.length) {
+    chartServices.push({
+      service: t("Other services"),
+      amount: remainingAmount,
+      transactions: remainingServices.reduce((sum, item) => sum + Number(item.transactions || 0), 0),
+    });
+  }
+  const serviceTotal = chartServices.reduce((sum, item) => sum + item.amount, 0);
+  const circumference = 2 * Math.PI * 66;
+  let currentOffset = 0;
+  const segments = chartServices.map((item, index) => {
+    const fraction = serviceTotal > 0 ? item.amount / serviceTotal : 0;
+    const length = circumference * fraction;
+    const segment = {
+      ...item,
+      color: colors[index % colors.length],
+      fraction,
+      dashArray: length + " " + (circumference - length),
+      dashOffset: -currentOffset,
+    };
+    currentOffset += length;
+    return segment;
+  });
+
+  return (
+    <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2.25 }, borderRadius: "14px", minWidth: 0 }}>
+      <Stack
+        direction={{ xs: "column", sm: "row" }}
+        alignItems={{ xs: "stretch", sm: "center" }}
+        justifyContent="space-between"
+        gap={1.25}
+        sx={{ mb: 1.5 }}
+      >
+        <Box>
+          <Typography variant="h6" fontWeight={850}>{t("Spending insights")}</Typography>
+          <Typography variant="caption" color="text.secondary">
+            {t("Explore daily costs and see which services use your credit.")}
+          </Typography>
+        </Box>
+        <ToggleButtonGroup
+          exclusive
+          size="small"
+          value={chartType}
+          aria-label={t("Chart type")}
+          onChange={(_, value) => { if (value) setChartType(value); }}
+          sx={{
+            alignSelf: { xs: "flex-start", sm: "auto" },
+            bgcolor: "background.default",
+            "& .MuiToggleButton-root": {
+              px: { xs: 1.1, sm: 1.45 }, py: 0.7, gap: 0.65,
+              borderColor: "divider", fontSize: 12, fontWeight: 800, textTransform: "none",
+            },
+          }}
+        >
+          <ToggleButton value="daily" aria-label={t("Daily bar chart")}>
+            <BarChartRoundedIcon sx={{ fontSize: 17 }} />
+            {t("Daily")}
+          </ToggleButton>
+          <ToggleButton value="service" aria-label={t("Service donut chart")}>
+            <DonutLargeRoundedIcon sx={{ fontSize: 17 }} />
+            {t("By service")}
+          </ToggleButton>
+        </ToggleButtonGroup>
+      </Stack>
+
+      {chartType === "daily" ? (
+        daily.length ? (
+          <Box sx={{ position: "relative", minWidth: 0, pt: 1 }}>
+            <Box
+              aria-hidden="true"
+              sx={{
+                position: "absolute", inset: "8px 0 27px",
+                display: "flex", flexDirection: "column", justifyContent: "space-between",
+                pointerEvents: "none",
+              }}
+            >
+              {[0, 1, 2, 3].map((line) => (
+                <Box key={line} sx={{ borderTop: "1px dashed", borderColor: "divider", opacity: 0.8 }} />
+              ))}
+            </Box>
+            <Stack
+              direction="row" alignItems="stretch" justifyContent="space-between"
+              gap={{ xs: 0.2, sm: 0.55 }}
+              sx={{ height: { xs: 190, sm: 225 }, position: "relative", zIndex: 1, minWidth: 0 }}
+            >
+              {daily.map((item, index) => {
+                const amount = Number(item.amount || 0);
+                const ratio = maxDaily > 0 ? amount / maxDaily : 0;
+                const showLabel = daily.length <= 7
+                  || (daily.length <= 30 ? index % 5 === 0 : index % 15 === 0)
+                  || index === daily.length - 1;
+                const dateLabel = formatDate(item.date, { month: "short", day: "numeric" }, locale);
+                const tooltip = dateLabel + " · " + formatMoney(amount, locale) + " Toman · "
+                  + t("Transactions") + ": " + Number(item.transactions || 0).toLocaleString(locale);
+
+                return (
+                  <Tooltip key={item.date} title={tooltip} placement="top" arrow>
+                    <Box
+                      component="button" type="button" aria-label={tooltip}
+                      sx={{
+                        flex: 1, minWidth: 0, maxWidth: daily.length <= 7 ? 54 : "none",
+                        height: "100%", p: 0, border: 0, bgcolor: "transparent",
+                        color: "text.secondary", display: "flex", flexDirection: "column",
+                        alignItems: "center", justifyContent: "flex-end", gap: 0.55,
+                        cursor: "default",
+                        "&:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: 2, borderRadius: "5px" },
+                      }}
+                    >
+                      <Box sx={{ flex: 1, width: "100%", display: "flex", alignItems: "flex-end", justifyContent: "center", minHeight: 0 }}>
+                        <Box
+                          sx={{
+                            width: daily.length <= 7 ? "58%" : "78%", maxWidth: 22,
+                            height: (ratio * 100) + "%", minHeight: amount > 0 ? 4 : 0,
+                            borderRadius: "5px 5px 2px 2px",
+                            bgcolor: amount > 0 ? theme.palette.primary.main : "action.disabledBackground",
+                            opacity: amount > 0 ? 0.78 + ratio * 0.22 : 0.5,
+                            boxShadow: amount > 0 ? "0 3px 10px " + alpha(theme.palette.primary.main, 0.14) : "none",
+                            transition: "height 180ms ease, opacity 180ms ease",
+                          }}
+                        />
+                      </Box>
+                      <Typography
+                        variant="caption"
+                        sx={{
+                          height: 17, width: "100%", textAlign: "center", overflow: "hidden",
+                          whiteSpace: "nowrap", fontSize: { xs: 8, sm: 9 }, lineHeight: "17px",
+                          color: showLabel ? "text.secondary" : "transparent", fontVariantNumeric: "tabular-nums",
+                        }}
+                      >
+                        {showLabel ? dateLabel : "·"}
+                      </Typography>
+                    </Box>
+                  </Tooltip>
+                );
+              })}
+            </Stack>
+            <Stack direction="row" justifyContent="space-between" sx={{ mt: 0.5 }}>
+              <Typography variant="caption" color="text.secondary">{t("Lower spend")}</Typography>
+              <Typography variant="caption" color="text.secondary">
+                {t("Peak")}: {formatMoney(maxDaily, locale)} Toman
+              </Typography>
+            </Stack>
+          </Box>
+        ) : (
+          <Box sx={{ py: 5, textAlign: "center" }}>
+            <Typography color="text.secondary">{t("No daily usage data for this period.")}</Typography>
+          </Box>
+        )
+      ) : chartServices.length ? (
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", sm: "minmax(190px, 0.9fr) minmax(0, 1.1fr)" },
+            alignItems: "center", gap: { xs: 1.5, sm: 2.5 }, minWidth: 0,
+          }}
+        >
+          <Box sx={{ width: "100%", maxWidth: 250, mx: "auto", position: "relative", aspectRatio: "1 / 1" }}>
+            <svg viewBox="0 0 200 200" width="100%" height="100%" role="img" aria-label={t("Runtime charges by service")}>
+              <circle cx="100" cy="100" r="66" fill="none" stroke={theme.palette.action.hover} strokeWidth="22" />
+              {segments.map((segment) => (
+                <Tooltip
+                  key={segment.service}
+                  title={segment.service + " · " + formatMoney(segment.amount, locale) + " Toman · "
+                    + (segment.fraction * 100).toFixed(1) + "% · "
+                    + t("Transactions") + ": " + segment.transactions.toLocaleString(locale)}
+                  placement="top" arrow
+                >
+                  <circle
+                    cx="100" cy="100" r="66" fill="none" stroke={segment.color} strokeWidth="22"
+                    strokeDasharray={segment.dashArray} strokeDashoffset={segment.dashOffset}
+                    transform="rotate(-90 100 100)" tabIndex="0"
+                    style={{ cursor: "pointer", transition: "opacity 140ms ease" }}
+                  />
+                </Tooltip>
+              ))}
+              <text x="100" y="91" textAnchor="middle" fill={theme.palette.text.secondary} fontSize="10">
+                {t("Period spend")}
+              </text>
+              <text x="100" y="111" textAnchor="middle" fill={theme.palette.text.primary} fontSize="15" fontWeight="800">
+                {formatMoney(total, locale)}
+              </text>
+              <text x="100" y="127" textAnchor="middle" fill={theme.palette.text.secondary} fontSize="8">Toman</text>
+            </svg>
+          </Box>
+          <Stack spacing={0.6} sx={{ minWidth: 0 }}>
+            {segments.map((segment) => {
+              const detail = segment.service + " · " + formatMoney(segment.amount, locale)
+                + " Toman · " + (segment.fraction * 100).toFixed(1) + "%";
+              return (
+                <Tooltip key={segment.service} title={detail} placement="top" arrow>
+                  <Stack
+                    direction="row" alignItems="center" spacing={1}
+                    sx={{
+                      minWidth: 0, p: 0.9, borderRadius: "9px", cursor: "default",
+                      "&:hover": { bgcolor: "action.hover" },
+                    }}
+                  >
+                    <Box sx={{ width: 9, height: 9, borderRadius: "3px", bgcolor: segment.color, flexShrink: 0 }} />
+                    <Typography variant="body2" noWrap sx={{ flex: 1, minWidth: 0, fontWeight: 700 }}>
+                      {segment.service}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary" sx={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
+                      {(segment.fraction * 100).toFixed(1)}%
+                    </Typography>
+                    <Typography variant="body2" fontWeight={850} sx={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
+                      {formatMoney(segment.amount, locale)}
+                    </Typography>
+                  </Stack>
+                </Tooltip>
+              );
+            })}
+          </Stack>
+        </Box>
+      ) : (
+        <Box sx={{ py: 5, textAlign: "center" }}>
+          <Typography color="text.secondary">{t("No service breakdown is available for this period.")}</Typography>
+        </Box>
+      )}
+    </Paper>
+  );
+}
+
 export default function UsagePage() {
   const { t, language, isRTL } = useLocale();
   const theme = useTheme();
@@ -197,14 +444,17 @@ export default function UsagePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
+  const [recentLimit, setRecentLimit] = useState(10);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
+    setRecentLimit(10);
     try {
       const response = await apiRequest({
         method: "GET",
-        url: API_ROOT + "/services/billing/usage/?days=" + days,
+        url: API_ROOT + "/services/billing/usage/?days=" + days + "&limit=10",
       });
       setReport(response.data?.data || response.data || null);
     } catch (requestError) {
@@ -217,6 +467,42 @@ export default function UsagePage() {
       setLoading(false);
     }
   }, [days]);
+
+  const loadMore = useCallback(async () => {
+    const nextLimit = Math.min(recentLimit + 10, 50);
+    if (nextLimit <= recentLimit || loadingMore) return;
+
+    setLoadingMore(true);
+    setError("");
+    try {
+      const response = await apiRequest({
+        method: "GET",
+        url: API_ROOT + "/services/billing/usage/?days=" + days + "&limit=" + nextLimit,
+      });
+      setReport(response.data?.data || response.data || null);
+      setRecentLimit(nextLimit);
+    } catch (requestError) {
+      setError(
+        requestError?.response?.data?.message ||
+        requestError?.response?.data?.detail ||
+        "Unable to load more charges."
+      );
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [days, recentLimit, loadingMore]);
+
+  const handlePeriodChange = (_, value) => {
+    if (value !== null && value !== days) {
+      setRecentLimit(10);
+      setDays(value);
+    }
+  };
+
+  const handleRefresh = () => {
+    setRecentLimit(10);
+    void load();
+  };
 
   useEffect(() => { void load(); }, [load]);
 
@@ -277,7 +563,7 @@ export default function UsagePage() {
               size="small"
               value={days}
               aria-label={t("Period")}
-              onChange={(_, value) => { if (value !== null) setDays(value); }}
+              onChange={handlePeriodChange}
               sx={{
                 bgcolor: "background.paper",
                 "& .MuiToggleButton-root": {
@@ -292,7 +578,7 @@ export default function UsagePage() {
             </ToggleButtonGroup>
             <Tooltip title={t("Refresh")} arrow>
               <span>
-                <IconButton onClick={load} disabled={loading} aria-label={t("Refresh")} sx={{ border: "1px solid", borderColor: "divider", borderRadius: "9px" }}>
+                <IconButton onClick={handleRefresh} disabled={loading} aria-label={t("Refresh")} sx={{ border: "1px solid", borderColor: "divider", borderRadius: "9px" }}>
                   <RefreshRoundedIcon fontSize="small" />
                 </IconButton>
               </span>
@@ -363,6 +649,15 @@ export default function UsagePage() {
             </Grid>
           </Grid>
         </Paper>
+
+        <UsageChartPanel
+          daily={daily}
+          byService={report?.by_service}
+          total={report?.period_total || 0}
+          locale={locale}
+          theme={theme}
+          t={t}
+        />
 
         <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2.25 }, borderRadius: "14px", minWidth: 0 }}>
           <Stack
@@ -480,7 +775,9 @@ export default function UsagePage() {
               <ReceiptLongOutlinedIcon color="action" fontSize="small" />
               <Box>
                 <Typography variant="h6" fontWeight={850}>{t("Recent charges")}</Typography>
-                <Typography variant="caption" color="text.secondary">{t("Latest runtime billing entries, up to 50.")}</Typography>
+                <Typography variant="caption" color="text.secondary">
+                  {t("Showing")} {recent.length} {t("of")} {Number(report?.recent_total ?? recent.length).toLocaleString(locale)} {t("recent charges")}
+                </Typography>
               </Box>
             </Stack>
           </Box>
@@ -522,6 +819,20 @@ export default function UsagePage() {
               </TableBody>
             </Table>
           </TableContainer>
+          {report?.recent_has_more ? (
+            <Box sx={{ display: "flex", justifyContent: "center", p: 1.5, borderTop: "1px solid", borderColor: "divider" }}>
+              <Button
+                onClick={loadMore}
+                disabled={loadingMore || loading || recentLimit >= 50}
+                size="medium"
+                variant="text"
+                endIcon={<ExpandMoreRoundedIcon />}
+                sx={{ borderRadius: "9px", px: 2.2, fontWeight: 850 }}
+              >
+                {loadingMore ? t("Loading more charges…") : t("Show 10 more")}
+              </Button>
+            </Box>
+          ) : null}
         </Paper>
       </Stack>
     </Box>
