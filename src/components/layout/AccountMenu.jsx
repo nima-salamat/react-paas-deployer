@@ -196,15 +196,25 @@ export default function AccountMenu({
               py: 0.6,
               border: "1px solid",
               borderColor: alpha(theme.palette.text.primary, theme.palette.mode === "dark" ? 0.085 : 0.06),
+              borderTopColor: alpha(theme.palette.common.white, theme.palette.mode === "dark" ? 0.24 : 0.9),
+              borderLeftColor: alpha(theme.palette.mode === "dark" ? theme.palette.primary.light : theme.palette.primary.main, theme.palette.mode === "dark" ? 0.2 : 0.34),
+              borderRightColor: alpha(theme.palette.mode === "dark" ? "#020817" : "#536783", theme.palette.mode === "dark" ? 0.42 : 0.17),
+              borderBottomColor: alpha(theme.palette.mode === "dark" ? "#020817" : "#30445f", theme.palette.mode === "dark" ? 0.48 : 0.2),
               bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.76 : 0.82),
               backgroundImage: theme.palette.mode === "dark"
                 ? "linear-gradient(145deg, rgba(43,61,91,0.42), rgba(14,24,41,0.24))"
                 : "linear-gradient(145deg, rgba(255,255,255,0.68), rgba(232,241,255,0.38))",
               backdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
               WebkitBackdropFilter: "blur(var(--dashboard-glass-blur, 18px)) saturate(170%)",
-              boxShadow: theme.palette.mode === "dark"
-                ? "0 7px 18px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.055)"
-                : "0 7px 18px rgba(23,42,72,0.065), inset 0 1px 0 rgba(255,255,255,0.72)",
+              boxShadow: [
+                theme.palette.mode === "dark"
+                  ? "0 7px 18px rgba(0,0,0,0.2)"
+                  : "0 7px 18px rgba(23,42,72,0.065)",
+                "inset 0 1px 0 " + alpha(theme.palette.common.white, theme.palette.mode === "dark" ? 0.22 : 0.88),
+                "inset 1px 0 0 " + alpha(theme.palette.mode === "dark" ? theme.palette.primary.light : theme.palette.common.white, theme.palette.mode === "dark" ? 0.16 : 0.62),
+                "inset -1px 0 0 " + alpha(theme.palette.mode === "dark" ? "#020817" : "#536783", theme.palette.mode === "dark" ? 0.28 : 0.12),
+                "inset 0 -1px 0 " + alpha(theme.palette.mode === "dark" ? "#020817" : "#30445f", theme.palette.mode === "dark" ? 0.34 : 0.15),
+              ].join(", "),
               "& .MuiMenuItem-root": {
                 borderRadius: "9px",
                 mx: 0.65,
