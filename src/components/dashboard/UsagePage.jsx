@@ -118,7 +118,21 @@ function CalendarMonth({
   const monthLabel = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(month.date);
 
   return (
-    <Box sx={{ minWidth: 0, p: { xs: 1.35, sm: 1.6 }, border: "1px solid", borderColor: "divider", borderRadius: "14px", bgcolor: "background.default" }}>
+    <Box sx={{
+      position: "relative",
+      minWidth: 0,
+      p: { xs: 1.35, sm: 1.6 },
+      border: "1px solid",
+      borderColor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.25 : 0.18),
+      borderRadius: "14px",
+      bgcolor: alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.82 : 0.88),
+      backdropFilter: "blur(20px) saturate(1.22)",
+      WebkitBackdropFilter: "blur(20px) saturate(1.22)",
+      boxShadow: "inset 0 1px 0 " + alpha(theme.palette.common.white, theme.palette.mode === "dark" ? 0.12 : 0.68)
+        + ", inset 0 -1px 0 " + alpha(theme.palette.common.black, 0.035)
+        + ", 0 9px 26px " + alpha(theme.palette.common.black, theme.palette.mode === "dark" ? 0.16 : 0.055),
+      overflow: "hidden",
+    }}>
       <Stack direction="row" alignItems="baseline" justifyContent="space-between" gap={1} sx={{ mb: 1.3 }}>
         <Typography variant="subtitle1" fontWeight={850} sx={{ textTransform: "capitalize" }}>{monthLabel}</Typography>
         <Typography variant="caption" color="text.secondary" fontWeight={750} sx={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
@@ -600,13 +614,15 @@ export default function UsagePage() {
   const handleCalendarDragEnd = (_, info) => {
     const distance = info.offset.x;
     const velocity = info.velocity.x;
-    const shouldTurn = Math.abs(distance) >= 16
-      || (Math.abs(velocity) >= 105 && Math.abs(distance) >= 6);
-    if (!shouldTurn) return;
+    const hasEnoughTravel = Math.abs(distance) >= 24;
+    const hasQuickFlick = Math.abs(velocity) >= 340 && Math.abs(distance) >= 6;
+    if (!hasEnoughTravel && !hasQuickFlick) return;
 
-    // Newest month is first; a leftward flick brings the right-hand card forward.
-    const nextOffset = distance < 0 || (Math.abs(distance) < 6 && velocity < 0) ? 1 : -1;
-    const nextIndex = activeMonthIndex + nextOffset;
+    const fingerDirection = Math.abs(distance) >= 6 ? Math.sign(distance) : Math.sign(velocity);
+    if (!fingerDirection) return;
+
+    // Newest month is first: a left flick moves to the older card on the right.
+    const nextIndex = activeMonthIndex + (fingerDirection < 0 ? 1 : -1);
     if (nextIndex < 0 || nextIndex >= calendarMonths.length) return;
 
     setSelectedDate("");
@@ -791,7 +807,7 @@ export default function UsagePage() {
                             aria-label={t("Previous month")}
                             sx={{ border: "1px solid", borderColor: "divider", borderRadius: "9px" }}
                           >
-                            {isRTL ? <ChevronLeftRoundedIcon /> : <ChevronRightRoundedIcon />}
+                            {isRTL ? <ChevronRightRoundedIcon /> : <ChevronLeftRoundedIcon />}
                           </IconButton>
                         </span>
                       </Tooltip>
@@ -804,10 +820,10 @@ export default function UsagePage() {
                             aria-label={t("Next month")}
                             sx={{ border: "1px solid", borderColor: "divider", borderRadius: "9px" }}
                           >
-                            {isRTL ? <ChevronRightRoundedIcon /> : <ChevronLeftRoundedIcon />}
+                            {isRTL ? <ChevronLeftRoundedIcon /> : <ChevronRightRoundedIcon />}
                           </IconButton>
                         </span>
-                      </Tooltip>             </Tooltip>
+                      </Tooltip>
                     </Stack>
                   </Stack>
 
@@ -830,48 +846,88 @@ export default function UsagePage() {
                           drag={isActive ? "x" : false}
                           dragDirectionLock
                           dragConstraints={{ left: 0, right: 0 }}
-                          dragElastic={0.55}
+                          dragElastic={0.88}
                           dragMomentum={false}
+                          dragTransition={{ bounceStiffness: 420, bounceDamping: 32 }}
                           onDragEnd={isActive ? handleCalendarDragEnd : undefined}
                           initial={false}
                           animate={{
-                            x: offset * 17,
-                            y: depth * 6,
-                            scale: 1 - depth * 0.022,
-                            rotate: offset * 0.45,
-                            opacity: 1 - depth * 0.1,
+                            x: offset * 19,
+                            y: depth * 7,
+                            scale: 1 - depth * 0.024,
+                            rotate: offset * 0.55,
+                            opacity: 1 - depth * 0.12,
                           }}
                           transition={{
-                            x: { type: "spring", stiffness: 250, damping: 28, mass: 0.85 },
-                            y: { type: "spring", stiffness: 250, damping: 28, mass: 0.85 },
-                            scale: { type: "spring", stiffness: 250, damping: 28, mass: 0.85 },
-                            rotate: { type: "spring", stiffness: 250, damping: 28, mass: 0.85 },
-                            opacity: { duration: 0.18 },
+                            type: "spring",
+                            stiffness: 310,
+                            damping: 30,
+                            mass: 0.78,
                           }}
                           style={{
                             position: isActive ? "relative" : "absolute",
                             inset: isActive ? "auto" : 0,
                             width: "100%",
-                            zIndex: 20 - depth,
+                            zIndex: 30 - depth,
                             transformOrigin: "center center",
                             pointerEvents: isActive ? "auto" : "none",
                             touchAction: isActive ? "pan-y" : "auto",
                             cursor: isActive ? "grab" : "default",
+                            willChange: "transform",
                           }}
-                          whileDrag={{ cursor: "grabbing", scale: 0.985 }}
+                          whileDrag={{
+                            scale: 0.985,
+                            zIndex: 40,
+                            cursor: "grabbing",
+                          }}
                           aria-hidden={!isActive}
                           inert={!isActive}
                         >
-                          <CalendarMonth
-                            month={month}
-                            locale={locale}
-                            weekDays={weekDays}
-                            maxDaily={maxDaily}
-                            selectedDate={isActive ? selectedDate : ""}
-                            onSelect={isActive ? handleDateSelect : () => {}}
-                            theme={theme}
-                            t={t}
-                          />
+                          {isActive ? (
+                            <CalendarMonth
+                              month={month}
+                              locale={locale}
+                              weekDays={weekDays}
+                              maxDaily={maxDaily}
+                              selectedDate={selectedDate}
+                              onSelect={handleDateSelect}
+                              theme={theme}
+                              t={t}
+                            />
+                          ) : (
+                            <Paper
+                              variant="outlined"
+                              aria-hidden="true"
+                              sx={{
+                                position: "relative",
+                                height: "100%",
+                                minHeight: "100%",
+                                borderRadius: "14px",
+                                borderColor: alpha(theme.palette.primary.main, 0.2 + depth * 0.035),
+                                background: "linear-gradient(135deg, "
+                                  + alpha(theme.palette.background.paper, theme.palette.mode === "dark" ? 0.9 : 0.96)
+                                  + ", " + alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.09 : 0.055) + ")",
+                                backdropFilter: "blur(20px) saturate(1.25)",
+                                WebkitBackdropFilter: "blur(20px) saturate(1.25)",
+                                boxShadow: "inset 0 1px 0 "
+                                  + alpha(theme.palette.common.white, theme.palette.mode === "dark" ? 0.13 : 0.74)
+                                  + ", inset 0 -1px 0 " + alpha(theme.palette.common.black, 0.045)
+                                  + ", 0 10px 24px " + alpha(theme.palette.common.black, 0.08),
+                                overflow: "hidden",
+                                "&::before": {
+                                  content: '""',
+                                  position: "absolute",
+                                  inset: 0,
+                                  borderRadius: "inherit",
+                                  pointerEvents: "none",
+                                  background: "linear-gradient(115deg, "
+                                    + alpha(theme.palette.common.white, 0.24)
+                                    + " 0%, transparent 39%, "
+                                    + alpha(theme.palette.common.black, 0.035) + " 100%)",
+                                },
+                              }}
+                            />
+                          )}
                         </motion.div>
                       );
                     })}
@@ -894,9 +950,7 @@ export default function UsagePage() {
                       ))}
                       <Typography variant="caption" color="text.secondary">{t("More")}</Typography>
                     </Stack>
-                    <Typography variant="caption" color="text.secondary">
-                      {t("Swipe the card to browse months")}
-                    </Typography>
+
                   </Stack>
                 </Stack>
               </Grid>
