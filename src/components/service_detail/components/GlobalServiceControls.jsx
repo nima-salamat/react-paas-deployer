@@ -78,29 +78,29 @@ export default function GlobalServiceControls({
         : "Deploying"
     : isFailed
       ? "Failed"
-      : serviceRunning === true || ["running", "success"].includes(lifecycleStatus)
-        ? "Running"
-        : serviceRunning === false
-          ? "Stopped"
+      : serviceRunning === false
+        ? "Stopped"
+        : serviceRunning === true || ["running", "success"].includes(lifecycleStatus)
+          ? "Running"
           : service?.status || "Unknown";
   const statusColor = isTransitioning
     ? "warning"
     : isFailed
       ? "error"
-      : serviceRunning === true || ["running", "success"].includes(lifecycleStatus)
+      : serviceRunning === true || (serviceRunning !== false && ["running", "success"].includes(lifecycleStatus))
         ? "success"
         : "default";
 
   const canOpen = Boolean(service?.service_host || service?.service_name) && !selectedIsDb;
   const actionButtonSx = {
-    minWidth: compact ? 0 : 96,
-    flex: compact ? "1 1 28%" : "0 1 auto",
-    borderRadius: 1.5,
+    minWidth: compact ? 116 : 112,
+    flex: compact ? "1 1 calc(50% - 6px)" : "0 1 auto",
+    borderRadius: 1.6,
     fontWeight: 750,
-    fontSize: 12.5,
+    fontSize: 13,
     textTransform: "none",
-    py: 0.65,
-    px: 1.15,
+    py: 0.8,
+    px: 1.25,
     whiteSpace: "nowrap",
   };
 
@@ -207,7 +207,7 @@ export default function GlobalServiceControls({
                 color="success"
                 startIcon={<PlayArrowIcon />}
                 onClick={() => startService?.()}
-                disabled={!service || serviceLoading || serviceBusy || !selectedDeployId || !canStartService || !startService}
+                disabled={!service || serviceLoading || serviceBusy || !canStartService || !startService}
                 size="small"
                 sx={actionButtonSx}
               >
@@ -218,15 +218,11 @@ export default function GlobalServiceControls({
                 color={forceReinit ? "error" : "warning"}
                 startIcon={<RefreshIcon />}
                 onClick={handleRebuildClick}
-                disabled={!service || serviceLoading || serviceBusy || rebuildLoading || !selectedDeployId || !canRebuildService || !rebuildService}
+                disabled={!service || serviceLoading || serviceBusy || rebuildLoading || !canRebuildService || !rebuildService}
                 size="small"
                 sx={actionButtonSx}
               >
-                {rebuildLoading
-                  ? "Rebuilding..."
-                  : selectedIsDb
-                    ? (forceReinit ? "Rebuild DB (wipe volume)" : "Rebuild DB")
-                    : "Rebuild"}
+                {rebuildLoading ? "Rebuilding..." : selectedIsDb ? "Rebuild DB" : "Rebuild"}
               </Button>
               <Button
                 variant="outlined"
