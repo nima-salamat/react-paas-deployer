@@ -53,13 +53,13 @@ function ResourceGauge({ label, value, icon }) {
     <Paper
       elevation={0}
       sx={{
-        flex: "1 1 190px",
+        width: "100%",
         minWidth: 0,
         p: { xs: 1.25, sm: 1.6 },
         borderRadius: 2.25,
         border: "1px solid",
         borderColor: "divider",
-        backgroundImage: (palette) => palette.palette.mode === "dark"
+        backgroundImage: (theme) => theme.palette.mode === "dark"
           ? "linear-gradient(145deg, rgba(30,41,59,0.42), rgba(15,23,42,0.62))"
           : "linear-gradient(145deg, rgba(255,255,255,0.92), rgba(248,250,252,0.86))",
       }}
@@ -76,7 +76,7 @@ function ResourceGauge({ label, value, icon }) {
           aria-valuemax={100}
           aria-valuenow={hasValue ? Math.round(percent) : undefined}
           aria-valuetext={hasValue ? Math.round(percent) + "%" : t("Waiting for metrics")}
-          sx={{ position: "relative", width: 138, height: 138, flexShrink: 0 }}
+          sx={{ position: "relative", width: "min(138px, 100%)", aspectRatio: "1 / 1", flexShrink: 0 }}
         >
           <svg
             viewBox="0 0 120 120"
@@ -589,6 +589,16 @@ export default function OverviewPanel({
       )}
 
       <SectionCard
+        icon={<LuCpu size={18} />}
+        title={t("Live resource usage")}
+      >
+        <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 1.25 }}>
+          <ResourceGauge label="CPU" value={serviceCpu} icon={<LuCpu size={17} />} />
+          <ResourceGauge label="RAM" value={serviceRam} icon={<LuMemoryStick size={17} />} />
+        </Box>
+      </SectionCard>
+
+      <SectionCard
         icon={<SmartToyOutlinedIcon color="primary" fontSize="small" />}
         title={t("Automation")}
       >
@@ -613,16 +623,6 @@ export default function OverviewPanel({
           serviceHost={serviceHost}
         />
       )}
-
-      <SectionCard
-        icon={<LuCpu size={18} />}
-        title={t("Live resource usage")}
-      >
-        <Stack direction="row" spacing={1.25} useFlexGap flexWrap="wrap">
-          <ResourceGauge label="CPU" value={serviceCpu} icon={<LuCpu size={17} />} />
-          <ResourceGauge label="RAM" value={serviceRam} icon={<LuMemoryStick size={17} />} />
-        </Stack>
-      </SectionCard>
 
       <SectionCard
         icon={<SellOutlinedIcon color="primary" fontSize="small" />}
