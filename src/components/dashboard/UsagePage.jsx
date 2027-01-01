@@ -830,7 +830,7 @@ export default function UsagePage() {
                           drag={isActive ? "x" : false}
                           dragDirectionLock
                           dragConstraints={{ left: 0, right: 0 }}
-                          dragElastic={0.16}
+                          dragElastic={0.55}
                           dragMomentum={false}
                           onDragEnd={isActive ? handleCalendarDragEnd : undefined}
                           initial={false}
