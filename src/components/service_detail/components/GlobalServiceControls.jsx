@@ -6,7 +6,6 @@ import {
   Button,
   Stack,
   Chip,
-  LinearProgress,
   useTheme,
   Divider,
   IconButton,
@@ -30,6 +29,84 @@ import ServicePlatformBadge from "../../service/ServicePlatformBadge.jsx";
 import VolumeIcon from "../../VolumeIcon.jsx";
 import TranslatedTextTree from "../../../i18n/TranslatedTextTree.jsx";
 import { useLocale } from "../../../i18n/LocaleProvider.jsx";
+
+function ResourceGauge({ label, icon, percent, colorForPercent }) {
+  const numeric = percent == null ? NaN : Number(percent);
+  const available = Number.isFinite(numeric);
+  const value = available ? Math.max(0, Math.min(100, numeric)) : 0;
+  const color = available ? colorForPercent(value) : "currentColor";
+
+  return (
+    <Box
+      sx={{
+        display: "flex",
+        alignItems: "center",
+        gap: 1,
+        flex: "1 1 220px",
+        minWidth: 0,
+        px: 1,
+        py: 0.65,
+        borderRadius: 1.8,
+        border: "1px solid",
+        borderColor: "divider",
+        bgcolor: "action.hover",
+      }}
+    >
+      <Box sx={{ position: "relative", width: 88, height: 54, flexShrink: 0 }}>
+        <svg viewBox="0 0 112 68" width="88" height="54" aria-hidden="true">
+          <path
+            d="M 10 62 A 46 46 0 0 1 102 62"
+            fill="none"
+            stroke="currentColor"
+            strokeOpacity="0.12"
+            strokeWidth="9"
+            strokeLinecap="round"
+            pathLength="100"
+          />
+          <path
+            d="M 10 62 A 46 46 0 0 1 102 62"
+            fill="none"
+            stroke={color}
+            strokeWidth="9"
+            strokeLinecap="round"
+            pathLength="100"
+            strokeDasharray="100"
+            strokeDashoffset={100 - value}
+            style={{ transition: "stroke-dashoffset 450ms cubic-bezier(.2,.8,.2,1), stroke 250ms ease" }}
+          />
+        </svg>
+        <Typography
+          variant="subtitle2"
+          sx={{
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: -1,
+            textAlign: "center",
+            fontWeight: 900,
+            fontSize: 16,
+            lineHeight: 1,
+            letterSpacing: "-0.04em",
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
+          {available ? `${value.toFixed(1)}%` : "—"}
+        </Typography>
+      </Box>
+      <Box sx={{ minWidth: 0 }}>
+        <Stack direction="row" spacing={0.6} alignItems="center">
+          <Box sx={{ color: available ? color : "text.secondary", display: "flex", alignItems: "center" }}>{icon}</Box>
+          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 800 }}>
+            {label}
+          </Typography>
+        </Stack>
+        <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.25 }}>
+          {available ? "Live utilization" : "Metrics unavailable"}
+        </Typography>
+      </Box>
+    </Box>
+  );
+}
 
 function useCopy() {
   const [copied, setCopied] = useState(null);
@@ -517,61 +594,19 @@ export default function GlobalServiceControls({
       ) : null}
 
 
-      <Stack direction="row" spacing={1.5} useFlexGap flexWrap="wrap">
-        <Box sx={{ flex: "1 1 220px", minWidth: 0 }}>
-          <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}>
-            <Typography
-              variant="caption"
-              sx={{ fontWeight: 600, display: "flex", alignItems: "center", gap: 0.5 }}
-            >
-              <LuCpu size={14} /> CPU
-            </Typography>
-            <Typography variant="caption" sx={{ fontWeight: 700 }}>
-              {serviceCpu !== null ? `${serviceCpu}%` : "—"}
-            </Typography>
-          </Box>
-          <LinearProgress
-            variant="determinate"
-            value={Math.min(Math.max(serviceCpu || 0, 0), 100)}
-            sx={{
-              height: 8,
-              borderRadius: 4,
-              bgcolor: (t) =>
-                t.palette.mode === "dark" ? "rgba(255,255,255,0.08)" : "grey.200",
-              "& .MuiLinearProgress-bar": {
-                bgcolor: colorForPercent(serviceCpu),
-                borderRadius: 4,
-              },
-            }}
-          />
-        </Box>
-        <Box sx={{ flex: "1 1 220px", minWidth: 0 }}>
-          <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}>
-            <Typography
-              variant="caption"
-              sx={{ fontWeight: 600, display: "flex", alignItems: "center", gap: 0.5 }}
-            >
-              <LuMemoryStick size={14} /> RAM
-            </Typography>
-            <Typography variant="caption" sx={{ fontWeight: 700 }}>
-              {serviceRam !== null ? `${serviceRam}%` : "—"}
-            </Typography>
-          </Box>
-          <LinearProgress
-            variant="determinate"
-            value={Math.min(Math.max(serviceRam || 0, 0), 100)}
-            sx={{
-              height: 8,
-              borderRadius: 4,
-              bgcolor: (t) =>
-                t.palette.mode === "dark" ? "rgba(255,255,255,0.08)" : "grey.200",
-              "& .MuiLinearProgress-bar": {
-                bgcolor: colorForPercent(serviceRam),
-                borderRadius: 4,
-              },
-            }}
-          />
-        </Box>
+      <Stack direction="row" spacing={0.85} useFlexGap flexWrap="wrap">
+        <ResourceGauge
+          label={t("CPU")}
+          icon={<LuCpu size={16} />}
+          percent={serviceCpu}
+          colorForPercent={colorForPercent}
+        />
+        <ResourceGauge
+          label={t("RAM")}
+          icon={<LuMemoryStick size={16} />}
+          percent={serviceRam}
+          colorForPercent={colorForPercent}
+        />
       </Stack>
     </Paper>
     </TranslatedTextTree>
