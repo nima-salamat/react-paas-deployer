@@ -51,7 +51,7 @@ function ResourceDial({ label, value, isStopped, isFailed }) {
         aria-valuetext={centerText}
         sx={{
           position: "relative",
-          width: { xs: 150, sm: 174, md: 184 },
+          width: { xs: 142, sm: 184, md: 196 },
           maxWidth: "100%",
           aspectRatio: "1 / 1",
         }}
@@ -124,8 +124,8 @@ export default function ServiceResourceGauges({
 }) {
   const { t } = useLocale();
   const status = String(serviceStatus || "").toLowerCase();
-  const isStopped = serviceRunning === false || ["stopped", "exited"].includes(status);
-  const isFailed = !isStopped && ["failed", "error"].includes(status);
+  const isFailed = ["failed", "error"].includes(status);
+  const isStopped = !isFailed && (serviceRunning === false || ["stopped", "exited"].includes(status));
 
   return (
     <Paper
@@ -134,13 +134,13 @@ export default function ServiceResourceGauges({
         width: "100%",
         minWidth: 0,
         mb: 1.5,
-        p: { xs: 1.5, sm: 2, md: 2.25 },
+        p: { xs: 1.5, sm: 2.1, md: 2.5 },
         borderRadius: 2.5,
         border: "1px solid",
         borderColor: "divider",
       }}
     >
-      <Typography variant="subtitle1" sx={{ fontWeight: 850, mb: 1.4 }}>
+      <Typography variant="subtitle1" sx={{ fontWeight: 850, mb: 1.8 }}>
         {t("Resource usage")}
       </Typography>
       <Box
