@@ -132,6 +132,25 @@ const TicketLiquidGlass = forwardRef(function TicketLiquidGlass(
   const dark = theme.palette.mode === "dark";
   const recipe = TONES[tone] || TONES.panel;
   const borderRadius = style?.borderRadius ?? recipe.radius;
+  const edgeShadow = [
+    "inset 0 1px 0 rgba(255,255,255," + (dark ? "0.24" : "0.9") + ")",
+    "inset 1px 0 0 rgba(164,204,255," + (dark ? "0.18" : "0.4") + ")",
+    "inset -1px 0 0 rgba(2,8,23," + (dark ? "0.34" : "0.12") + ")",
+    "inset 0 -1px 0 rgba(2,8,23," + (dark ? "0.4" : "0.16") + ")",
+  ].join(", ");
+  const edgeBorder = dark
+    ? {
+        top: "rgba(205,228,255,0.34)",
+        left: "rgba(145,190,255,0.22)",
+        right: "rgba(2,8,23,0.38)",
+        bottom: "rgba(2,8,23,0.46)",
+      }
+    : {
+        top: "rgba(255,255,255,0.94)",
+        left: "rgba(103,151,218,0.42)",
+        right: "rgba(64,86,119,0.16)",
+        bottom: "rgba(48,67,96,0.2)",
+      };
 
   return (
     <Glass
@@ -142,17 +161,21 @@ const TicketLiquidGlass = forwardRef(function TicketLiquidGlass(
       radius={typeof borderRadius === "number" ? borderRadius : undefined}
       optics={optics || TICKET_LIQUID_GLASS_OPTICS[tone] || TICKET_LIQUID_GLASS_OPTICS.panel}
       style={{
+        ...style,
         display: "block",
         position: "relative",
         isolation: "isolate",
         overflow: "hidden",
         boxSizing: "border-box",
-        border: 0,
+        border: style?.border ?? ("1px solid " + (dark ? "rgba(164,204,255,0.15)" : "rgba(80,125,190,0.12)")),
+        borderTopColor: style?.borderTopColor ?? edgeBorder.top,
+        borderLeftColor: style?.borderLeftColor ?? edgeBorder.left,
+        borderRightColor: style?.borderRightColor ?? edgeBorder.right,
+        borderBottomColor: style?.borderBottomColor ?? edgeBorder.bottom,
         borderRadius,
-        backgroundColor: dark ? recipe.darkFill : recipe.lightFill,
-        backgroundImage: dark ? recipe.darkImage : recipe.lightImage,
-        boxShadow: dark ? recipe.darkShadow : recipe.lightShadow,
-        ...style,
+        backgroundColor: style?.backgroundColor ?? (dark ? recipe.darkFill : recipe.lightFill),
+        backgroundImage: style?.backgroundImage ?? (dark ? recipe.darkImage : recipe.lightImage),
+        boxShadow: [dark ? recipe.darkShadow : recipe.lightShadow, edgeShadow, style?.boxShadow].filter(Boolean).join(", "),
       }}
     >
       {children}
