@@ -558,7 +558,7 @@ test("dashboard theme, cursor selection, service identity badges and wizard icon
   assert.doesNotMatch(globalControls, /ServicePlatformBadge|VolumeIcon|servicePlatformKey|volumeCount/);
   assert.ok(globalControls.includes("startService?.()"));
   assert.ok(globalControls.includes('onClick={stopService}'));
-  assert.match(globalControls, /servicePlatformKey/);
+  assert.match(globalControls, /className="service-header-status"/);
 
   assert.doesNotMatch(networks, /HubIcon/);
   assert.match(networks, /const PAGE_SIZE = 10/);
