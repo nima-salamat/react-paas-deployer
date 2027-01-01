@@ -39,18 +39,19 @@ function SurfacePreview({ surface, globalBlur, mode }) {
   const edgeStrength = surface.style === "edge-lit" ? 1.18
     : surface.style === "floating" || surface.style === "layered" ? 1.04
       : surface.style === "smoked" ? 0.58 : surface.style === "clear" ? 0.68 : 0.86;
+  const edgeOpacity = (value) => Math.min(0.96, value * edgeStrength);
   const edgeBorder = dark
     ? {
-        top: alpha("#ffffff", 0.24 * edgeStrength),
-        left: alpha("#93c5fd", 0.2 * edgeStrength),
-        right: alpha("#020817", 0.42 * edgeStrength),
-        bottom: alpha("#020817", 0.48 * edgeStrength),
+        top: alpha("#ffffff", edgeOpacity(0.24)),
+        left: alpha("#93c5fd", edgeOpacity(0.2)),
+        right: alpha("#020817", edgeOpacity(0.42)),
+        bottom: alpha("#020817", edgeOpacity(0.48)),
       }
     : {
-        top: alpha("#ffffff", 0.9 * edgeStrength),
-        left: alpha("#3b82f6", 0.34 * edgeStrength),
-        right: alpha("#536783", 0.17 * edgeStrength),
-        bottom: alpha("#30445f", 0.2 * edgeStrength),
+        top: alpha("#ffffff", edgeOpacity(0.9)),
+        left: alpha("#3b82f6", edgeOpacity(0.34)),
+        right: alpha("#536783", edgeOpacity(0.17)),
+        bottom: alpha("#30445f", edgeOpacity(0.2)),
       };
   const directionalShadow = [
     "inset 0 1px 0 " + edgeBorder.top,
