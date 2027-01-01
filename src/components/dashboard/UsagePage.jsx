@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert, Box, Button, Chip, Divider, Grid, IconButton, Paper, Skeleton,
   Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
@@ -12,6 +12,9 @@ import ShowChartOutlinedIcon from "@mui/icons-material/ShowChartOutlined";
 import BarChartRoundedIcon from "@mui/icons-material/BarChartRounded";
 import DonutLargeRoundedIcon from "@mui/icons-material/DonutLargeRounded";
 import ExpandMoreRoundedIcon from "@mui/icons-material/ExpandMoreRounded";
+import ChevronLeftRoundedIcon from "@mui/icons-material/ChevronLeftRounded";
+import ChevronRightRoundedIcon from "@mui/icons-material/ChevronRightRounded";
+import TodayOutlinedIcon from "@mui/icons-material/TodayOutlined";
 import RefreshRoundedIcon from "@mui/icons-material/RefreshRounded";
 import apiRequest from "../customHooks/apiRequest";
 import { useLocale } from "../../i18n/LocaleProvider.jsx";
@@ -80,6 +83,8 @@ function buildCalendarMonths(daily, weekStartsOn) {
       date: new Date(year, month, 1, 12),
       total,
       cells,
+      daysWithActivity: cells.filter((cell) => cell.inRange && cell.amount > 0).length,
+      transactions: cells.reduce((sum, cell) => sum + (cell.inRange ? cell.transactions : 0), 0),
     });
     cursor.setMonth(cursor.getMonth() + 1);
   }
@@ -444,6 +449,11 @@ export default function UsagePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
+  const [activeMonthKey, setActiveMonthKey] = useState("");
+  const [visitedMonthKeys, setVisitedMonthKeys] = useState([]);
+  const [dragOffset, setDragOffset] = useState(0);
+  const dragStartRef = useRef(null);
+  const suppressCalendarClickRef = useRef(false);
   const [recentLimit, setRecentLimit] = useState(10);
   const [loadingMore, setLoadingMore] = useState(false);
 
@@ -536,10 +546,113 @@ export default function UsagePage() {
     });
   }, [locale, weekStartsOn]);
 
-  const activeDate = daily.some((item) => item.date === selectedDate)
-    ? selectedDate
-    : daily[daily.length - 1]?.date || "";
-  const selectedDay = daily.find((item) => item.date === activeDate) || null;
+  const currentDate = new Date();
+  const currentMonthKey = currentDate.getFullYear() + "-" + String(currentDate.getMonth() + 1).padStart(2, "0");
+  const todayKey = dateKey(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+  const activeMonth = calendarMonths.find((month) => month.key === activeMonthKey)
+    || calendarMonths.find((month) => month.key === currentMonthKey)
+    || calendarMonths[calendarMonths.length - 1]
+    || null;
+  const activeMonthIndex = activeMonth
+    ? calendarMonths.findIndex((month) => month.key === activeMonth.key)
+    : -1;
+  const selectedDay = selectedDate
+    ? daily.find((item) => item.date === selectedDate) || null
+    : null;
+  const monthDays = activeMonth?.cells.filter((cell) => cell.inRange) || [];
+  const monthTransactions = monthDays.reduce((sum, cell) => sum + cell.transactions, 0);
+  const monthAverage = monthDays.length ? activeMonth.total / monthDays.length : 0;
+  const monthPeakDay = monthDays.reduce((peak, cell) =>
+    Number(cell.amount || 0) > Number(peak?.amount || 0) ? cell : peak, null);
+  const monthLabel = activeMonth
+    ? new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(activeMonth.date)
+    : "";
+
+  useEffect(() => {
+    if (!calendarMonths.length) return;
+    if (calendarMonths.some((month) => month.key === activeMonthKey)) return;
+    const now = new Date();
+    const nowKey = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    const initialMonth = calendarMonths.find((month) => month.key === nowKey)
+      || calendarMonths[calendarMonths.length - 1];
+    if (initialMonth) setActiveMonthKey(initialMonth.key);
+  }, [calendarMonths, activeMonthKey]);
+
+  useEffect(() => {
+    if (!activeMonth) return;
+    setVisitedMonthKeys((previous) => {
+      const seed = previous.length
+        ? previous
+        : calendarMonths
+          .filter((month) => month.date < activeMonth.date)
+          .slice(-2)
+          .map((month) => month.key);
+      return [...seed.filter((key) => key !== activeMonth.key), activeMonth.key].slice(-4);
+    });
+  }, [activeMonth?.key, calendarMonths]);
+
+  const stackMonths = visitedMonthKeys
+    .filter((key) => key !== activeMonth?.key)
+    .map((key) => calendarMonths.find((month) => month.key === key))
+    .filter(Boolean)
+    .slice(-2)
+    .reverse();
+
+  const moveMonth = (offset) => {
+    const nextIndex = activeMonthIndex + offset;
+    if (nextIndex < 0 || nextIndex >= calendarMonths.length) return;
+    setActiveMonthKey(calendarMonths[nextIndex].key);
+    setSelectedDate("");
+  };
+
+  const jumpToNow = () => {
+    const month = calendarMonths.find((item) => item.key === currentMonthKey)
+      || calendarMonths[calendarMonths.length - 1];
+    if (month) setActiveMonthKey(month.key);
+    setSelectedDate(daily.some((item) => item.date === todayKey) ? todayKey : "");
+  };
+
+  const handleDateSelect = (date) => {
+    setSelectedDate((current) => current === date ? "" : date);
+  };
+
+  const handleCalendarPointerDown = (event) => {
+    if (event.isPrimary === false || (event.button !== undefined && event.button !== 0)) return;
+    dragStartRef.current = { x: event.clientX, y: event.clientY };
+    setDragOffset(0);
+  };
+
+  const handleCalendarPointerMove = (event) => {
+    if (!dragStartRef.current) return;
+    const deltaX = event.clientX - dragStartRef.current.x;
+    const deltaY = event.clientY - dragStartRef.current.y;
+    if (Math.abs(deltaX) > 10 && Math.abs(deltaX) > Math.abs(deltaY) * 1.15) {
+      setDragOffset(Math.max(-96, Math.min(96, deltaX)));
+    }
+  };
+
+  const handleCalendarPointerUp = (event) => {
+    if (!dragStartRef.current) return;
+    const deltaX = event.clientX - dragStartRef.current.x;
+    const deltaY = event.clientY - dragStartRef.current.y;
+    if (Math.abs(deltaX) > 56 && Math.abs(deltaX) > Math.abs(deltaY) * 1.15) {
+      suppressCalendarClickRef.current = true;
+      const offset = deltaX < 0 ? (isRTL ? 1 : -1) : (isRTL ? -1 : 1);
+      moveMonth(offset);
+      window.setTimeout(() => {
+        suppressCalendarClickRef.current = false;
+      }, 250);
+    }
+    dragStartRef.current = null;
+    setDragOffset(0);
+  };
+
+  const handleCalendarClickCapture = (event) => {
+    if (!suppressCalendarClickRef.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+    suppressCalendarClickRef.current = false;
+  };
 
   return (
     <Box sx={{ p: { xs: 1.5, sm: 2.5, md: 3.25 }, minWidth: 0 }}>
@@ -664,103 +777,281 @@ export default function UsagePage() {
             direction={{ xs: "column", md: "row" }}
             justifyContent="space-between"
             alignItems={{ xs: "flex-start", md: "center" }}
-            gap={1}
+            gap={1.25}
             sx={{ mb: 2 }}
           >
             <Box>
               <Typography variant="h6" fontWeight={850}>{t("Daily consumption")}</Typography>
               <Typography variant="caption" color="text.secondary">
-                {t("Amounts charged by the runtime billing ledger, grouped by local date.")}
+                {t("Browse months one at a time. Drag the calendar card to move through history.")}
               </Typography>
             </Box>
-            {peakDay && Number(peakDay.amount || 0) > 0 ? (
-              <Chip
+            <Stack direction="row" alignItems="center" gap={1} sx={{ width: { xs: "100%", md: "auto" }, justifyContent: "space-between" }}>
+              {peakDay && Number(peakDay.amount || 0) > 0 ? (
+                <Chip
+                  size="small"
+                  variant="outlined"
+                  icon={<ShowChartOutlinedIcon />}
+                  label={t("Highest spend day") + ": " + formatDate(peakDay.date, { dateStyle: "medium" }, locale)}
+                  sx={{ maxWidth: "100%", fontWeight: 700, "& .MuiChip-label": { overflow: "hidden", textOverflow: "ellipsis" } }}
+                />
+              ) : <Box />}
+              <Button
                 size="small"
                 variant="outlined"
-                icon={<ShowChartOutlinedIcon />}
-                label={t("Highest spend day") + ": " + formatDate(peakDay.date, { dateStyle: "medium" }, locale)}
-                sx={{ maxWidth: "100%", fontWeight: 700, "& .MuiChip-label": { overflow: "hidden", textOverflow: "ellipsis" } }}
-              />
-            ) : null}
+                startIcon={<TodayOutlinedIcon />}
+                onClick={jumpToNow}
+                disabled={!calendarMonths.length}
+                sx={{ flexShrink: 0, borderRadius: "9px", fontWeight: 850, px: 1.5 }}
+              >
+                {t("Now")}
+              </Button>
+            </Stack>
           </Stack>
 
           {loading ? (
             <Grid container spacing={1.5}>
-              {[0, 1, 2].map((item) => (
-                <Grid key={item} size={{ xs: 12, sm: 6, lg: 4 }}>
-                  <Skeleton variant="rounded" height={300} />
-                </Grid>
-              ))}
+              <Grid size={{ xs: 12, lg: 7 }}><Skeleton variant="rounded" height={330} /></Grid>
+              <Grid size={{ xs: 12, lg: 5 }}><Skeleton variant="rounded" height={330} /></Grid>
             </Grid>
-          ) : calendarMonths.length ? (
-            <>
-              <Grid container spacing={1.5}>
-                {calendarMonths.map((month) => (
-                  <Grid key={month.key} size={{ xs: 12, sm: 6, lg: 4 }}>
-                    <CalendarMonth
-                      month={month}
-                      locale={locale}
-                      weekDays={weekDays}
-                      maxDaily={maxDaily}
-                      selectedDate={activeDate}
-                      onSelect={setSelectedDate}
-                      theme={theme}
-                      t={t}
-                    />
-                  </Grid>
-                ))}
-              </Grid>
-
-              <Stack
-                direction={{ xs: "column", sm: "row" }}
-                justifyContent="space-between"
-                alignItems={{ xs: "stretch", sm: "center" }}
-                gap={1.5}
-                sx={{ mt: 2 }}
-              >
-                <Stack direction="row" alignItems="center" spacing={0.7}>
-                  <Typography variant="caption" color="text.secondary">{t("Less")}</Typography>
-                  {[0.14, 0.28, 0.44, 0.62, 0.82].map((opacity) => (
-                    <Box key={opacity} sx={{
-                      width: 13, height: 13, borderRadius: "4px",
-                      bgcolor: alpha(theme.palette.success.main, opacity),
-                      border: "1px solid", borderColor: alpha(theme.palette.success.main, 0.24),
-                    }} />
-                  ))}
-                  <Typography variant="caption" color="text.secondary">{t("More")}</Typography>
-                </Stack>
-
-                {selectedDay ? (
-                  <Stack
-                    direction="row"
-                    alignItems="center"
-                    justifyContent="space-between"
-                    gap={2}
-                    sx={{ p: 1.3, px: 1.6, borderRadius: "10px", bgcolor: "action.hover", minWidth: { sm: 330 } }}
-                  >
-                    <Stack spacing={0.2} sx={{ minWidth: 0 }}>
-                      <Typography variant="caption" color="text.secondary">{t("Selected day")}</Typography>
-                      <Typography variant="body2" fontWeight={800} sx={{ whiteSpace: "nowrap" }}>
-                        {formatDate(selectedDay.date, { dateStyle: "medium" }, locale)}
-                      </Typography>
-                    </Stack>
-                    <Divider orientation="vertical" flexItem />
-                    <Stack spacing={0.2} alignItems="flex-end">
-                      <Typography variant="caption" color="text.secondary">{t("Consumption")}</Typography>
-                      <Typography variant="body2" fontWeight={850} sx={{ whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>
-                        {formatMoney(selectedDay.amount, locale)} Toman
-                      </Typography>
-                    </Stack>
-                    <Stack spacing={0.2} alignItems="flex-end">
-                      <Typography variant="caption" color="text.secondary">{t("Transactions")}</Typography>
-                      <Typography variant="body2" fontWeight={850} sx={{ fontVariantNumeric: "tabular-nums" }}>
-                        {Number(selectedDay.transactions || 0).toLocaleString(locale)}
-                      </Typography>
+          ) : calendarMonths.length && activeMonth ? (
+            <Grid container spacing={{ xs: 2, lg: 2.5 }} alignItems="stretch">
+              <Grid size={{ xs: 12, lg: 7 }} sx={{ minWidth: 0 }}>
+                <Stack spacing={1.1}>
+                  <Stack direction="row" alignItems="center" justifyContent="space-between" gap={1}>
+                    <Typography variant="caption" color="text.secondary" fontWeight={750} sx={{ fontVariantNumeric: "tabular-nums" }}>
+                      {activeMonthIndex + 1} / {calendarMonths.length}
+                    </Typography>
+                    <Stack direction="row" alignItems="center" gap={0.5}>
+                      <Tooltip title={t("Previous month")} arrow>
+                        <span>
+                          <IconButton
+                            size="small"
+                            onClick={() => moveMonth(-1)}
+                            disabled={activeMonthIndex <= 0}
+                            aria-label={t("Previous month")}
+                            sx={{ border: "1px solid", borderColor: "divider", borderRadius: "9px" }}
+                          >
+                            {isRTL ? <ChevronRightRoundedIcon /> : <ChevronLeftRoundedIcon />}
+                          </IconButton>
+                        </span>
+                      </Tooltip>
+                      <Tooltip title={t("Next month")} arrow>
+                        <span>
+                          <IconButton
+                            size="small"
+                            onClick={() => moveMonth(1)}
+                            disabled={activeMonthIndex >= calendarMonths.length - 1}
+                            aria-label={t("Next month")}
+                            sx={{ border: "1px solid", borderColor: "divider", borderRadius: "9px" }}
+                          >
+                            {isRTL ? <ChevronLeftRoundedIcon /> : <ChevronRightRoundedIcon />}
+                          </IconButton>
+                        </span>
+                      </Tooltip>
                     </Stack>
                   </Stack>
-                ) : null}
-              </Stack>
-            </>
+
+                  <Box
+                    onPointerDown={handleCalendarPointerDown}
+                    onPointerMove={handleCalendarPointerMove}
+                    onPointerUp={handleCalendarPointerUp}
+                    onPointerCancel={handleCalendarPointerUp}
+                    onClickCapture={handleCalendarClickCapture}
+                    sx={{
+                      position: "relative",
+                      minWidth: 0,
+                      pr: { xs: "24px", sm: "30px" },
+                      pb: "13px",
+                      touchAction: "pan-y",
+                      userSelect: "none",
+                      cursor: dragStartRef.current ? "grabbing" : "grab",
+                      overflow: "visible",
+                    }}
+                  >
+                    {stackMonths.map((month, index) => (
+                      <Box
+                        key={month.key}
+                        aria-hidden="true"
+                        sx={{
+                          position: "absolute",
+                          left: 0,
+                          right: 0,
+                          top: 7 + index * 6,
+                          bottom: 10,
+                          zIndex: index + 1,
+                          border: "1px solid",
+                          borderColor: alpha(theme.palette.primary.main, 0.12 + index * 0.04),
+                          borderRadius: "14px",
+                          bgcolor: "background.paper",
+                          boxShadow: "0 7px 18px " + alpha(theme.palette.common.black, 0.07),
+                          transform: "translate(" + ((index + 1) * 9) + "px, " + ((index + 1) * 6) + "px)",
+                          pointerEvents: "none",
+                        }}
+                      >
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            position: "absolute",
+                            right: 3,
+                            top: 15 + index * 7,
+                            writingMode: "vertical-rl",
+                            fontSize: 9,
+                            fontWeight: 850,
+                            color: "text.secondary",
+                            opacity: 0.82,
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {new Intl.DateTimeFormat(locale, { month: "short" }).format(month.date)}
+                        </Typography>
+                      </Box>
+                    ))}
+
+                    <Box
+                      sx={{
+                        position: "relative",
+                        zIndex: 5,
+                        transform: "translateX(" + dragOffset + "px) rotate(" + (dragOffset * 0.018) + "deg)",
+                        transition: dragStartRef.current ? "none" : "transform 180ms cubic-bezier(.2,.75,.25,1)",
+                      }}
+                    >
+                      <CalendarMonth
+                        month={activeMonth}
+                        locale={locale}
+                        weekDays={weekDays}
+                        maxDaily={maxDaily}
+                        selectedDate={selectedDate}
+                        onSelect={handleDateSelect}
+                        theme={theme}
+                        t={t}
+                      />
+                    </Box>
+                  </Box>
+
+                  <Stack
+                    direction={{ xs: "column", sm: "row" }}
+                    alignItems={{ xs: "flex-start", sm: "center" }}
+                    justifyContent="space-between"
+                    gap={0.9}
+                  >
+                    <Stack direction="row" alignItems="center" spacing={0.7}>
+                      <Typography variant="caption" color="text.secondary">{t("Less")}</Typography>
+                      {[0.14, 0.28, 0.44, 0.62, 0.82].map((opacity) => (
+                        <Box key={opacity} sx={{
+                          width: 12, height: 12, borderRadius: "4px",
+                          bgcolor: alpha(theme.palette.success.main, opacity),
+                          border: "1px solid", borderColor: alpha(theme.palette.success.main, 0.24),
+                        }} />
+                      ))}
+                      <Typography variant="caption" color="text.secondary">{t("More")}</Typography>
+                    </Stack>
+                    <Typography variant="caption" color="text.secondary">
+                      {t("Swipe the card to browse months")}
+                    </Typography>
+                  </Stack>
+                </Stack>
+              </Grid>
+
+              <Grid size={{ xs: 12, lg: 5 }} sx={{ minWidth: 0 }}>
+                <Paper
+                  variant="outlined"
+                  sx={{
+                    height: "100%",
+                    minHeight: { lg: 330 },
+                    p: { xs: 1.6, sm: 2 },
+                    borderRadius: "14px",
+                    bgcolor: (currentTheme) => alpha(
+                      currentTheme.palette.primary.main,
+                      currentTheme.palette.mode === "dark" ? 0.055 : 0.035,
+                    ),
+                  }}
+                >
+                  <Stack spacing={1.6}>
+                    <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1}>
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography variant="overline" color="text.secondary" fontWeight={800} lineHeight={1.5}>
+                          {t("Month overview")}
+                        </Typography>
+                        <Typography variant="h6" fontWeight={900} sx={{ textTransform: "capitalize", overflowWrap: "anywhere" }}>
+                          {monthLabel}
+                        </Typography>
+                      </Box>
+                      <Chip size="small" variant="outlined" label={t("Monthly")} sx={{ fontWeight: 800, flexShrink: 0 }} />
+                    </Stack>
+
+                    <Box>
+                      <Typography variant="caption" color="text.secondary" fontWeight={750}>{t("Total consumption")}</Typography>
+                      <Typography variant="h4" fontWeight={900} sx={{ mt: 0.15, letterSpacing: "-0.035em", fontVariantNumeric: "tabular-nums", overflowWrap: "anywhere" }}>
+                        {formatMoney(activeMonth.total, locale)}
+                        <Typography component="span" variant="body2" color="text.secondary" fontWeight={750} sx={{ ml: 0.7 }}>
+                          {t("Toman")}
+                        </Typography>
+                      </Typography>
+                    </Box>
+
+                    <Grid container spacing={1}>
+                      {[
+                        { label: t("Days with activity"), value: Number(activeMonth.daysWithActivity || 0).toLocaleString(locale) },
+                        { label: t("Transactions"), value: monthTransactions.toLocaleString(locale) },
+                        { label: t("Daily average"), value: formatMoney(monthAverage, locale) + " " + t("Toman") },
+                        { label: t("Highest day"), value: monthPeakDay ? formatMoney(monthPeakDay.amount, locale) + " " + t("Toman") : "—" },
+                      ].map((item) => (
+                        <Grid key={item.label} size={{ xs: 6 }}>
+                          <Box sx={{ p: 1.1, height: "100%", borderRadius: "10px", bgcolor: "background.paper", border: "1px solid", borderColor: "divider", minWidth: 0 }}>
+                            <Typography variant="caption" color="text.secondary" fontWeight={700}>{item.label}</Typography>
+                            <Typography variant="body2" fontWeight={900} sx={{ mt: 0.4, fontVariantNumeric: "tabular-nums", overflowWrap: "anywhere" }}>
+                              {item.value}
+                            </Typography>
+                            {item.label === t("Highest day") && monthPeakDay ? (
+                              <Typography variant="caption" color="text.secondary" sx={{ display: "block", mt: 0.2 }}>
+                                {formatDate(monthPeakDay.date, { month: "short", day: "numeric" }, locale)}
+                              </Typography>
+                            ) : null}
+                          </Box>
+                        </Grid>
+                      ))}
+                    </Grid>
+
+                    <Divider />
+
+                    {selectedDay ? (
+                      <Box sx={{ p: 1.25, borderRadius: "11px", bgcolor: alpha(theme.palette.primary.main, theme.palette.mode === "dark" ? 0.13 : 0.075), border: "1px solid", borderColor: alpha(theme.palette.primary.main, 0.2) }}>
+                        <Stack direction="row" alignItems="flex-start" justifyContent="space-between" gap={1}>
+                          <Box sx={{ minWidth: 0 }}>
+                            <Typography variant="caption" color="text.secondary" fontWeight={750}>{t("Selected date")}</Typography>
+                            <Typography variant="body2" fontWeight={850}>
+                              {formatDate(selectedDay.date, { dateStyle: "medium" }, locale)}
+                            </Typography>
+                          </Box>
+                          <Button size="small" color="inherit" onClick={() => setSelectedDate("")} sx={{ minWidth: 0, px: 0.8, fontWeight: 800 }}>
+                            {t("Clear selection")}
+                          </Button>
+                        </Stack>
+                        <Grid container spacing={1} sx={{ mt: 0.5 }}>
+                          <Grid size={{ xs: 6 }}>
+                            <Typography variant="caption" color="text.secondary">{t("Consumption")}</Typography>
+                            <Typography variant="body2" fontWeight={900} sx={{ fontVariantNumeric: "tabular-nums" }}>
+                              {formatMoney(selectedDay.amount, locale)} {t("Toman")}
+                            </Typography>
+                          </Grid>
+                          <Grid size={{ xs: 6 }}>
+                            <Typography variant="caption" color="text.secondary">{t("Transactions")}</Typography>
+                            <Typography variant="body2" fontWeight={900} sx={{ fontVariantNumeric: "tabular-nums" }}>
+                              {Number(selectedDay.transactions || 0).toLocaleString(locale)}
+                            </Typography>
+                          </Grid>
+                        </Grid>
+                      </Box>
+                    ) : (
+                      <Typography variant="caption" color="text.secondary" sx={{ lineHeight: 1.7 }}>
+                        {t("Select a day to see its details. Select it again to clear the selection.")}
+                      </Typography>
+                    )}
+                  </Stack>
+                </Paper>
+              </Grid>
+            </Grid>
           ) : (
             <Box sx={{ py: 5, textAlign: "center" }}>
               <CalendarMonthOutlinedIcon sx={{ fontSize: 34, color: "text.disabled", mb: 1 }} />
