@@ -40,6 +40,7 @@ export default function GlobalServiceControls({
   forceCancelLoading = false,
   actions,
   compact = false,
+  showStatus = true,
   managedByApplication = false,
   onOpenManagedApplication,
 }) {
@@ -133,22 +134,24 @@ export default function GlobalServiceControls({
           spacing={1}
           sx={{ mb: 0.9, minWidth: 0 }}
         >
-          <Stack direction="row" spacing={0.9} alignItems="center" sx={{ minWidth: 0 }}>
-            <Typography
-              variant="caption"
-              color="text.secondary"
-              sx={{ fontWeight: 750, whiteSpace: "nowrap" }}
-            >
-              Service status
-            </Typography>
-            <Chip
-              className="service-header-status"
-              label={statusLabel}
-              color={statusColor}
-              size="small"
-              sx={{ height: 23, fontWeight: 750, flexShrink: 0 }}
-            />
-          </Stack>
+{showStatus ? (
+            <Stack direction="row" spacing={0.9} alignItems="center" sx={{ minWidth: 0 }}>
+              <Typography
+                variant="caption"
+                color="text.secondary"
+                sx={{ fontWeight: 750, whiteSpace: "nowrap" }}
+              >
+                Service status
+              </Typography>
+              <Chip
+                className="service-header-status"
+                label={statusLabel}
+                color={statusColor}
+                size="small"
+                sx={{ height: 23, fontWeight: 750, flexShrink: 0 }}
+              />
+            </Stack>
+          ) : <Box sx={{ flex: 1 }} />}
           <Stack direction="row" spacing={0.25} alignItems="center" flexShrink={0}>
             {canOpen ? (
               <Tooltip title={t("Open")}>
@@ -263,6 +266,7 @@ export default function GlobalServiceControls({
               endIcon={showForceReinitDetails ? <ExpandLessIcon /> : <ExpandMoreIcon />}
               onClick={() => setShowForceReinitDetails((open) => !open)}
               aria-expanded={showForceReinitDetails}
+              disabled={rebuildLoading}
               sx={{
                 minHeight: 30,
                 px: 0.8,
@@ -312,6 +316,7 @@ export default function GlobalServiceControls({
                     size="small"
                     color="error"
                     variant={forceReinit ? "outlined" : "contained"}
+                    disabled={rebuildLoading}
                     onClick={() => {
                       setForceReinit((armed) => !armed);
                       setShowForceReinitDetails(false);
