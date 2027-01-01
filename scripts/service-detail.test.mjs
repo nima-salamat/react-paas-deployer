@@ -1087,23 +1087,37 @@ test("Service Detail top chrome remains compact and exposes refresh settings wit
   assert.match(navbar, /onRefresh = null/);
   assert.match(detail, /<DashboardNavbar[\s\S]*?onRefresh=\{handleManualRefresh\}/);
   assert.match(controls, /maxWidth: "100%"/);
-  assert.match(controls, /flex: "1 1 220px"/);
+  assert.match(controls, /flex: compact \\? "1 1 28%" : "0 1 auto"/);
   assert.doesNotMatch(detail, /<ServiceToolbar/);
 });
 
 
-test("desktop runtime summary avoids repeating the service title while retaining copyable runtime identity", () => {
+test("desktop runtime summary uses a compact service status control", () => {
   const navbar = read("src/components/dashboard/DashboardNavbar.jsx");
   const detail = read("src/components/service_detail/ServiceDetail.jsx");
   const controls = read("src/components/service_detail/components/GlobalServiceControls.jsx");
-  assert.match(detail, /serviceName=\{service\?\.name/);
-  assert.match(controls, /<ServiceIdentity service=\{service\} onCopied=\{onCopyFeedback\} \/>/);
-  assert.doesNotMatch(controls, /<Typography variant="h6" title=\{service\?\.name/);
-  assert.match(controls, /service-header-status/);
-  assert.match(controls, /ServicePlatformBadge/);
+  assert.match(detail, /serviceName=\\{service\\?\\.name/);
+  assert.match(controls, /className="service-header-status"/);
+  assert.doesNotMatch(controls, /ServicePlatformBadge|ServiceIdentity/);
   assert.match(navbar, /serviceName = ""/);
 });
 
+
+test("Service Detail keeps runtime controls compact and moves live resource gauges into Overview", () => {
+  const detail = read("src/components/service_detail/ServiceDetail.jsx");
+  const controls = read("src/components/service_detail/components/GlobalServiceControls.jsx");
+  const overview = read("src/components/service_detail/components/OverviewPanel.jsx");
+
+  assert.match(detail, /serviceCpu=\\{serviceCpu\\}/);
+  assert.match(detail, /serviceRam=\\{serviceRam\\}/);
+  assert.match(overview, /function ResourceGauge/);
+  assert.match(overview, /strokeDasharray=\\{circumference\\}/);
+  assert.match(overview, /title=\\{t\\("Live resource usage"\\)\\}/);
+  assert.doesNotMatch(controls, /LinearProgress|serviceCpu=|serviceRam=/);
+  assert.match(controls, /Collapse in=\\{showForceReinitDetails\\}/);
+  assert.match(controls, /Arm volume wipe/);
+  assert.match(controls, /Disarm volume wipe/);
+});
 
 test("Service Detail aligns runtime controls and every tab panel to the same full-width content rail", () => {
   const detail = read("src/components/service_detail/ServiceDetail.jsx");
